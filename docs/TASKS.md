@@ -16,7 +16,7 @@
 | BASE-04 | 공식 출처 기반 시드 4건 | 김민세 | DONE | URL·기준일·신청 기간 포함 |
 | BASE-05 | EC2·RDS·Lambda·Cognito Terraform 초안 | 김민세 | REVIEW | CI `fmt/init/validate` 통과, AWS apply 전 |
 | BASE-06 | 크롤러·청크·pgvector 검색 초안 | 김민세 | REVIEW | 실 RDS·Bedrock 통합 전 |
-| BASE-07 | 돈드림 전용 설계·프론트·백엔드·검증 스킬 6종 | 김민세 | DONE | Kiro skill resource 연결, `npm run check:skills` 통과 |
+| BASE-07 | 돈드림 전용 설계·프론트·백엔드·실행·검증 스킬 7종 | 김민세 | DONE | Kiro skill resource 연결, 필수 목록·참조 검사와 `npm run check:skills` 통과 |
 | BASE-08 | 프론트 React·TypeScript·Vite 전환 | 김민세 | DONE | `/`·`/app/` React 진입점, ESLint·타입 검사·컴포넌트/규칙 테스트·Vite build 통과 |
 | BASE-09 | 모노레포 책임 경계 재설계·마이그레이션 | 김민세 | DONE | `apps/`, `services/`, `database/`, `infrastructure/`, `tooling/` 구조와 경계 검사·계약 테스트·문서 반영 |
 
