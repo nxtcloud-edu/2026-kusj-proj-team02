@@ -297,7 +297,12 @@ resource "aws_cloudfront_distribution" "web" {
     viewer_protocol_policy = "redirect-to-https"
     allowed_methods        = ["GET", "HEAD", "OPTIONS"]
     cached_methods         = ["GET", "HEAD"]
-    forwarded_values { query_string = false, cookies { forward = "none" } }
+    forwarded_values {
+      query_string = false
+      cookies {
+        forward = "none"
+      }
+    }
     min_ttl     = 0
     default_ttl = 300
     max_ttl     = 86400
@@ -321,7 +326,11 @@ resource "aws_cloudfront_distribution" "web" {
     default_ttl = 0
     max_ttl     = 0
   }
-  restrictions { geo_restriction { restriction_type = "none" } }
+  restrictions {
+    geo_restriction {
+      restriction_type = "none"
+    }
+  }
   viewer_certificate { cloudfront_default_certificate = true }
   custom_error_response {
     error_code         = 403
