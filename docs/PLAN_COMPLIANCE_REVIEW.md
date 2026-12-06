@@ -1,10 +1,10 @@
 # 계획 준수·추천 알고리즘 검토
 
-검토일: 2026-12-06
+검토일: 2026-12-07
 
 ## 결론
 
-초기 계획의 핵심 경계는 대체로 지켰다. 공식 출처, 세 상태 판정, 결정론적 규칙, pgvector 검색, Lambda AI 설명, 로그인/게스트, AWS 역할 분리는 코드에 반영됐다. 최종 화면 설계 v1은 완료되어 팀 검토 단계다. 추천 점수 계약, 필터 전체 범위, 디자인 최종 승인과 실 AWS 검증이 남아 있으므로 서비스 완료로 판단하지 않는다.
+초기 계획의 핵심 경계는 대체로 지켰다. 공식 출처, 세 상태 판정, 결정론적 규칙, pgvector 검색, Lambda AI 설명, 로그인/게스트, AWS 역할 분리는 코드에 반영됐다. 대중 서비스 벤치마크를 반영한 최종 화면 설계 v2는 완료되어 팀 검토 단계다. 추천 점수 계약, 필터 전체 범위, 디자인 최종 승인과 실 AWS 검증이 남아 있으므로 서비스 완료로 판단하지 않는다.
 
 ## 계획 대비 현황
 
@@ -20,7 +20,7 @@
 | 로그인·게스트 | 부분 충족 | Cognito PKCE·guest fallback | 토큰 검증 보강·저장 동의·라이브 확인 |
 | 자동 크롤링 | 부분 충족 | allowlist·hash·systemd timer | 사이트별 adapter·실 수집·재시도 검증 |
 | EC2·RDS·Lambda 배포 | 설계 충족 | Terraform CI validate | plan/apply와 공개 URL 검증 |
-| 팀장 화면 설계 선행 | 검토 중 | [Figma v1](https://www.figma.com/design/0Rn727TJHKxcOMELICz9gQ), DES-01~04 DONE | FE 검토와 DES-05 최종 승인 후 UI 재구현 |
+| 팀장 화면 설계 선행 | 검토 중 | [Figma v2](https://www.figma.com/design/0Rn727TJHKxcOMELICz9gQ), DES-01~04 DONE, 벤치마크·V2 대표 화면 검수 | FE 검토와 DES-05 최종 승인 후 UI 재구현 |
 
 ## 현재 추천 알고리즘의 실제 동작
 
