@@ -28,6 +28,19 @@ flowchart TD
 | Lambda | EC2가 보낸 판정·검색 근거를 Bedrock 프롬프트로 제한 | 영속 저장 없음 |
 | Bedrock | 원문 근거를 쉬운 한국어로 요약 | 모델 호출 |
 
+## 소스 경계
+
+| 런타임 | 소스 경로 | 내부 경계 |
+|---|---|---|
+| React Web | `apps/web/` | `pages → domain/shared`; Python 구현을 import하지 않음 |
+| FastAPI | `services/api/` | `api → services → domain/repositories` 단방향 |
+| Crawler | `services/crawler/` | 독립 DB·AWS 설정, API 구현 import 금지 |
+| AI Lambda | `services/ai-explainer/` | 순수 prompt core와 AWS handler 분리 |
+| PostgreSQL | `database/` | migration과 seed 분리 |
+| 실행·AWS | `infrastructure/` | local, docker, aws/terraform 계층화 |
+
+상세 파일 배치와 의존성 규칙은 `docs/REPOSITORY_ARCHITECTURE.md`를 따른다.
+
 ## 추천 파이프라인
 
 1. EC2가 RDS에서 활성 혜택과 사람이 검토한 `eligibility_rules`를 읽는다.
@@ -41,7 +54,7 @@ flowchart TD
 
 ## 크롤링 정책
 
-- `crawler/sources.json`에 등록된 공공기관·공식 사업 사이트만 수집한다.
+- `services/crawler/src/dondream_crawler/sources.json`에 등록된 공공기관·공식 사업 사이트만 수집한다.
 - EC2 systemd timer가 12시간마다 실행하고 URL+SHA-256 해시로 변경분만 저장한다.
 - HTML의 스크립트·탐색·푸터를 제거하고 겹침이 있는 900자 청크로 나눈다.
 - 원문 변경은 검색 인덱스만 자동 갱신한다. 자격 규칙은 자동 수정하지 않는다.

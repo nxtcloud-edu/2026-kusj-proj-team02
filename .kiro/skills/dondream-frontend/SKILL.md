@@ -17,7 +17,7 @@ description: "DES-05 승인 후 돈드림의 랜딩, 조건 입력, Cognito·게
 ## 구현 원칙
 
 - React 19·TypeScript·Vite 다중 진입점과 현재 CSS 방식을 유지한다. 다른 프레임워크, Tailwind, UI 라이브러리를 자동 도입하지 않는다.
-- 김도영·김누리한의 담당 경로와 `src/app/AppPage.tsx` 통합 경계를 지킨다.
+- 김도영·김누리한의 담당 경로와 `apps/web/src/pages/assessment/AppPage.tsx` 통합 경계를 지킨다.
 - 화면은 함수 컴포넌트로 분리하고 사용자 상호작용 상태는 React가 소유하게 한다. 서버 응답·규칙 계약에는 명시적 TypeScript 타입을 둔다.
 - 파생 값은 렌더 중 계산하고, 외부 시스템 동기화가 아닌 상태 파생을 위해 Effect를 추가하지 않는다.
 - `/`와 `/app/` 진입 HTML은 React root와 배포 설정만 두고 실제 화면 마크업을 중복하지 않는다.

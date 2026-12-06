@@ -9,7 +9,7 @@ description: "돈드림의 FastAPI 요청·응답 모델, 라우터, Cognito 인
 
 ## 먼저 확인
 
-- `backend/requirements.txt`의 실제 FastAPI·Pydantic 버전
+- `services/api/requirements.txt`의 실제 FastAPI·Pydantic 버전
 - `docs/ARCHITECTURE.md`, `docs/PLAN_COMPLIANCE_REVIEW.md`
 - 승인된 ALG·DB·BE 작업과 담당 경로
 - 현재 모델, 인증, DB, 검색, Lambda 코드와 테스트
@@ -40,6 +40,6 @@ description: "돈드림의 FastAPI 요청·응답 모델, 라우터, Cognito 인
 1. 기대 계약 또는 실패 테스트를 먼저 작성하고 실제 실패를 확인한다.
 2. 가장 작은 구현으로 통과시킨다.
 3. 경계값, unknown, 인증 실패, DB·검색·Bedrock 실패를 추가한다.
-4. `python -m unittest backend.tests.test_rules`와 관련 테스트를 실행한다.
+4. `PYTHONPATH=services/api/src:services/crawler/src python -m unittest discover -s services/api/tests`와 관련 테스트를 실행한다.
 5. OpenAPI 예시와 프론트 fixture가 실제 응답과 일치하는지 확인한다.
 6. 실제 RDS·Cognito·Bedrock을 쓰지 못했으면 mock 통과와 라이브 미검증을 구분한다.

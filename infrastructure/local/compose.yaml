@@ -1,0 +1,40 @@
+name: dondream
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: campusfit
+      POSTGRES_USER: campusfit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ../../database/migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+      - ../../database/seeds/001_benefits.sql:/docker-entrypoint-initdb.d/002_benefits.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campusfit -d campusfit"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/api.Dockerfile
+    environment:
+      DATABASE_URL: postgresql://campusfit:${POSTGRES_PASSWORD:-local-only-password}@db:5432/campusfit
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:4173}
+      DEMO_MODE: "true"
+      AWS_REGION: ${AWS_REGION:-ap-northeast-2}
+      AI_LAMBDA_NAME: ${AI_LAMBDA_NAME:-}
+      COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

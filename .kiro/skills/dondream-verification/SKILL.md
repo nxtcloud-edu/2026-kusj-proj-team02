@@ -30,7 +30,7 @@ description: "돈드림 기능 구현, 버그 수정, PR 검토, 배포 준비 �
 
 - 변경과 가장 가까운 테스트 통과
 - `npm run verify` 통과
-- `python -m unittest backend.tests.test_rules` 및 추가 백엔드 테스트 통과
+- `PYTHONPATH=services/api/src:services/crawler/src python -m unittest discover -s services/api/tests` 및 crawler 테스트 통과
 - 인프라 변경 시 `terraform fmt -check`, `init -backend=false`, `validate` 통과
 - UI 변경 시 실제 브라우저 390px·768px·1440px와 키보드 흐름 확인
 - API·DB·AWS 변경 시 실패 경로와 권한 경계 확인

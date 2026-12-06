@@ -1,0 +1,87 @@
+# 개발 가이드
+
+## 공통 시작
+
+```bash
+git status --short
+npm ci
+npm run verify
+```
+
+한 작업은 한 영역의 책임을 우선한다. 공통 계약을 바꾸면 해당 소비자의 테스트와 문서를 같은 PR에서 갱신한다.
+
+## Web 개발
+
+```bash
+npm run dev
+npm run test:web
+npm run lint
+npm run typecheck
+```
+
+- 화면: `apps/web/src/pages/`
+- 자격 판정·혜택 모델: `apps/web/src/domain/`
+- Web 공용 UI·API·인증: `apps/web/src/shared/`
+- 전역 토큰·스타일: `apps/web/src/styles/`
+- 공개 runtime 설정: `apps/web/public/config.js`
+
+HTML entry에는 React root와 script entry만 둔다. 화면 마크업과 상태를 HTML 파일에 중복하지 않는다.
+
+## API 개발
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r services/api/requirements.txt -r services/crawler/requirements.txt
+cp services/api/.env.example services/api/.env
+cd services/api
+PYTHONPATH=src ../../.venv/bin/uvicorn dondream_api.main:app --reload
+```
+
+- HTTP·인증·schema: `src/dondream_api/api/`
+- use case orchestration: `src/dondream_api/services/`
+- 순수 규칙: `src/dondream_api/domain/`
+- DB 접근: `src/dondream_api/repositories/`
+- 환경 설정: `src/dondream_api/core/`
+
+Route에서 SQL이나 추천 정렬을 직접 작성하지 않는다. Domain에는 FastAPI·AWS·DB import를 넣지 않는다.
+
+## Database·로컬 통합
+
+```bash
+cp infrastructure/local/.env.example infrastructure/local/.env
+docker compose --env-file infrastructure/local/.env -f infrastructure/local/compose.yaml up --build
+```
+
+- schema 변경은 `database/migrations/`에 순번 파일로 추가한다.
+- 초기 공식 catalog는 `database/seeds/`에서 idempotent하게 유지한다.
+- 기존 migration 파일을 배포 후 수정하지 않고 새 migration을 추가한다.
+
+## Crawler 개발
+
+```bash
+PYTHONPATH=services/crawler/src .venv/bin/python -m unittest discover -s services/crawler/tests
+```
+
+allowlist는 `services/crawler/src/dondream_crawler/sources.json`에서 관리한다. 새 source는 공식 URL, 연결할 benefit slug, 본문 추출 결과를 함께 검토한다.
+
+## AI explainer 개발
+
+```bash
+npm run test:lambda
+```
+
+`services/ai-explainer/src/core.mjs`는 AWS 호출 없이 검증 가능한 prompt·payload 경계다. Handler는 Bedrock 호출만 담당한다.
+
+## 환경 변수
+
+- 실제 `.env`, `terraform.tfvars`, AWS credential은 commit하지 않는다.
+- Web runtime config에는 비밀을 넣지 않는다. 브라우저에 전달되는 값은 모두 공개로 간주한다.
+- AWS 배포 값은 GitHub repository variables와 secret, Secrets Manager로 분리한다.
+
+## PR 검증
+
+1. 담당 영역 테스트를 먼저 실행한다.
+2. 루트에서 `npm run verify`를 실행한다.
+3. Python 변경 시 API·crawler test와 compileall을 실행한다.
+4. Docker·Terraform 변경 시 해당 도구의 config/build/validate 결과를 남긴다.
+5. 실행하지 못한 검증은 이유와 필요한 환경을 PR에 기록한다.

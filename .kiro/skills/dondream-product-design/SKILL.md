@@ -13,7 +13,7 @@ description: "돈드림의 정보 구조, 사용자 흐름, 와이어프레임, 
 - `docs/MVP_SCOPE.md`
 - `docs/PLAN_COMPLIANCE_REVIEW.md`
 - `docs/TASKS.md`의 DES·ALG 작업
-- 현재 `index.html`, `app/index.html`, `assets/styles.css`
+- 현재 `apps/web/index.html`, `apps/web/app/index.html`, `apps/web/src/styles/global.css`
 
 현재 화면은 참고용 프로토타입이다. `DES-05` 전에는 최종 프론트 구현을 시작하지 않는다.
 

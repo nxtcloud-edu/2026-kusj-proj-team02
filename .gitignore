@@ -1,6 +1,8 @@
 dist/
+apps/web/dist/
 .aws-sam/
 node_modules/
+.venv/
 __pycache__/
 *.py[cod]
 coverage/
@@ -8,4 +10,8 @@ coverage/
 *.log
 .env*
 !.env.example
-infra/*.zip
+*.tfvars
+!*.tfvars.example
+.terraform/
+tfplan
+infrastructure/aws/terraform/*.zip

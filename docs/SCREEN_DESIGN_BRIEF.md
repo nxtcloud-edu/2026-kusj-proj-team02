@@ -1,6 +1,6 @@
 # 화면 설계 브리프 — 김민세
 
-최종 프론트 구현 전에 팀장이 승인해야 하는 화면·상태 명세다. 현재 `index.html`, `app/index.html`, `assets/styles.css`는 기능과 정보량을 확인하는 참고용 프로토타입으로만 사용한다.
+최종 프론트 구현 전에 팀장이 승인해야 하는 화면·상태 명세다. 현재 `apps/web/src/pages/landing/`, `apps/web/src/pages/assessment/`, `apps/web/src/styles/global.css`의 React UI는 기능과 정보량을 확인하는 참고용 프로토타입으로만 사용한다.
 
 ## Figma 설계본
 

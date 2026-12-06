@@ -13,10 +13,10 @@
 ## 1. 인프라 생성
 
 ```bash
-cp infra/terraform.tfvars.example infra/terraform.tfvars
-terraform -chdir=infra init
-terraform -chdir=infra plan -out=tfplan
-terraform -chdir=infra apply tfplan
+cp infrastructure/aws/terraform/terraform.tfvars.example infrastructure/aws/terraform/terraform.tfvars
+terraform -chdir=infrastructure/aws/terraform init
+terraform -chdir=infrastructure/aws/terraform plan -out=tfplan
+terraform -chdir=infrastructure/aws/terraform apply tfplan
 ```
 
 `bedrock_model_id`는 해당 계정과 리전에서 실제 활성화한 모델/추론 프로필 ID로 바꾼다. `apply`는 과금 리소스를 생성하므로 plan의 대상과 예상 비용을 확인한 뒤 실행한다.
@@ -53,12 +53,12 @@ AWS OIDC 배포 역할 ARN은 GitHub Actions secret `AWS_DEPLOY_ROLE_ARN`에 등
 ```bash
 npm ci
 npm run verify
-npm run config:ai -- "$SITE_URL" "$COGNITO_DOMAIN" "$COGNITO_CLIENT_ID" "$COGNITO_REDIRECT_URI"
-aws s3 sync dist/ "s3://$S3_BUCKET/" --delete
+npm run config:web -- "$SITE_URL" "$COGNITO_DOMAIN" "$COGNITO_CLIENT_ID" "$COGNITO_REDIRECT_URI"
+aws s3 sync apps/web/dist/ "s3://$S3_BUCKET/" --delete
 
 aws ecr get-login-password --region ap-northeast-2 \
   | docker login --username AWS --password-stdin "${ECR_REPOSITORY_URL%/*}"
-docker buildx build --platform linux/arm64 -f backend/Dockerfile \
+docker buildx build --platform linux/arm64 -f infrastructure/docker/api.Dockerfile \
   -t "$ECR_REPOSITORY_URL:latest" --push .
 ```
 
@@ -80,8 +80,8 @@ EC2는 ECR 이미지가 처음 올라온 뒤 `campus-fit.service`를 재시작�
 발표 후 유지하지 않는다면 먼저 RDS 백업 필요 여부를 확인하고 다음을 실행한다.
 
 ```bash
-terraform -chdir=infra plan -destroy
-terraform -chdir=infra destroy
+terraform -chdir=infrastructure/aws/terraform plan -destroy
+terraform -chdir=infrastructure/aws/terraform destroy
 ```
 
 RDS, ALB, EC2는 사용량이 적어도 비용이 발생한다. CloudWatch 로그, ECR 이미지, Secrets Manager secret도 잔존 여부를 확인한다.

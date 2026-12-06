@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 3분 핵심 흐름 | 설계 충족 | Figma 정상·분기·예외 흐름 | 실제 구현·브라우저 리허설 |
 | 공식 출처·기준일·마감 | 충족 | 시드 4건, 결과 카드 | 크롤링 데이터 확대·변경 검토 |
-| 세 상태 자격 판정 | 충족 | `backend/app/rules.py` | RDS 규칙 단일 원본화 |
+| 세 상태 자격 판정 | 충족 | `services/api/src/dondream_api/domain/eligibility.py` | RDS 규칙 단일 원본화 |
 | 불확실성 임의 추정 금지 | 충족 | unknown→`needs_review` | golden set 확대 |
 | 벡터 검색은 근거 탐색에만 사용 | 충족 | `semantic_search`, 상태 우선 정렬 | 임계값·중복 제거·혜택별 집계 |
 | AI가 판정 변경 금지 | 충족 | Lambda system prompt | score breakdown·고유 근거 전달 |

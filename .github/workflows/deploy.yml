@@ -30,24 +30,24 @@ jobs:
         run: |
           npm ci
           npm run verify
-          npm run config:ai -- "${{ vars.SITE_URL }}" "${{ vars.COGNITO_DOMAIN }}" "${{ vars.COGNITO_CLIENT_ID }}" "${{ vars.COGNITO_REDIRECT_URI }}"
+          npm run config:web -- "${{ vars.SITE_URL }}" "${{ vars.COGNITO_DOMAIN }}" "${{ vars.COGNITO_CLIENT_ID }}" "${{ vars.COGNITO_REDIRECT_URI }}"
 
       - name: Publish frontend to S3
-        run: aws s3 sync dist/ "s3://${{ vars.S3_BUCKET }}/" --delete
+        run: aws s3 sync apps/web/dist/ "s3://${{ vars.S3_BUCKET }}/" --delete
 
       - name: Build and publish EC2 API image
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: backend/Dockerfile
+          file: infrastructure/docker/api.Dockerfile
           platforms: linux/arm64
           push: true
           tags: ${{ vars.ECR_REPOSITORY_URL }}:latest
 
       - name: Update Lambda code
         run: |
-          cd lambda/ai
-          zip -q -r /tmp/ai-lambda.zip index.mjs core.mjs
+          cd services/ai-explainer
+          zip -q -r /tmp/ai-lambda.zip src/index.mjs src/core.mjs
           aws lambda update-function-code --function-name "${{ vars.AI_LAMBDA_NAME }}" --zip-file fileb:///tmp/ai-lambda.zip >/dev/null
 
       - name: Restart EC2 service through SSM

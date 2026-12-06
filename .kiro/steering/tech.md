@@ -17,13 +17,13 @@ inclusion: always
 | 항목 | 실제 값 |
 |---|---|
 | 패키지 관리자 | npm, pip |
-| 프론트엔드 | React 19 + TypeScript + Vite 다중 진입점 정적 빌드 |
+| 프론트엔드 | `apps/web`: React 19 + TypeScript + Vite 다중 진입점 정적 빌드 |
 | 백엔드 | Python 3.12 FastAPI |
 | 데이터 | RDS PostgreSQL 16 + pgvector |
 | 테스트 | Vitest + Testing Library, node:test, unittest |
-| 로컬 실행 명령 | `npm run serve`, `docker compose up --build` |
+| 로컬 실행 명령 | `npm run dev`, `docker compose -f infrastructure/local/compose.yaml up --build` |
 | lint/typecheck 명령 | `npm run lint`, `npm run typecheck` |
-| test 명령 | `npm test`, `python -m unittest backend.tests.test_rules` |
+| test 명령 | `npm test`, `PYTHONPATH=services/api/src:services/crawler/src python -m unittest discover -s services/api/tests`, `PYTHONPATH=services/api/src:services/crawler/src python -m unittest discover -s services/crawler/tests` |
 | build 명령 | `npm run build`, Docker build |
 | 배포 명령/절차 | Terraform + `.github/workflows/deploy.yml` |
 | 현재 서비스 URL | 미확정 |

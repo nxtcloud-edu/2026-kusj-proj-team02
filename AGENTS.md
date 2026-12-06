@@ -19,6 +19,9 @@
 ## 구현 원칙
 
 - 기존 코드와 확정된 기술 스택을 우선한다. 프론트엔드는 팀장 승인에 따라 React 19·TypeScript·Vite를 사용하며, 추가 프레임워크 교체는 다시 승인받는다.
+- 리포지토리 경계는 `apps/web`, `services/{api,crawler,ai-explainer}`, `database`, `infrastructure`, `tooling`을 따른다. 새 루트 런타임 폴더를 임의로 만들지 않는다.
+- API 의존성은 `api → services → domain/repositories` 방향을 유지하고, API와 crawler가 서로의 구현을 import하지 않게 한다.
+- 언어가 다른 서비스 사이에는 공용 코드보다 HTTP·DB 계약과 계약 테스트를 사용한다. 실제 소비자 둘 이상이 생기기 전에는 범용 shared 패키지를 만들지 않는다.
 - 새 저장소라면 정적 우선 구조를 사용한다. 기본 배포 형태는 `/` 소개 페이지와 `/app` 체험 서비스를 포함한 하나의 정적 빌드다.
 - 자격 판정은 LLM의 자유 판단이 아니라 테스트 가능한 결정론적 규칙으로 구현한다.
 - 각 혜택 데이터에는 공식 출처 URL, 신청 URL, 확인일, 신청 기간 또는 상시 여부를 둔다.
