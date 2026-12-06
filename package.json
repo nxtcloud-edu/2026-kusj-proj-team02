@@ -1,0 +1,28 @@
+{
+  "name": "dondream",
+  "version": "0.3.0",
+  "private": true,
+  "description": "돈드림 서비스 모노레포",
+  "workspaces": [
+    "apps/web",
+    "services/ai-explainer"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @dondream/web",
+    "build": "npm run build --workspace @dondream/web",
+    "preview": "npm run preview --workspace @dondream/web",
+    "lint": "npm run lint --workspace @dondream/web",
+    "typecheck": "npm run typecheck --workspace @dondream/web",
+    "check:skills": "node tooling/scripts/check-skills.mjs",
+    "check:data": "node tooling/scripts/check-data.mjs",
+    "check:structure": "node tooling/scripts/check-structure.mjs",
+    "test:web": "npm run test --workspace @dondream/web",
+    "test:lambda": "npm run test --workspace @dondream/ai-explainer",
+    "test": "npm run test:web && npm run test:lambda",
+    "verify": "npm run lint && npm run typecheck && npm run check:structure && npm run check:skills && npm run check:data && npm test && npm run build",
+    "config:web": "node tooling/scripts/write-runtime-config.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

@@ -1,0 +1,140 @@
+# MVP Tasks
+
+상태: `TODO`, `READY`, `IN_PROGRESS`, `BLOCKED`, `REVIEW`, `DONE`
+
+한 작업에는 최종 책임자 한 명만 둔다. 협업이 필요하면 완료 기준에 검토자를 적는다. `DONE`은 코드·문서와 검증 증거가 모두 있을 때만 사용한다.
+
+## 현재 기준선
+
+현재 저장소의 UI는 기능 검증용 프로토타입이며 최종 디자인이 아니다. 아래 작업은 이미 확인된 기반이다.
+
+| ID | 작업 | 담당 | 상태 | 완료 증거 |
+|---|---|---|---|---|
+| BASE-01 | 조직 저장소·브랜치·CI 구성 | 김민세 | DONE | PR #1, CI 성공 |
+| BASE-02 | `/`·`/app/` 정적 라우팅과 데모 흐름 | 김민세 | DONE | `npm run build`, 두 경로 응답 |
+| BASE-03 | 세 상태 결정론적 판정 프로토타입 | 김민세 | DONE | Vitest 6건·Python 3건 테스트 |
+| BASE-04 | 공식 출처 기반 시드 4건 | 김민세 | DONE | URL·기준일·신청 기간 포함 |
+| BASE-05 | EC2·RDS·Lambda·Cognito Terraform 초안 | 김민세 | REVIEW | CI `fmt/init/validate` 통과, AWS apply 전 |
+| BASE-06 | 크롤러·청크·pgvector 검색 초안 | 김민세 | REVIEW | 실 RDS·Bedrock 통합 전 |
+| BASE-07 | 돈드림 전용 설계·프론트·백엔드·검증 스킬 6종 | 김민세 | DONE | Kiro skill resource 연결, `npm run check:skills` 통과 |
+| BASE-08 | 프론트 React·TypeScript·Vite 전환 | 김민세 | DONE | `/`·`/app/` React 진입점, ESLint·타입 검사·컴포넌트/규칙 테스트·Vite build 통과 |
+| BASE-09 | 모노레포 책임 경계 재설계·마이그레이션 | 김민세 | DONE | `apps/`, `services/`, `database/`, `infrastructure/`, `tooling/` 구조와 경계 검사·계약 테스트·문서 반영 |
+
+## 0. 협업 준비
+
+| ID | P | 작업 | 담당 | 상태 | 선행 | 완료 기준 |
+|---|---:|---|---|---|---|---|
+| COLLAB-01 | 0 | 팀원 GitHub 사용자명·조직 접근 확인 | 김민세 | DONE | 없음 | 5명 계정과 저장소 권한(admin 2명, write 3명)을 `docs/TEAM.md`에 기록·검증 |
+| COLLAB-02 | 0 | 담당 경로·브랜치·PR 규칙 공유 | 김민세 | READY | COLLAB-01 | 각 팀원이 자신의 progress 파일로 세션을 시작하고 담당 READY 작업을 찾는지 확인 |
+
+## 1. 화면 설계 승인 게이트 — 김민세
+
+프론트 상세 구현은 `DES-05`가 완료되기 전까지 시작하지 않는다. 김도영·김누리한은 그 전까지 계약 검토와 기술 준비만 진행한다.
+
+| ID | P | 작업 | 상태 | 선행 | 완료 기준 |
+|---|---:|---|---|---|---|
+| DES-01 | 0 | 화면 목록·정보 구조·브랜드 표기 확정 | DONE | 없음 | Figma v2에 10개 화면과 한글 `돈드림` 단독 표기 원칙 반영 |
+| DES-02 | 0 | 핵심 사용자 흐름과 3분 시연 동선 설계 | DONE | DES-01 | 정상 흐름, 로그인/게스트 분기, 6개 예외 흐름과 AI 경계 반영 |
+| DES-03 | 0 | 데스크톱 저충실도 와이어프레임 | DONE | DES-02 | 1440px 10개 화면의 영역·정보 우선순위·CTA 확정 |
+| DES-04 | 0 | 모바일·반응형·상태 화면 와이어프레임 | DONE | DES-03 | 768px·390px 각 10개 화면과 8개 시스템 상태 반영 |
+| DES-05 | 0 | 디자인 토큰·컴포넌트·상호작용 승인 | REVIEW | DES-04 | 대중 서비스 벤치마크 기반 Figma v2, 30개 화면·반응형 V2 컴포넌트·의미색·대표 화면 검수 완료. 김도영·김누리한 구현 가능성 검토와 김민세 최종 승인 대기 |
+
+## 2. 추천 알고리즘 계약
+
+| ID | P | 작업 | 담당 | 상태 | 선행 | 완료 기준 |
+|---|---:|---|---|---|---|---|
+| ALG-01 | 0 | 추천 단계와 불변 규칙 확정 | 김민세 | READY | 없음 | 후보 생성→세 상태 판정→벡터 검색→상태 내 점수 정렬→AI 설명 순서와 “AI는 상태 변경 금지” 승인 |
+| ALG-02 | 0 | 자격 규칙 스키마 단일 원본화 | 한이소 | BLOCKED | ALG-01, DB-02 | 프론트/백엔드 중복 규칙 제거, RDS 규칙을 API와 오프라인 fixture가 함께 사용 |
+| ALG-03 | 0 | pgvector 검색 임계값·중복 제거 설계 | 한이소 | BLOCKED | DB-04 | 혜택별 최대 2개 청크, 최고 유사도 유지, 임계값과 top-k를 환경설정화 |
+| ALG-04 | 0 | 추천 점수와 동점 규칙 구현 | 한이소 | BLOCKED | ALG-01, ALG-03 | 상태 우선순위를 침범하지 않는 0~100 점수, score breakdown, 안정적 tie-breaker 제공 |
+| ALG-05 | 0 | 정렬·필터 API 계약 확정 | 김민세 | BLOCKED | ALG-01, DES-02 | 추천순/마감순/최근 확인순, 상태/분야/신청상태/기관 필터의 요청·응답·기본값 명세 |
+| ALG-06 | 0 | 추천 golden set·회귀 테스트 | 한이소 | BLOCKED | ALG-04 | 최소 20개 프로필×질의 fixture, 상태·순위·필터·동점·검색 실패 테스트 |
+| ALG-07 | 0 | AI 설명 근거 계약 보강 | 김민세 | BLOCKED | ALG-04 | Lambda 입력에 점수 근거와 고유 공식 청크만 포함, 상태·마감 왜곡 방지 테스트 |
+
+### 목표 추천순 정의
+
+1. `지원 가능` → `확인 필요` → `지원 어려움` 그룹 순서는 절대 바꾸지 않는다.
+2. 같은 그룹 안에서만 추천 점수를 사용한다.
+3. 점수는 조건 충족도 25, 자연어 의미 관련도 40, 마감 긴급도 15, 데이터 최신성 10, 규칙·데이터 완전성 10을 기본으로 한다.
+4. 검색어가 없으면 의미 관련도 항목을 제외하고 나머지 항목을 100점으로 정규화한다.
+5. 최종 응답은 총점뿐 아니라 `scoreBreakdown`과 공식 근거를 제공한다.
+6. 유사도 임계값과 가중치는 golden set 결과를 보고 조정하며 코드에 숨은 상수로 두지 않는다.
+
+## 3. 프론트엔드 — 김도영
+
+담당 범위: 랜딩, 앱 shell, 입력 폼, Cognito/게스트, 공통 스타일·반응형 기반.
+
+| ID | P | 작업 | 상태 | 선행 | 완료 기준 |
+|---|---:|---|---|---|---|
+| FE-DY-01 | 0 | 디자인 시스템·공통 레이아웃 구현 | BLOCKED | DES-05 | 토큰·타입·버튼·폼·focus·shell을 디자인 명세와 일치시킴 |
+| FE-DY-02 | 0 | 랜딩 페이지 최종 구현 | BLOCKED | FE-DY-01 | 문제·가치·흐름·신뢰·CTA·팀 역할, 모바일/노트북 일치 |
+| FE-DY-03 | 0 | 조건 입력·검증·초기화 구현 | BLOCKED | DES-05, BE-MS-01 | 필수/선택, 모름, 오류, 키보드 입력, 정규화 payload 검증 |
+| FE-DY-04 | 0 | Cognito 로그인·로그아웃·게스트 모드 UI | BLOCKED | DES-05, BE-MS-02 | PKCE callback, 만료·오류, 게스트 전환, 저장 여부 안내 |
+| FE-DY-05 | 1 | 공통 반응형·접근성 1차 검수 | BLOCKED | FE-DY-02, FE-DY-04 | 390/768/1440px, tab 순서, label, 대비, reduced motion 점검 기록 |
+
+## 4. 프론트엔드 — 김누리한
+
+담당 범위: 결과, 정렬·필터, 혜택 상세·공식 근거, AI 설명, 결과 상태 테스트.
+
+| ID | P | 작업 | 상태 | 선행 | 완료 기준 |
+|---|---:|---|---|---|---|
+| FE-NH-01 | 0 | 결과 목록·상태 카드 최종 구현 | BLOCKED | DES-05, ALG-05 | 세 상태, 점수 근거, 마감, 서류, 공식 링크를 디자인대로 표시 |
+| FE-NH-02 | 0 | 조건별 정렬·필터 구현 | BLOCKED | FE-NH-01, ALG-05 | 3개 정렬·4개 필터, 조합, 건수, active chip, 전체 초기화, URL/상태 보존 |
+| FE-NH-03 | 0 | 혜택 상세·크롤링 근거 화면 구현 | BLOCKED | FE-NH-01, ALG-03 | 중복 제거된 근거, 출처 URL, 수집·확인일, 확인 필요 경고 표시 |
+| FE-NH-04 | 0 | AI 설명·loading/empty/error 상태 구현 | BLOCKED | DES-05, ALG-07 | Lambda 성공/지연/실패/오프라인 폴백을 구분하고 상태를 왜곡하지 않음 |
+| FE-NH-05 | 1 | 결과·필터 프론트 테스트 | BLOCKED | FE-NH-02, FE-NH-04 | 조합 필터, 정렬 안정성, 빈 결과, 초기화, 접근성 자동·수동 테스트 |
+
+## 5. 데이터베이스 — 전민서
+
+| ID | P | 작업 | 상태 | 선행 | 완료 기준 |
+|---|---:|---|---|---|---|
+| DB-01 | 0 | PostgreSQL 마이그레이션 체계 확정 | READY | 없음 | 순서·재실행·rollback 원칙, schema version, 로컬/RDS 동일 실행 |
+| DB-02 | 0 | 혜택·규칙 스키마 제약 보강 | BLOCKED | ALG-01 | rule JSON 검증, URL·날짜·상태·slug 제약과 잘못된 데이터 거부 테스트 |
+| DB-03 | 0 | 원문 버전·크롤링 실행 멱등성 보강 | READY | DB-01 | URL+hash 중복 방지, 실행 상태·오류·변경 이력, 재시도 안전성 |
+| DB-04 | 0 | pgvector 인덱스·혜택별 검색 쿼리 구현 | BLOCKED | DB-01, ALG-03 | HNSW, 혜택별 top chunk 중복 제거, EXPLAIN·지연시간 기록 |
+| DB-05 | 1 | 로그인 프로필·저장 혜택 개인정보 정책 반영 | BLOCKED | BE-MS-02 | 명시적 저장 동의, 최소 필드, 삭제 경로, guest 미저장 DB 테스트 |
+| DB-06 | 1 | 시드·백업·복구·성능 점검 | BLOCKED | DB-02, DB-04 | 공식 시드 검증, 백업/복구 재현, 발표 데이터량에서 쿼리 성능 기록 |
+
+## 6. 백엔드 — 김민세
+
+담당 범위: 제품·API 계약, 인증/개인정보, Lambda AI, AWS 통합·배포.
+
+| ID | P | 작업 | 상태 | 선행 | 완료 기준 |
+|---|---:|---|---|---|---|
+| BE-MS-01 | 0 | OpenAPI 요청·응답·오류 계약 확정 | READY | ALG-01, ALG-05 | recommend/filter/detail/evidence/AI/health 계약과 예시 fixture 승인 |
+| BE-MS-02 | 0 | Cognito·게스트 권한과 프로필 저장 정책 구현 | BLOCKED | DB-05 | JWT 검증, token_use/client 확인, 동의 기반 저장, guest 미저장 테스트 |
+| BE-MS-03 | 0 | Lambda-Bedrock 호출·비용·오류 제어 보강 | BLOCKED | ALG-07 | timeout, token/input 제한, 동시성, 재시도 금지 범위, CloudWatch 지표 |
+| BE-MS-04 | 0 | Terraform plan·IAM 최소권한·비용 검토 | BLOCKED | AWS 권한 | 실제 plan 검토, 보안 그룹·secret·role·예상 비용 승인 |
+| BE-MS-05 | 0 | AWS 배포·GitHub Actions·실 URL 검증 | BLOCKED | BE-MS-02~04, INT-03 | 수동 승인 배포, vars/secrets, S3/EC2/RDS/Lambda/Cognito 실동작 |
+
+## 7. 백엔드 — 한이소
+
+담당 범위: 크롤러, 임베딩·검색, 추천 엔진과 회귀 테스트.
+
+| ID | P | 작업 | 상태 | 선행 | 완료 기준 |
+|---|---:|---|---|---|---|
+| BE-YS-01 | 0 | 공식 출처별 crawler adapter 분리 | READY | DB-03 | 한국장학재단·복지로·K-패스별 본문 선택자, 공통 fallback, fixture 테스트 |
+| BE-YS-02 | 0 | 청크·임베딩 파이프라인 멱등성 구현 | BLOCKED | DB-03 | 변경 문서만 재임베딩, chunk 버전, 실패 재시도, 비용·건수 로그 |
+| BE-YS-03 | 0 | 자격 판정 엔진 단일 원본 구현 | BLOCKED | ALG-02 | unknown/manual/period/hard rule 처리와 경계값 테스트 |
+| BE-YS-04 | 0 | 벡터 검색·추천 점수·필터 서비스 구현 | BLOCKED | ALG-03~05, DB-04 | 중복 없는 evidence, score breakdown, stable sort, 필터 조합 API |
+| BE-YS-05 | 1 | 크롤러·추천 관측성과 장애 격리 | BLOCKED | BE-YS-02, BE-YS-04 | crawl_runs, 로그, 검색 실패 시 규칙 결과 유지, 알람 기준·통합 테스트 |
+
+## 8. 통합·검수·발표
+
+| ID | P | 작업 | 담당 | 상태 | 선행 | 완료 기준 |
+|---|---:|---|---|---|---|---|
+| INT-01 | 0 | DB↔추천 서비스 계약 통합 | 전민서 | BLOCKED | DB-04, BE-YS-04 | migration부터 추천 쿼리까지 docker compose 통합 테스트 |
+| INT-02 | 0 | API↔프론트 계약 통합 | 김민세 | BLOCKED | BE-MS-01, FE-DY-03, FE-NH-04 | fixture와 실제 API 응답 일치, 오류 코드별 화면 확인 |
+| INT-03 | 0 | 로컬 전체 E2E·오프라인 데모 검증 | 김민세 | BLOCKED | INT-01, INT-02 | 로그인/게스트, 검색, 필터, AI 성공·실패, 공식 링크 흐름 |
+| INT-04 | 0 | 모바일·노트북·접근성 최종 검수 | 김도영 | BLOCKED | FE-DY-05, FE-NH-05 | 390/768/1440px와 키보드·스크린리더 핵심 흐름 기록 |
+| INT-05 | 0 | AWS 라이브 경계 검증 | 김민세 | BLOCKED | BE-MS-05 | CloudFront→EC2→RDS→Lambda→Bedrock 및 crawler timer 증거 |
+| INT-06 | 0 | 3분 데모 시나리오·포스터·QR | 김민세 | BLOCKED | INT-04, INT-05 | 실제 리허설, QR 새 브라우저 확인, 발표 역할 배정 |
+| INT-07 | 0 | 장애 대비 백업 시연본 | 김누리한 | BLOCKED | INT-03 | 오프라인 데모 빌드, 주요 화면 캡처/녹화, 복구 안내 |
+
+## 작업 선택 규칙
+
+1. 각자 `IN_PROGRESS` 작업을 먼저 재개한다.
+2. 선행 작업이 끝난 본인 `READY` 작업 중 P0 하나만 선택한다.
+3. 프론트 상세 UI는 `DES-05` 전에는 시작하지 않는다.
+4. 계약·스키마 변경은 소비자에게 먼저 알리고 김민세 승인을 받는다.
+5. 완료 시 테스트·명령·스크린샷 또는 배포 URL을 본인 `docs/progress/<member-id>.md`에 기록한다.

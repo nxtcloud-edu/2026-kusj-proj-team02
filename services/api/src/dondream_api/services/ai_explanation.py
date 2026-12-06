@@ -1,0 +1,18 @@
+import json
+import boto3
+from ..core.config import get_settings
+
+
+def invoke_explainer(payload: dict) -> dict:
+    settings = get_settings()
+    if not settings.ai_lambda_name:
+        raise RuntimeError("AI_LAMBDA_NAME is not configured")
+    response = boto3.client("lambda", region_name=settings.aws_region).invoke(
+        FunctionName=settings.ai_lambda_name,
+        InvocationType="RequestResponse",
+        Payload=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+    )
+    body = json.loads(response["Payload"].read())
+    if "FunctionError" in response:
+        raise RuntimeError(body.get("errorMessage", "AI Lambda failed"))
+    return body
