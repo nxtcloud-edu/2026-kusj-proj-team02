@@ -67,6 +67,7 @@ Node 구문·데이터 계약·규칙 엔진·Lambda 프롬프트 테스트와 �
 ```text
 app/             체험 화면 HTML
 assets/, src/    정적 UI, 규칙 엔진, Cognito PKCE, API 클라이언트
+.kiro/           팀 공용 에이전트, 프로젝트 전용 설계·구현·검증 스킬
 backend/         EC2 FastAPI 애플리케이션
 crawler/         공식 출처 수집·청크·Bedrock 임베딩
 database/        PostgreSQL/pgvector 스키마와 데모 데이터
@@ -74,6 +75,8 @@ lambda/ai/       Bedrock 기반 설명 Lambda
 infra/           AWS Terraform
 docs/            범위·작업·아키텍처·배포 문서
 ```
+
+팀 공용 에이전트는 작업 유형에 따라 `.kiro/skills/`의 돈드림 전용 스킬을 필요한 경우에만 불러옵니다. `npm run check:skills`로 스킬 frontmatter와 에이전트 연결을 검사합니다.
 
 ## 주의
 

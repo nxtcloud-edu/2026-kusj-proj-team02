@@ -6,10 +6,11 @@
   "description": "대학생 맞춤형 지원금·혜택 탐색 서비스",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "check:skills": "node scripts/check-skills.mjs",
     "check:data": "node scripts/check-data.mjs",
     "lint": "node scripts/lint.mjs",
     "test": "node --test tests/*.test.js lambda/ai/*.test.mjs",
-    "verify": "npm run lint && npm run check:data && npm test && npm run build",
+    "verify": "npm run lint && npm run check:skills && npm run check:data && npm test && npm run build",
     "serve": "node scripts/serve.mjs",
     "config:ai": "node scripts/write-runtime-config.mjs"
   },

@@ -16,6 +16,7 @@
 | BASE-04 | 공식 출처 기반 시드 4건 | 김민세 | DONE | URL·기준일·신청 기간 포함 |
 | BASE-05 | EC2·RDS·Lambda·Cognito Terraform 초안 | 김민세 | REVIEW | CI `fmt/init/validate` 통과, AWS apply 전 |
 | BASE-06 | 크롤러·청크·pgvector 검색 초안 | 김민세 | REVIEW | 실 RDS·Bedrock 통합 전 |
+| BASE-07 | 돈드림 전용 설계·프론트·백엔드·검증 스킬 6종 | 김민세 | DONE | Kiro skill resource 연결, `npm run check:skills` 통과 |
 
 ## 0. 협업 준비
 
