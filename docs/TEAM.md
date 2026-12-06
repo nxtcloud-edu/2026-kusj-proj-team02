@@ -1,5 +1,7 @@
 # Team
 
+현재 작업 모드는 김민세 단독 개발이며 기본 브랜치는 `main`이다. 아래 역할과 담당 경로는 팀 작업 재개 시의 소유권 기준으로 유지한다.
+
 | member_id | 이름 | GitHub (저장소 권한) | 주 담당 | 담당 경로 | 현재 작업 |
 |---|---|---|---|---|---|
 | s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `services/api/src/dondream_api/{api,core,main.py}`, `services/ai-explainer/`, `infrastructure/` | 화면 설계와 추천 계약 확정 |

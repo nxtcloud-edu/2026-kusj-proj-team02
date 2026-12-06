@@ -8,7 +8,9 @@ npm ci
 npm run verify
 ```
 
-한 작업은 한 영역의 책임을 우선한다. 공통 계약을 바꾸면 해당 소비자의 테스트와 문서를 같은 PR에서 갱신한다.
+한 작업은 한 영역의 책임을 우선한다. 공통 계약을 바꾸면 해당 소비자의 테스트와 문서를 같은 변경 단위에서 갱신한다.
+
+현재는 단독 개발 모드이므로 `main`에서 직접 작업한다. 팀 작업이 재개되거나 병렬 작업·고위험 변경을 분리해야 할 때만 별도 브랜치와 PR을 사용한다.
 
 ## Web 개발
 
@@ -78,10 +80,10 @@ npm run test:lambda
 - Web runtime config에는 비밀을 넣지 않는다. 브라우저에 전달되는 값은 모두 공개로 간주한다.
 - AWS 배포 값은 GitHub repository variables와 secret, Secrets Manager로 분리한다.
 
-## PR 검증
+## 커밋·통합 검증
 
 1. 담당 영역 테스트를 먼저 실행한다.
 2. 루트에서 `npm run verify`를 실행한다.
 3. Python 변경 시 API·crawler test와 compileall을 실행한다.
 4. Docker·Terraform 변경 시 해당 도구의 config/build/validate 결과를 남긴다.
-5. 실행하지 못한 검증은 이유와 필요한 환경을 PR에 기록한다.
+5. 실행하지 못한 검증은 이유와 필요한 환경을 진행 기록 또는 커밋 설명에 남긴다.
