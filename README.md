@@ -20,7 +20,7 @@
 - Lambda + Amazon Bedrock: 근거 기반 AI 설명
 - Secrets Manager, IAM, SSM, CloudWatch: 비밀·권한·원격 운영·오류 지표
 
-세부 데이터 흐름과 신뢰 경계는 [아키텍처 문서](docs/ARCHITECTURE.md), 배포 순서는 [배포 문서](docs/DEPLOYMENT.md)를 확인하세요.
+세부 데이터 흐름과 신뢰 경계는 [아키텍처 문서](docs/ARCHITECTURE.md), 추천 알고리즘 검토는 [계획 준수 검토](docs/PLAN_COMPLIANCE_REVIEW.md), 화면 설계 선행 작업은 [화면 설계 브리프](docs/SCREEN_DESIGN_BRIEF.md), 배포 순서는 [배포 문서](docs/DEPLOYMENT.md)를 확인하세요.
 
 ## 로컬 실행
 
