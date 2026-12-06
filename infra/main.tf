@@ -15,7 +15,7 @@ resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
-  tags = { Name = "${local.name}-vpc" }
+  tags                 = { Name = "${local.name}-vpc" }
 }
 
 resource "aws_internet_gateway" "main" {
@@ -29,7 +29,7 @@ resource "aws_subnet" "public" {
   availability_zone       = local.azs[count.index]
   cidr_block              = cidrsubnet(var.vpc_cidr, 8, count.index)
   map_public_ip_on_launch = true
-  tags = { Name = "${local.name}-public-${count.index + 1}" }
+  tags                    = { Name = "${local.name}-public-${count.index + 1}" }
 }
 
 resource "aws_subnet" "private" {
@@ -37,7 +37,7 @@ resource "aws_subnet" "private" {
   vpc_id            = aws_vpc.main.id
   availability_zone = local.azs[count.index]
   cidr_block        = cidrsubnet(var.vpc_cidr, 8, count.index + 10)
-  tags = { Name = "${local.name}-private-${count.index + 1}" }
+  tags              = { Name = "${local.name}-private-${count.index + 1}" }
 }
 
 resource "aws_route_table" "public" { vpc_id = aws_vpc.main.id }
@@ -62,9 +62,9 @@ resource "aws_security_group" "alb" {
     prefix_list_ids = [data.aws_ec2_managed_prefix_list.cloudfront.id]
   }
   egress {
-    from_port = 0
-    to_port = 0
-    protocol = "-1"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
@@ -73,15 +73,15 @@ resource "aws_security_group" "app" {
   name   = "${local.name}-app"
   vpc_id = aws_vpc.main.id
   ingress {
-    from_port = 8000
-    to_port = 8000
-    protocol = "tcp"
+    from_port       = 8000
+    to_port         = 8000
+    protocol        = "tcp"
     security_groups = [aws_security_group.alb.id]
   }
   egress {
-    from_port = 0
-    to_port = 0
-    protocol = "-1"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
@@ -90,15 +90,15 @@ resource "aws_security_group" "db" {
   name   = "${local.name}-db"
   vpc_id = aws_vpc.main.id
   ingress {
-    from_port = 5432
-    to_port = 5432
-    protocol = "tcp"
+    from_port       = 5432
+    to_port         = 5432
+    protocol        = "tcp"
     security_groups = [aws_security_group.app.id]
   }
   egress {
-    from_port = 0
-    to_port = 0
-    protocol = "-1"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
@@ -135,7 +135,7 @@ resource "aws_ecr_repository" "app" {
 }
 
 resource "aws_iam_role" "lambda" {
-  name = "${local.name}-ai-lambda"
+  name               = "${local.name}-ai-lambda"
   assume_role_policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Principal = { Service = "lambda.amazonaws.com" }, Action = "sts:AssumeRole" }] })
 }
 
@@ -144,7 +144,7 @@ resource "aws_iam_role_policy_attachment" "lambda_logs" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 resource "aws_iam_role_policy" "lambda_bedrock" {
-  role = aws_iam_role.lambda.id
+  role   = aws_iam_role.lambda.id
   policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Action = ["bedrock:InvokeModel"], Resource = "*" }] })
 }
 
@@ -169,7 +169,7 @@ resource "aws_lambda_function" "ai" {
 }
 
 resource "aws_iam_role" "ec2" {
-  name = "${local.name}-ec2"
+  name               = "${local.name}-ec2"
   assume_role_policy = jsonencode({ Version = "2012-10-17", Statement = [{ Effect = "Allow", Principal = { Service = "ec2.amazonaws.com" }, Action = "sts:AssumeRole" }] })
 }
 resource "aws_iam_role_policy_attachment" "ssm" {
@@ -210,7 +210,7 @@ resource "aws_cognito_user_pool_domain" "main" {
 
 resource "aws_s3_bucket" "web" { bucket = "${local.name}-web" }
 resource "aws_s3_bucket_public_access_block" "web" {
-  bucket = aws_s3_bucket.web.id
+  bucket                  = aws_s3_bucket.web.id
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
@@ -373,12 +373,12 @@ resource "aws_instance" "api" {
     encrypted   = true
   }
   user_data = templatefile("${path.module}/user-data.sh.tftpl", {
-    region        = var.aws_region
-    image_uri     = "${aws_ecr_repository.app.repository_url}:latest"
-    secret_arn    = aws_db_instance.postgres.master_user_secret[0].secret_arn
-    lambda_name   = aws_lambda_function.ai.function_name
+    region         = var.aws_region
+    image_uri      = "${aws_ecr_repository.app.repository_url}:latest"
+    secret_arn     = aws_db_instance.postgres.master_user_secret[0].secret_arn
+    lambda_name    = aws_lambda_function.ai.function_name
     allowed_origin = "https://${aws_cloudfront_distribution.web.domain_name}"
-    user_pool_id  = aws_cognito_user_pool.main.id
+    user_pool_id   = aws_cognito_user_pool.main.id
   })
   tags = { Name = "${local.name}-api" }
 }
@@ -398,5 +398,5 @@ resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
   statistic           = "Sum"
   threshold           = 3
   treat_missing_data  = "notBreaching"
-  dimensions = { FunctionName = aws_lambda_function.ai.function_name }
+  dimensions          = { FunctionName = aws_lambda_function.ai.function_name }
 }

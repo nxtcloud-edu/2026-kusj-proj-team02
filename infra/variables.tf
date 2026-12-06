@@ -19,9 +19,9 @@ variable "ec2_instance_type" {
   default = "t4g.small"
 }
 variable "bedrock_model_id" {
-  type = string
+  type        = string
   description = "Bedrock Converse API를 지원하고 계정에서 활성화한 모델 또는 inference profile ID"
-  default = "amazon.nova-lite-v1:0"
+  default     = "amazon.nova-lite-v1:0"
 }
 variable "github_repository" {
   type    = string
