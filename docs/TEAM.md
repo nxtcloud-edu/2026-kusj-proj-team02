@@ -1,12 +1,12 @@
 # Team
 
-| member_id | 이름 | GitHub | 주 담당 | 담당 경로 | 현재 작업 |
+| member_id | 이름 | GitHub (저장소 권한) | 주 담당 | 담당 경로 | 현재 작업 |
 |---|---|---|---|---|---|
-| s3min141 | 김민세 | s3min141 | 설계·PM + 백엔드 | `docs/`, `backend/app/main.py`, `backend/app/{models,auth,ai,config}.py`, `lambda/`, `infra/` | 화면 설계와 추천 계약 확정 |
-| kim-doyoung | 김도영 | 미등록 | 프론트엔드 — 랜딩·입력·인증 | `index.html`, `app/index.html`, `assets/`, `src/{landing,auth,forms}.js` | 화면 설계 승인 대기 |
-| jeon-minseo | 전민서 | 미등록 | 데이터베이스 구현 | `database/`, `backend/app/{db,migrate}.py`, DB 테스트 | DB 계약·마이그레이션 점검 |
-| kim-nurihan | 김누리한 | 미등록 | 프론트엔드 — 결과·정렬·필터 | `src/{app,api,results,filters}.js`, 결과 UI 테스트 | 화면 설계 승인 대기 |
-| han-yiso | 한이소 | 미등록 | 백엔드 — 추천·크롤링·검색 | `backend/app/{rules,search,recommendation}.py`, `crawler/`, 추천 테스트 | 추천 알고리즘 상세 설계 검토 |
+| s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `backend/app/main.py`, `backend/app/{models,auth,ai,config}.py`, `lambda/`, `infra/` | 화면 설계와 추천 계약 확정 |
+| kim-doyoung | 김도영 | `dyoung1811` (write) | 프론트엔드 — 랜딩·입력·인증 | `index.html`, `app/index.html`, `assets/`, `src/{landing,auth,forms}.js` | 화면 설계 승인 대기 |
+| jeon-minseo | 전민서 | `minseo204` (write) | 데이터베이스 구현 | `database/`, `backend/app/{db,migrate}.py`, DB 테스트 | DB 계약·마이그레이션 점검 |
+| kim-nurihan | 김누리한 | `HanTul` (write) | 프론트엔드 — 결과·정렬·필터 | `src/{app,api,results,filters}.js`, 결과 UI 테스트 | 화면 설계 승인 대기 |
+| han-yiso | 한이소 | `nobletem` (admin) | 백엔드 — 추천·크롤링·검색 | `backend/app/{rules,search,recommendation}.py`, `crawler/`, 추천 테스트 | 추천 알고리즘 상세 설계 검토 |
 
 ## 협업 경계
 
