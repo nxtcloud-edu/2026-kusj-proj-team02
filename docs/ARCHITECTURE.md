@@ -7,7 +7,7 @@
 ```mermaid
 flowchart TD
     U["학생 · 발표 관람자"] --> CF["CloudFront"]
-    CF --> S3["S3 정적 UI"]
+    CF --> S3["S3 React 정적 UI"]
     CF --> ALB["ALB"]
     ALB --> EC2["EC2 FastAPI"]
     EC2 --> RDS["RDS PostgreSQL + pgvector"]
@@ -21,7 +21,7 @@ flowchart TD
 
 | 구성 | 책임 | 저장 데이터 |
 |---|---|---|
-| S3·CloudFront | 소개/체험 UI, HTTPS, 동일 출처 API 라우팅 | 정적 빌드만 |
+| S3·CloudFront | React 소개/체험 UI, HTTPS, 동일 출처 API 라우팅 | Vite 정적 빌드만 |
 | Cognito | 이메일 로그인, 토큰 발급 | 인증 정보 |
 | EC2 | API, 결정론적 판정, 벡터 검색, 크롤러 스케줄 | 로컬 영속 데이터 없음 |
 | RDS PostgreSQL | 혜택, 규칙, 원문 버전, 1024차원 임베딩, 선택적 사용자 프로필 | 서비스 데이터 |

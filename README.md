@@ -15,7 +15,7 @@
 
 ## AWS 구성
 
-- S3 + CloudFront: 정적 소개 페이지와 체험 UI
+- S3 + CloudFront: React 19·TypeScript·Vite로 빌드한 정적 소개 페이지와 체험 UI
 - Cognito: 로그인, 게스트 모드는 로그인 없이 사용
 - EC2 + ALB: FastAPI, 규칙 엔진, 크롤러, 벡터 검색
 - RDS PostgreSQL + pgvector: 혜택·공식 원문·임베딩·선택적 사용자 프로필
@@ -26,14 +26,14 @@
 
 ## 로컬 실행
 
-프론트 규칙 엔진만 실행:
+프론트엔드 개발 서버 실행:
 
 ```bash
-npm run verify
-npm run serve
+npm ci
+npm run dev
 ```
 
-브라우저에서 `http://localhost:4173`과 `http://localhost:4173/app/`을 엽니다. API가 없으면 공식 데이터 4건으로 된 오프라인 시연 모드가 사용됩니다.
+브라우저에서 `http://localhost:5173`과 `http://localhost:5173/app/`을 엽니다. API가 없으면 공식 데이터 4건으로 된 오프라인 시연 모드가 사용됩니다. 프로덕션 빌드를 확인할 때는 `npm run build && npm run preview`를 사용합니다.
 
 전체 API·RDS 실행:
 
@@ -41,7 +41,7 @@ npm run serve
 docker compose up --build
 ```
 
-`config.js`의 `apiBaseUrl`을 `http://localhost:8000`으로 바꾸면 로컬 RDS API를 사용합니다. 크롤러의 Bedrock 임베딩 호출은 AWS 자격 증명과 모델 접근 권한이 있을 때 실행합니다.
+`public/config.js`의 `apiBaseUrl`을 `http://localhost:8000`으로 바꾸면 로컬 RDS API를 사용합니다. 배포 시에는 `scripts/write-runtime-config.mjs`가 빌드 결과의 `dist/config.js`에 Cognito와 API 설정을 주입합니다. 크롤러의 Bedrock 임베딩 호출은 AWS 자격 증명과 모델 접근 권한이 있을 때 실행합니다.
 
 ## 검증
 
@@ -52,7 +52,7 @@ terraform -chdir=infra init -backend=false
 terraform -chdir=infra validate
 ```
 
-Node 구문·데이터 계약·규칙 엔진·Lambda 프롬프트 테스트와 정적 빌드는 로컬에서 통과했고, GitHub Actions에서 Terraform `fmt/init/validate`도 통과합니다. 실제 `plan/apply`와 배포에는 AWS 계정 권한이 필요합니다.
+ESLint·TypeScript 타입 검사·데이터 계약·React 컴포넌트·규칙 엔진·Lambda 프롬프트 테스트와 Vite 정적 빌드를 `npm run verify`로 검사합니다. GitHub Actions는 같은 검증 뒤 Terraform `fmt/init/validate`를 수행합니다. 실제 `plan/apply`와 배포에는 AWS 계정 권한이 필요합니다.
 
 ## 데이터 원칙
 
@@ -65,8 +65,11 @@ Node 구문·데이터 계약·규칙 엔진·Lambda 프롬프트 테스트와 �
 ## 저장소 구조
 
 ```text
-app/             체험 화면 HTML
-assets/, src/    정적 UI, 규칙 엔진, Cognito PKCE, API 클라이언트
+app/             `/app/` React 진입 HTML
+assets/          공통 디자인 토큰과 반응형 스타일
+src/             React 화면·컴포넌트, 타입, 규칙 엔진, Cognito PKCE, API 클라이언트
+public/          Vite가 그대로 복사하는 런타임 설정
+tests/           Vitest 규칙 엔진 테스트와 React Testing Library 설정
 .kiro/           팀 공용 에이전트, 프로젝트 전용 설계·구현·검증 스킬
 backend/         EC2 FastAPI 애플리케이션
 crawler/         공식 출처 수집·청크·Bedrock 임베딩

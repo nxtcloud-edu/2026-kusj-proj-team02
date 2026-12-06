@@ -1,6 +1,6 @@
 ---
 name: dondream-figma-workflow
-description: "돈드림 화면을 Figma에서 생성·수정하거나 승인된 Figma 프레임을 정적 HTML·CSS·ES Modules 코드로 구현할 때 사용한다. Figma URL·node ID·디자인 토큰·컴포넌트 라이브러리·디자인 대 코드 비교 작업에 적용한다."
+description: "돈드림 화면을 Figma에서 생성·수정하거나 승인된 Figma 프레임을 React·TypeScript·Vite 코드로 구현할 때 사용한다. Figma URL·node ID·디자인 토큰·컴포넌트 라이브러리·디자인 대 코드 비교 작업에 적용한다."
 ---
 
 # 돈드림 Figma 왕복 작업
@@ -26,8 +26,8 @@ Figma는 화면 승인과 구현 검증의 기준이며, 저장소의 동작·�
 
 1. 정확한 frame/node의 디자인 컨텍스트와 스크린샷을 함께 가져온다.
 2. 레이아웃, 타입, 색, spacing, asset, variant와 반응형 제약을 추출한다.
-3. 생성된 React·Tailwind 표현을 최종 코드로 복사하지 않는다. 이 저장소의 정적 HTML·CSS·ES Modules 구조와 기존 파일 책임에 맞춘다.
-4. 기존 컴포넌트와 CSS 변수를 우선 재사용하고 새 의존성이나 프레임워크를 추가하지 않는다.
+3. 생성된 표현을 그대로 복사하지 않고 이 저장소의 React 컴포넌트·TypeScript 타입·CSS 구조와 기존 파일 책임에 맞춘다.
+4. 기존 React 컴포넌트와 CSS 변수를 우선 재사용하고 새 의존성이나 프레임워크를 추가하지 않는다.
 5. DOM 의미 구조, 키보드 동작과 API 상태 처리를 보존한다.
 6. 실제 브라우저를 390px, 768px, 1440px로 렌더링해 Figma 스크린샷과 비교한다.
 

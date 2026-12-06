@@ -1,6 +1,6 @@
-window.CAMPUS_FIT_CONFIG = Object.freeze({
+window.CAMPUS_FIT_CONFIG = window.CAMPUS_FIT_CONFIG || {
   apiBaseUrl: "",
   cognitoDomain: "",
   cognitoClientId: "",
   cognitoRedirectUri: ""
-});
+};

@@ -2,6 +2,7 @@
 
 ## 0. 필요한 권한과 도구
 
+- Node.js 24와 npm
 - Terraform 1.7+
 - AWS CLI v2와 서울 리전(`ap-northeast-2`) 계정
 - Bedrock에서 사용할 Converse 모델 및 Titan Embeddings 모델 접근
@@ -40,7 +41,7 @@ AWS OIDC 배포 역할 ARN은 GitHub Actions secret `AWS_DEPLOY_ROLE_ARN`에 등
 
 이후 Actions의 `Deploy application`을 수동 실행한다. 워크플로는 다음을 수행한다.
 
-1. 테스트와 정적 빌드
+1. `npm ci` 후 React 타입·테스트 검증과 Vite 다중 진입점 정적 빌드
 2. Cognito/API 런타임 설정 주입 및 S3 동기화
 3. ARM64 API 이미지를 ECR에 push
 4. Lambda 코드 갱신
@@ -50,6 +51,7 @@ AWS OIDC 배포 역할 ARN은 GitHub Actions secret `AWS_DEPLOY_ROLE_ARN`에 등
 ## 3. 수동 배포 대안
 
 ```bash
+npm ci
 npm run verify
 npm run config:ai -- "$SITE_URL" "$COGNITO_DOMAIN" "$COGNITO_CLIENT_ID" "$COGNITO_REDIRECT_URI"
 aws s3 sync dist/ "s3://$S3_BUCKET/" --delete

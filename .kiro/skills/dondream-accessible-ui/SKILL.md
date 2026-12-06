@@ -1,6 +1,6 @@
 ---
 name: dondream-accessible-ui
-description: "돈드림의 HTML, CSS, 사용자 입력, 정렬·필터, 결과 카드, 모달, 상태 메시지와 프론트 JavaScript를 생성·수정·검토할 때 사용한다. WCAG 2.2 AA, 키보드, 스크린리더, 대비, focus와 오류 처리 검증에 적용한다."
+description: "돈드림의 React·TypeScript UI, HTML 의미 구조, CSS, 사용자 입력, 정렬·필터, 결과 카드, 모달과 상태 메시지를 생성·수정·검토할 때 사용한다. WCAG 2.2 AA, 키보드, 스크린리더, 대비, focus와 오류 처리 검증에 적용한다."
 ---
 
 # 돈드림 접근성
@@ -10,6 +10,7 @@ description: "돈드림의 HTML, CSS, 사용자 입력, 정렬·필터, 결과 �
 ## 구현 기준
 
 - 기존의 접근 가능한 구성요소를 우선 재사용한다.
+- React 컴포넌트 추상화가 native HTML 의미·label 연결·키보드 동작을 가리지 않게 한다.
 - native HTML을 우선한다: `button`, `a`, `input`, `label`, `fieldset`, `legend`, `dialog`, `details`.
 - 한 화면에 하나의 `main`과 논리적인 heading 순서를 사용한다.
 - 반복 헤더 앞에 본문 바로가기 링크를 제공한다.

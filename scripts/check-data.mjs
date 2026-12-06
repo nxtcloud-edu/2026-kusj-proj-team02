@@ -1,4 +1,6 @@
-import { BENEFITS } from "../src/data/benefits.js";
+import { readFile } from "node:fs/promises";
+
+const BENEFITS = JSON.parse(await readFile(new URL("../src/data/benefits.json", import.meta.url), "utf8"));
 
 const required = ["id", "name", "provider", "summary", "verifiedAt", "officialUrl", "applyUrl", "rules"];
 const ids = new Set();
