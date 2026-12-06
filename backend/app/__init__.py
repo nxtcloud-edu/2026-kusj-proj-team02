@@ -1,1 +1,1 @@
-"""Campus Fit API package."""
+"""돈드림 API package."""
