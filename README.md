@@ -1,3 +1,78 @@
-# Campus Fit
+# 캠퍼스핏 (Campus Fit)
 
-대학생 맞춤형 지원금·혜택 탐색 서비스입니다. 전체 AWS MVP 구현은 기능 브랜치의 Pull Request에서 검토합니다.
+공식 기관의 대학생 지원금·혜택 정보를 자동 수집하고, 사용자의 조건과 자연어 관심사를 함께 반영해 신청 후보와 근거를 보여주는 서비스입니다.
+
+## 핵심 흐름
+
+1. 로그인하거나 게스트 시연 모드로 시작합니다.
+2. 학적·나이·학자금 지원구간 등 최소 조건과 찾고 싶은 혜택을 입력합니다.
+3. 구조화된 자격 규칙이 `지원 가능 / 확인 필요 / 지원 어려움`을 판정합니다.
+4. pgvector가 크롤링된 공식 원문에서 자연어 질의와 가까운 근거를 검색합니다.
+5. Lambda가 Amazon Bedrock을 호출해 규칙 판정과 검색 근거를 쉬운 말로 설명합니다.
+6. 사용자는 공식 안내와 신청 경로에서 최종 조건을 확인합니다.
+
+## AWS 구성
+
+- S3 + CloudFront: 정적 소개 페이지와 체험 UI
+- Cognito: 로그인, 게스트 모드는 로그인 없이 사용
+- EC2 + ALB: FastAPI, 규칙 엔진, 크롤러, 벡터 검색
+- RDS PostgreSQL + pgvector: 혜택·공식 원문·임베딩·선택적 사용자 프로필
+- Lambda + Amazon Bedrock: 근거 기반 AI 설명
+- Secrets Manager, IAM, SSM, CloudWatch: 비밀·권한·원격 운영·오류 지표
+
+세부 데이터 흐름과 신뢰 경계는 [아키텍처 문서](docs/ARCHITECTURE.md), 배포 순서는 [배포 문서](docs/DEPLOYMENT.md)를 확인하세요.
+
+## 로컬 실행
+
+프론트 규칙 엔진만 실행:
+
+```bash
+npm run verify
+npm run serve
+```
+
+브라우저에서 `http://localhost:4173`과 `http://localhost:4173/app/`을 엽니다. API가 없으면 공식 데이터 4건으로 된 오프라인 시연 모드가 사용됩니다.
+
+전체 API·RDS 실행:
+
+```bash
+docker compose up --build
+```
+
+`config.js`의 `apiBaseUrl`을 `http://localhost:8000`으로 바꾸면 로컬 RDS API를 사용합니다. 크롤러의 Bedrock 임베딩 호출은 AWS 자격 증명과 모델 접근 권한이 있을 때 실행합니다.
+
+## 검증
+
+```bash
+npm run verify
+python -m unittest backend.tests.test_rules
+terraform -chdir=infra init -backend=false
+terraform -chdir=infra validate
+```
+
+현재 Node 구문·데이터 계약·규칙 엔진·Lambda 프롬프트 테스트와 정적 빌드는 로컬에서 실행할 수 있습니다. Terraform 검증과 AWS 배포에는 Terraform CLI와 AWS 계정 권한이 필요합니다.
+
+## 데이터 원칙
+
+- 자동 크롤링 대상은 `crawler/sources.json`의 공식 기관 URL allowlist로 제한합니다.
+- 크롤러 원문과 임베딩은 검색·설명 근거이며, 자격 판정 규칙을 자동 변경하지 않습니다.
+- 구조화된 규칙 변경은 사람이 원문을 확인한 뒤 검토·반영합니다.
+- 불명확한 조건은 `확인 필요`로 표시합니다.
+- 로그인하지 않은 사용자의 입력은 저장하지 않습니다. 로그인 사용자의 프로필 저장은 API 호출 시에만 수행합니다.
+
+## 저장소 구조
+
+```text
+app/             체험 화면 HTML
+assets/, src/    정적 UI, 규칙 엔진, Cognito PKCE, API 클라이언트
+backend/         EC2 FastAPI 애플리케이션
+crawler/         공식 출처 수집·청크·Bedrock 임베딩
+database/        PostgreSQL/pgvector 스키마와 데모 데이터
+lambda/ai/       Bedrock 기반 설명 Lambda
+infra/           AWS Terraform
+docs/            범위·작업·아키텍처·배포 문서
+```
+
+## 주의
+
+Terraform은 EC2, ALB, RDS 등 과금 리소스를 생성합니다. 발표 후에는 `terraform destroy` 또는 필요한 리소스만 유지하는 비용 정리 절차를 반드시 수행하세요.

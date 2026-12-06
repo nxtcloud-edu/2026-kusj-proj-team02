@@ -1,0 +1,58 @@
+# Architecture
+
+## 결정
+
+과목·팀 요구사항에 따라 EC2, RDS, Lambda를 실제 서비스 경로에 사용한다. 자동 수집 원문을 자연어로 검색하는 기능이 메인이므로 RDS PostgreSQL에 `pgvector`를 활성화한다. 다만 자격 판정은 벡터 유사도나 LLM에 맡기지 않고 구조화 규칙으로 분리한다.
+
+```mermaid
+flowchart TD
+    U["학생 · 발표 관람자"] --> CF["CloudFront"]
+    CF --> S3["S3 정적 UI"]
+    CF --> ALB["ALB"]
+    ALB --> EC2["EC2 FastAPI"]
+    EC2 --> RDS["RDS PostgreSQL + pgvector"]
+    EC2 --> L["Lambda AI 설명"]
+    L --> B["Amazon Bedrock"]
+    EC2 --> W["공식 사이트 allowlist 크롤러"]
+    W --> RDS
+```
+
+## 서비스 책임
+
+| 구성 | 책임 | 저장 데이터 |
+|---|---|---|
+| S3·CloudFront | 소개/체험 UI, HTTPS, 동일 출처 API 라우팅 | 정적 빌드만 |
+| Cognito | 이메일 로그인, 토큰 발급 | 인증 정보 |
+| EC2 | API, 결정론적 판정, 벡터 검색, 크롤러 스케줄 | 로컬 영속 데이터 없음 |
+| RDS PostgreSQL | 혜택, 규칙, 원문 버전, 1024차원 임베딩, 선택적 사용자 프로필 | 서비스 데이터 |
+| Lambda | EC2가 보낸 판정·검색 근거를 Bedrock 프롬프트로 제한 | 영속 저장 없음 |
+| Bedrock | 원문 근거를 쉬운 한국어로 요약 | 모델 호출 |
+
+## 추천 파이프라인
+
+1. EC2가 RDS에서 활성 혜택과 사람이 검토한 `eligibility_rules`를 읽는다.
+2. 순수 규칙 엔진이 세 상태와 조건별 이유를 만든다.
+3. 자연어 질의가 있으면 Titan Embeddings로 쿼리를 변환하고 pgvector cosine distance로 원문 청크를 검색한다.
+4. 상태를 우선으로 유지하면서 의미상 가까운 혜택을 같은 상태 안에서 앞에 배치한다.
+5. AI 설명 요청 시 규칙 결과와 검색된 공식 원문만 Lambda로 보낸다.
+6. Lambda 시스템 프롬프트는 상태 변경·새 조건 생성·마감 공고의 신청 가능 표현을 금지한다.
+
+## 크롤링 정책
+
+- `crawler/sources.json`에 등록된 공공기관·공식 사업 사이트만 수집한다.
+- EC2 systemd timer가 12시간마다 실행하고 URL+SHA-256 해시로 변경분만 저장한다.
+- HTML의 스크립트·탐색·푸터를 제거하고 겹침이 있는 900자 청크로 나눈다.
+- 원문 변경은 검색 인덱스만 자동 갱신한다. 자격 규칙은 자동 수정하지 않는다.
+- 실패는 `crawl_runs`에 남기고 부분 성공과 전체 실패를 구분한다.
+
+## 인증·개인정보
+
+- Cognito Hosted UI의 Authorization Code + PKCE를 사용하며 클라이언트 시크릿을 브라우저에 두지 않는다.
+- 게스트는 추천·AI 설명을 사용할 수 있지만 프로필은 저장하지 않는다.
+- Cognito 토큰이 검증된 경우에만 `user_profiles`를 upsert한다.
+- RDS는 private subnet에 두고 EC2 보안 그룹에서만 5432 접근을 허용한다.
+- EC2 SSH 포트를 열지 않고 SSM으로 운영한다.
+
+## 의도적으로 분리한 것
+
+벡터 DB는 “관련 원문 찾기”에 강하지만 “법적·행정적 자격 판정”의 참/거짓을 보장하지 않는다. 그래서 pgvector/AI는 검색과 설명, JSON 규칙은 판정이라는 경계를 유지한다.

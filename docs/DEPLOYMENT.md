@@ -1,0 +1,85 @@
+# AWS Deployment
+
+## 0. 필요한 권한과 도구
+
+- Terraform 1.7+
+- AWS CLI v2와 서울 리전(`ap-northeast-2`) 계정
+- Bedrock에서 사용할 Converse 모델 및 Titan Embeddings 모델 접근
+- Terraform이 VPC, IAM, EC2, ALB, RDS, Lambda, S3, CloudFront, Cognito, ECR을 생성할 권한
+
+이 저장소에는 AWS 자격 증명을 커밋하지 않는다.
+
+## 1. 인프라 생성
+
+```bash
+cp infra/terraform.tfvars.example infra/terraform.tfvars
+terraform -chdir=infra init
+terraform -chdir=infra plan -out=tfplan
+terraform -chdir=infra apply tfplan
+```
+
+`bedrock_model_id`는 해당 계정과 리전에서 실제 활성화한 모델/추론 프로필 ID로 바꾼다. `apply`는 과금 리소스를 생성하므로 plan의 대상과 예상 비용을 확인한 뒤 실행한다.
+
+## 2. 첫 애플리케이션 배포
+
+Terraform 출력값을 GitHub Actions repository variables에 등록한다.
+
+| GitHub variable | Terraform output |
+|---|---|
+| `SITE_URL` | `site_url` |
+| `S3_BUCKET` | `s3_bucket` |
+| `CLOUDFRONT_DISTRIBUTION_ID` | `cloudfront_distribution_id` |
+| `ECR_REPOSITORY_URL` | `ecr_repository_url` |
+| `EC2_INSTANCE_ID` | `ec2_instance_id` |
+| `COGNITO_DOMAIN` | `cognito_domain` |
+| `COGNITO_CLIENT_ID` | `cognito_client_id` |
+| `COGNITO_REDIRECT_URI` | `cognito_redirect_uri` |
+| `AI_LAMBDA_NAME` | `ai_lambda_name` |
+
+AWS OIDC 배포 역할 ARN은 GitHub Actions secret `AWS_DEPLOY_ROLE_ARN`에 등록한다. 역할은 최소한 ECR push, S3 sync, CloudFront invalidation, Lambda code update, 대상 EC2에 대한 SSM SendCommand 권한이 필요하다.
+
+이후 Actions의 `Deploy application`을 수동 실행한다. 워크플로는 다음을 수행한다.
+
+1. 테스트와 정적 빌드
+2. Cognito/API 런타임 설정 주입 및 S3 동기화
+3. ARM64 API 이미지를 ECR에 push
+4. Lambda 코드 갱신
+5. SSM으로 EC2 컨테이너 재시작
+6. CloudFront 캐시 무효화
+
+## 3. 수동 배포 대안
+
+```bash
+npm run verify
+npm run config:ai -- "$SITE_URL" "$COGNITO_DOMAIN" "$COGNITO_CLIENT_ID" "$COGNITO_REDIRECT_URI"
+aws s3 sync dist/ "s3://$S3_BUCKET/" --delete
+
+aws ecr get-login-password --region ap-northeast-2 \
+  | docker login --username AWS --password-stdin "${ECR_REPOSITORY_URL%/*}"
+docker buildx build --platform linux/arm64 -f backend/Dockerfile \
+  -t "$ECR_REPOSITORY_URL:latest" --push .
+```
+
+EC2는 ECR 이미지가 처음 올라온 뒤 `campus-fit.service`를 재시작해야 한다. SSH 대신 SSM Run Command를 사용한다.
+
+## 4. 배포 검증
+
+- `SITE_URL/` 소개 페이지 응답
+- `SITE_URL/app/` 데모 프로필 입력부터 결과까지 완료
+- `SITE_URL/api/recommend` POST가 `source: rds-pgvector` 반환
+- 로그인 후 추천 요청에서 `saved: true`, 게스트는 `saved: false`
+- AI 설명 라벨이 `Lambda + Amazon Bedrock`
+- EC2에서 `systemctl status campus-fit-crawler.timer`
+- RDS `crawl_runs` 최신 행이 `succeeded` 또는 원인이 기록된 `partial`
+- 모바일 390px 및 발표 노트북 1440px 화면 점검
+
+## 5. 발표 후 비용 정리
+
+발표 후 유지하지 않는다면 먼저 RDS 백업 필요 여부를 확인하고 다음을 실행한다.
+
+```bash
+terraform -chdir=infra plan -destroy
+terraform -chdir=infra destroy
+```
+
+RDS, ALB, EC2는 사용량이 적어도 비용이 발생한다. CloudWatch 로그, ECR 이미지, Secrets Manager secret도 잔존 여부를 확인한다.

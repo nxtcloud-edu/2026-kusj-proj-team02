@@ -1,0 +1,74 @@
+#!/bin/bash
+set -euo pipefail
+dnf update -y
+dnf install -y docker awscli
+systemctl enable --now docker
+
+cat >/usr/local/bin/campus-fit-run <<'SCRIPT'
+#!/bin/bash
+set -euo pipefail
+aws ecr get-login-password --region ${region} | docker login --username AWS --password-stdin "$(echo '${image_uri}' | cut -d/ -f1)"
+docker pull ${image_uri}
+docker rm -f campus-fit-api 2>/dev/null || true
+exec docker run --name campus-fit-api -p 8000:8000 \
+  -e AWS_REGION=${region} \
+  -e DATABASE_SECRET_ARN=${secret_arn} \
+  -e AI_LAMBDA_NAME=${lambda_name} \
+  -e ALLOWED_ORIGINS=${allowed_origin} \
+  -e COGNITO_USER_POOL_ID=${user_pool_id} \
+  -e DEMO_MODE=false \
+  ${image_uri}
+SCRIPT
+chmod +x /usr/local/bin/campus-fit-run
+
+cat >/etc/systemd/system/campus-fit.service <<'UNIT'
+[Unit]
+Description=Campus Fit API
+After=docker.service network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/campus-fit-run
+ExecStop=/usr/bin/docker rm -f campus-fit-api
+Restart=always
+RestartSec=20
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+cat >/usr/local/bin/campus-fit-crawl <<'SCRIPT'
+#!/bin/bash
+set -euo pipefail
+aws ecr get-login-password --region ${region} | docker login --username AWS --password-stdin "$(echo '${image_uri}' | cut -d/ -f1)"
+docker pull ${image_uri}
+docker run --rm \
+  -e AWS_REGION=${region} \
+  -e DATABASE_SECRET_ARN=${secret_arn} \
+  -e BEDROCK_EMBEDDING_MODEL_ID=amazon.titan-embed-text-v2:0 \
+  ${image_uri} python -m crawler.main
+SCRIPT
+chmod +x /usr/local/bin/campus-fit-crawl
+
+cat >/etc/systemd/system/campus-fit-crawler.service <<'UNIT'
+[Unit]
+Description=Campus Fit official-source crawler
+After=network-online.target campus-fit.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/campus-fit-crawl
+UNIT
+
+cat >/etc/systemd/system/campus-fit-crawler.timer <<'UNIT'
+[Unit]
+Description=Run Campus Fit crawler twice daily
+[Timer]
+OnBootSec=20min
+OnUnitActiveSec=12h
+RandomizedDelaySec=10min
+Persistent=true
+[Install]
+WantedBy=timers.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now campus-fit.service campus-fit-crawler.timer

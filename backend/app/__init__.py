@@ -1,0 +1,1 @@
+"""Campus Fit API package."""

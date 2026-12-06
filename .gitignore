@@ -1,0 +1,11 @@
+dist/
+.aws-sam/
+node_modules/
+__pycache__/
+*.py[cod]
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+infra/*.zip

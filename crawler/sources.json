@@ -1,0 +1,22 @@
+[
+  {
+    "benefit_slug": "national-scholarship-1",
+    "url": "https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_12_01_01_01p",
+    "title": "국가장학금 I유형 공식 안내"
+  },
+  {
+    "benefit_slug": "national-work-study",
+    "url": "https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_04_01",
+    "title": "국가근로장학금 공식 안내"
+  },
+  {
+    "benefit_slug": "k-pass",
+    "url": "https://main.kotsa.or.kr/portal/contents.do?menuCode=01080300",
+    "title": "K-패스 공식 안내"
+  },
+  {
+    "benefit_slug": "youth-rent-2026",
+    "url": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00004661",
+    "title": "청년월세 지원사업 공식 안내"
+  }
+]

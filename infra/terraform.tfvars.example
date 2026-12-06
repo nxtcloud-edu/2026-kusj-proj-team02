@@ -1,0 +1,6 @@
+project_name      = "campus-fit"
+aws_region        = "ap-northeast-2"
+ec2_instance_type = "t4g.small"
+db_instance_class = "db.t4g.micro"
+bedrock_model_id  = "amazon.nova-lite-v1:0"
+github_repository = "what-is-team-name/minse-tv"
