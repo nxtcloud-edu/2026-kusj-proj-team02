@@ -20,7 +20,7 @@
 | P0-12 | 0 | AWS 배포 및 외부 URL 검증 | 김민세 | BLOCKED | AWS 자격 증명·Bedrock 모델 접근 필요 |
 | P0-13 | 0 | 포스터·QR·3분 데모 시나리오 | 미정 | TODO | 실제 리허설 완료 |
 | P0-14 | 0 | 오프라인/장애 대비 데모 백업 | 미정 | TODO | 로컬 실행 또는 녹화본 확인 |
-| P0-15 | 0 | EC2·RDS·Lambda·Cognito Terraform | 김민세 | REVIEW | 코드 작성, Terraform CLI 검증·apply 미실행 |
+| P0-15 | 0 | EC2·RDS·Lambda·Cognito Terraform | 김민세 | REVIEW | CI `fmt/init/validate` 통과, AWS plan/apply 미실행 |
 | P0-16 | 0 | allowlist 자동 크롤링·pgvector 검색 | 김민세 | REVIEW | 코드·스키마 작성, 실 RDS/Bedrock 통합 미검증 |
 | P0-17 | 0 | 로그인·게스트 시연 모드 | 김민세 | REVIEW | Cognito PKCE·게스트 구현, 배포 후 콜백 검증 필요 |
 

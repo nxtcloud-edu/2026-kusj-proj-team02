@@ -50,7 +50,7 @@ terraform -chdir=infra init -backend=false
 terraform -chdir=infra validate
 ```
 
-현재 Node 구문·데이터 계약·규칙 엔진·Lambda 프롬프트 테스트와 정적 빌드는 로컬에서 실행할 수 있습니다. Terraform 검증과 AWS 배포에는 Terraform CLI와 AWS 계정 권한이 필요합니다.
+Node 구문·데이터 계약·규칙 엔진·Lambda 프롬프트 테스트와 정적 빌드는 로컬에서 통과했고, GitHub Actions에서 Terraform `fmt/init/validate`도 통과합니다. 실제 `plan/apply`와 배포에는 AWS 계정 권한이 필요합니다.
 
 ## 데이터 원칙
 
