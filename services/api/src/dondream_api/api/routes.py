@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from .auth import optional_user
-from .schemas import ExplainRequest, RecommendRequest
+from .schemas import ConversationRequest, ExplainRequest, RecommendRequest
 from ..services.ai_explanation import invoke_explainer
-from ..services.recommendations import recommend_benefits
+from ..services.recommendations import conversation_step, recommend_benefits
 
 router = APIRouter()
 
@@ -17,6 +17,14 @@ def health() -> dict:
 def recommend(request: RecommendRequest, user_sub: str | None = Depends(optional_user)) -> dict:
     try:
         return recommend_benefits(request.profile.model_dump(), request.query, user_sub)
+    except ConnectionError as exc:
+        raise HTTPException(status_code=503, detail="benefit database unavailable") from exc
+
+
+@router.post("/api/recommend/step")
+def next_step(request: ConversationRequest, _: str | None = Depends(optional_user)) -> dict:
+    try:
+        return conversation_step(request.profile.model_dump(exclude_unset=True), request.query)
     except ConnectionError as exc:
         raise HTTPException(status_code=503, detail="benefit database unavailable") from exc
 
