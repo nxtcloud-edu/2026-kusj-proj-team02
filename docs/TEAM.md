@@ -5,7 +5,7 @@
 | member_id | 이름 | GitHub (저장소 권한) | 주 담당 | 담당 경로 | 현재 작업 |
 |---|---|---|---|---|---|
 | s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `services/api/src/dondream_api/{api,core,main.py}`, `services/ai-explainer/`, `infrastructure/` | COLLAB-02 팀원 착수 확인 |
-| kim-doyoung | 김도영 | `dyoung1811` (write) | 프론트엔드 — 랜딩·입력·인증 | `apps/web/src/pages/landing/`, `apps/web/src/pages/assessment/{ProfileForm,profileModel}.tsx`, `apps/web/src/shared/{ui,auth}/`, `apps/web/src/styles/` | FE-DY-01 공통 UI·대화 셸 |
+| kim-doyoung | 김도영 | `dyoung1811` (write) | 프론트엔드 — 랜딩·입력·인증 | `apps/web/src/pages/landing/`, `apps/web/src/pages/assessment/ProfileForm.tsx`, `apps/web/src/pages/assessment/profileModel.ts`, `apps/web/src/shared/{ui,auth}/`, `apps/web/src/styles/` | FE-DY-01 공통 UI·대화 셸 |
 | jeon-minseo | 전민서 | `minseo204` (write) | 데이터베이스 구현 | `database/`, `services/api/src/dondream_api/{repositories,migrations.py}`, DB 통합 테스트 | DB 계약·마이그레이션 점검 |
 | kim-nurihan | 김누리한 | `HanTul` (write) | 프론트엔드 — 결과·정렬·필터 | `apps/web/src/pages/assessment/{AppPage,ResultsSection,ResultCard}.tsx`, `apps/web/src/domain/`, 결과 UI 테스트 | FE-NH-01 결과 목록·상태 카드 |
 | han-yiso | 한이소 | `nobletem` (admin) | 백엔드 — 추천·크롤링·검색 | `services/api/src/dondream_api/{domain,services}/`, `services/crawler/`, 추천 테스트 | BE-YS-03 자격 판정 경계 검증 |

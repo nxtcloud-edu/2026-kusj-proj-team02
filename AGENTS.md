@@ -13,7 +13,7 @@
 2. 현재 디렉터리, Git 저장소, remote, branch, upstream, staged/unstaged/untracked 변경, ahead/behind 상태를 확인한다.
 3. 가능하면 안전한 읽기 작업인 `git fetch --prune` 후 원격 상태와 비교한다. 실패하면 최신이라고 주장하지 않는다.
 4. `docs/MVP_SCOPE.md`, `docs/TASKS.md`, 본인 진행 기록, 실제 코드와 테스트를 읽는다.
-5. 진행 중인 본인 작업을 우선 재개한다. 없으면 담당 범위의 가장 중요한 READY 작업 하나만 고른다.
+5. 작업 선택은 `docs/TASKS.md`의 「작업 선택 규칙」을 따른다.
 6. 작업 유형, 사용자 목표, 확인 가능한 완료 조건, 영향받는 경계와 검증 방법을 짧게 알리고 바로 진행한다.
 
 ## 현재 Git 작업 모드
