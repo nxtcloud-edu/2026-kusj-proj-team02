@@ -121,7 +121,7 @@
 | [MVP 범위](MVP_SCOPE.md), 이 브리프, [작업표](TASKS.md) | 3분 시연, 10개 화면 유형, 세 해상도, 로그인/게스트. 즐겨찾기는 선택 기능 | 랜딩과 인증 진입은 재사용한다. 입력·추천·필터는 대화 안으로 옮기고, 상세·근거는 별도 탐색 상태로 연다. |
 | [React 체험 화면](../apps/web/src/pages/assessment/AppPage.tsx), [결과 UI](../apps/web/src/pages/assessment/ResultsSection.tsx) | 단일 폼 제출 후 최근 결과를 표시한다. 원격 결과를 채택하는 현재 조건은 results.length에 의존한다. | 메시지별 결과·요청·필터를 분리한다. 성공 0건은 빈 목록으로, 오류 시에만 사유가 표시된 오프라인 시연으로 처리한다. |
 | [API](API.md), [요청 스키마](../services/api/src/dondream_api/api/schemas.py) | 추천은 profile과 최대 300자 query 1건, 설명은 profile·results·evidence를 받는다. | 대화는 /api/recommend/step에 누적 답을 보내고 stage에 따라 질문 또는 결과를 그린다. 설명 요청은 선택한 혜택과 연결된 근거로 좁힌다. |
-| [추천 서비스](../services/api/src/dondream_api/services/recommendations.py) | 인증 사용자의 추천 호출이 프로필 저장을 동반한다. 검색 장애와 관련 근거 0건은 모두 빈 배열이 된다. | 대화 조회는 인증 여부와 무관하게 저장하지 않는다. 기존 폼 경로의 자동 저장 분리는 후속 과제다. 검색 실패·정상 0건·오프라인을 응답 계약에서 구분한다. |
+| [추천 서비스](../services/api/src/dondream_api/services/recommendations.py) | 단일 추천과 대화 조회는 로그인 여부와 무관하게 저장하지 않는다. searchStatus로 검색 실패와 근거 0건을 구분한다. | 명시적 저장·삭제 동작은 DB-05·BE-MS-02의 계약을 따른다. 검색 실패·정상 0건·오프라인을 응답 계약에서 구분한다. |
 | [추천 계획](PLAN_COMPLIANCE_REVIEW.md), [아키텍처](ARCHITECTURE.md) | 규칙이 세 상태를 결정한다. 점수 계약·검색 중복 제거·전체 필터는 미완료 작업이 있다. | 카드의 상태·마감·URL은 구조화 응답에서 읽는다. 점수 근거는 API가 제공할 때만 표시한다. AI는 선택한 공식 근거를 설명한다. |
 | [저장소 경계](REPOSITORY_ARCHITECTURE.md), [과설계 검토](OVERENGINEERING_REVIEW.md), [배포](DEPLOYMENT.md) | React/Vite 정적 UI, EC2 API, RDS/pgvector, Lambda/Bedrock의 책임이 정해져 있다. | 기존 배포 단위 안에서 구현한다. 대화 서버·이력 테이블·스트리밍은 첫 버전 의존성에서 제외한다. |
 

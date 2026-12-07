@@ -45,15 +45,12 @@ def rank_results(results: list[dict], query: str, today: date, sort="recommended
     }
 
 
-def recommend_benefits(profile: dict, query: str, user_sub: str | None, today: date | None = None, *,
+def recommend_benefits(profile: dict, query: str, today: date | None = None, *,
                       sort="recommended", filters=None) -> dict:
     stamp = today or date.today()
     results = [evaluate(item, profile, stamp) for item in load_catalog()]
-    response = rank_results(results, query, stamp, sort, filters)
-    if user_sub:
-        postgres.save_profile(user_sub, profile)
-        response["saved"] = True
-    return response
+    return rank_results(results, query, stamp, sort, filters)
+
 
 
 # Stable tie order when several fields affect the same number of programs.

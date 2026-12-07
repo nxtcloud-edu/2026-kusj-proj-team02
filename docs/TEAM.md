@@ -4,11 +4,26 @@
 
 | member_id | 이름 | GitHub (저장소 권한) | 주 담당 | 담당 경로 | 현재 작업 |
 |---|---|---|---|---|---|
-| s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `services/api/src/dondream_api/{api,core,main.py}`, `services/ai-explainer/`, `infrastructure/` | 화면 설계와 추천 계약 확정 |
+| s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `services/api/src/dondream_api/{api,core,main.py}`, `services/ai-explainer/`, `infrastructure/` | COLLAB-02 팀원 착수 확인 |
 | kim-doyoung | 김도영 | `dyoung1811` (write) | 프론트엔드 — 랜딩·입력·인증 | `apps/web/src/pages/landing/`, `apps/web/src/pages/assessment/{ProfileForm,profileModel}.tsx`, `apps/web/src/shared/{ui,auth}/`, `apps/web/src/styles/` | FE-DY-01 공통 UI·대화 셸 |
 | jeon-minseo | 전민서 | `minseo204` (write) | 데이터베이스 구현 | `database/`, `services/api/src/dondream_api/{repositories,migrations.py}`, DB 통합 테스트 | DB 계약·마이그레이션 점검 |
 | kim-nurihan | 김누리한 | `HanTul` (write) | 프론트엔드 — 결과·정렬·필터 | `apps/web/src/pages/assessment/{AppPage,ResultsSection,ResultCard}.tsx`, `apps/web/src/domain/`, 결과 UI 테스트 | FE-NH-01 결과 목록·상태 카드 |
-| han-yiso | 한이소 | `nobletem` (admin) | 백엔드 — 추천·크롤링·검색 | `services/api/src/dondream_api/{domain,services}/`, `services/crawler/`, 추천 테스트 | 추천 알고리즘 상세 설계 검토 |
+| han-yiso | 한이소 | `nobletem` (admin) | 백엔드 — 추천·크롤링·검색 | `services/api/src/dondream_api/{domain,services}/`, `services/crawler/`, 추천 테스트 | BE-YS-03 자격 판정 경계 검증 |
+
+## 12월 8일 시작표
+
+각자 이름을 눌러 진행 기록을 열고, 첫 작업 하나로 시작한다. 공통 기준은 [작업표](TASKS.md), [승인된 Figma](https://www.figma.com/design/0Rn727TJHKxcOMELICz9gQ), [API 계약](API.md), [대화 fixture](../services/api/tests/fixtures/conversation-contract.json)다.
+
+| 진행 기록 | 첫 작업 | 작업 브랜치 | 첫 결과물 |
+|---|---|---|---|
+| [김도영](progress/kim-doyoung.md) | FE-DY-01 | `feat/fe-dy-01-ui-shell` | 대화 셸·버튼·입력의 공통 규격을 구현하고 김누리한에게 사용 예시 전달 |
+| [김누리한](progress/kim-nurihan.md) | FE-NH-01 | `feat/fe-nh-01-result-cards` | 대화 fixture의 4번째 응답으로 세 판정 카드 구현. AppPage 통합 담당 |
+| [전민서](progress/jeon-minseo.md) | DB-01 | `feat/db-01-migrations` | 빈 로컬 DB부터 마이그레이션 순서·버전·재실행·롤백 원칙 확정 |
+| [한이소](progress/han-yiso.md) | BE-YS-03 | `feat/be-ys-03-eligibility` | 기존 판정 엔진과 오프라인 판정의 경계 비교. unknown·수동 심사·기간·탈락 이유 검증 |
+
+1. 로컬 변경은 먼저 확인·보존한다. 깨끗한 작업 트리에서 `git fetch origin` 후 `git switch -c <표의 브랜치> origin/main`으로 시작한다. 이미 생성한 브랜치는 `git switch <브랜치>`로 재개한다.
+2. 각자 진행 기록에 **이름 · 작업 ID · 실제 브랜치**를 남기고 해당 작업을 IN_PROGRESS로 바꾼다. 첫 PR은 main을 대상으로 열고 변경 범위와 검증 결과를 적는다. 공통 계약 변경은 소비자와 김민세가 함께 검토한다.
+3. 김민세는 네 사람의 기록 또는 회의 중 직접 확인한 결과를 대조한다. 네 명 모두 자신의 작업과 브랜치를 확인하면 COLLAB-02를 DONE으로 바꾼다.
 
 ## 협업 경계
 

@@ -1,28 +1,35 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from .auth import optional_user
-from .schemas import ConversationRequest, ExplainRequest, RecommendRequest
+from .schemas import (
+    ConversationRequest, ConversationTurn, ErrorDetail, ExplainRequest, Explanation,
+    Health, InvalidRequest, Recommendation, RecommendRequest,
+)
 from ..services.ai_explanation import invoke_explainer
 from ..services.recommendations import conversation_step, recommend_benefits
 
 router = APIRouter()
+READ_ERRORS = {
+    401: {"model": ErrorDetail, "description": "Invalid bearer token"},
+    503: {"model": ErrorDetail, "description": "Benefit catalog unavailable"},
+}
 
 
-@router.get("/health")
+@router.get("/health", response_model=Health)
 def health() -> dict:
     return {"status": "ok", "service": "dondream-api"}
 
 
-@router.post("/api/recommend")
-def recommend(request: RecommendRequest, user_sub: str | None = Depends(optional_user)) -> dict:
+@router.post("/api/recommend", response_model=Recommendation, response_model_exclude_unset=True, responses=READ_ERRORS)
+def recommend(request: RecommendRequest, _: str | None = Depends(optional_user)) -> dict:
     try:
-        return recommend_benefits(request.profile.model_dump(), request.query, user_sub,
+        return recommend_benefits(request.profile.model_dump(), request.query,
                                   sort=request.sort, filters=request.filters.model_dump())
     except ConnectionError as exc:
         raise HTTPException(status_code=503, detail="benefit database unavailable") from exc
 
 
-@router.post("/api/recommend/step")
+@router.post("/api/recommend/step", response_model=ConversationTurn, response_model_exclude_unset=True, responses=READ_ERRORS)
 def next_step(request: ConversationRequest, _: str | None = Depends(optional_user)) -> dict:
     try:
         return conversation_step(request.profile.model_dump(exclude_unset=True), request.query,
@@ -31,17 +38,22 @@ def next_step(request: ConversationRequest, _: str | None = Depends(optional_use
         raise HTTPException(status_code=503, detail="benefit database unavailable") from exc
 
 
-@router.post("/api/ai/explain")
+@router.post("/api/ai/explain", response_model=Explanation, response_model_exclude_unset=True, responses={
+    **READ_ERRORS,
+    422: {"model": ErrorDetail | InvalidRequest, "description": "Invalid request or unknown benefit id"},
+    413: {"model": ErrorDetail, "description": "Explanation request too large"},
+    502: {"model": ErrorDetail, "description": "Explanation provider unavailable"},
+})
 def explain(request: ExplainRequest, _: str | None = Depends(optional_user)) -> dict:
     if len(str(request.model_dump())) > 20_000:
         raise HTTPException(status_code=413, detail="payload too large")
     try:
-        ranked = recommend_benefits(request.profile.model_dump(), request.query, None)
+        ranked = recommend_benefits(request.profile.model_dump(), request.query)
     except ConnectionError as exc:
         raise HTTPException(status_code=503, detail="benefit database unavailable") from exc
-    ids = {row["id"] for row in request.results if isinstance(row.get("id"), str)}
+    ids = {row.id for row in request.results}
     selected = [row for row in ranked["results"] if row["id"] in ids]
-    if not selected or len(selected) != len(ids) or any(not isinstance(row.get("id"), str) for row in request.results):
+    if len(selected) != len(ids):
         raise HTTPException(status_code=422, detail="unknown benefit id")
     fields = ("id", "name", "status", "periodState", "reasons", "recommendationScore", "scoreBreakdown", "officialUrl")
     hits = [{key: hit[key] for key in ("chunkId", "benefitSlug", "sourceUrl", "excerpt", "score")}

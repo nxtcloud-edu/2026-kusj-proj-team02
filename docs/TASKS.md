@@ -27,6 +27,8 @@
 | COLLAB-01 | 0 | 팀원 GitHub 사용자명·조직 접근 확인 | 김민세 | DONE | 없음 | 5명 계정과 저장소 권한(admin 2명, write 3명)을 `docs/TEAM.md`에 기록·검증 |
 | COLLAB-02 | 0 | 담당 경로·브랜치·PR 규칙 공유 | 김민세 | IN_PROGRESS | COLLAB-01 | 각 팀원이 자신의 progress 파일로 세션을 시작하고 담당 READY 작업을 찾는지 확인 |
 
+[12월 8일 시작표](TEAM.md#12월-8일-시작표)에 개인별 브랜치·첫 작업·착수 확인 절차를 정리했다. 네 팀원의 확인 후 COLLAB-02를 닫는다.
+
 ## 1. 화면 설계 승인 게이트 — 김민세
 
 DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우저 검수는 FE·INT 작업에서 기록한다.
@@ -72,7 +74,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 |---|---:|---|---|---|---|
 | FE-DY-01 | 0 | 디자인 시스템·공통 레이아웃 구현 | READY | DES-05 | 토큰·타입·버튼·폼·focus·shell을 디자인 명세와 일치시킴 |
 | FE-DY-02 | 0 | 랜딩 페이지 최종 구현 | BLOCKED | FE-DY-01 | 문제·가치·흐름·신뢰·CTA·팀 역할, 모바일/노트북 일치 |
-| FE-DY-03 | 0 | 조건 입력·검증·초기화 구현 | BLOCKED | DES-05, BE-MS-01 | step 계약의 question/results 분기, 누적 답·모름·답변 수정, 재시도·키보드 입력 검증 |
+| FE-DY-03 | 0 | 조건 입력·검증·초기화 구현 | READY | DES-05, BE-MS-01 | step 계약의 question/results 분기, 누적 답·모름·답변 수정, 재시도·키보드 입력 검증 |
 | FE-DY-04 | 0 | Cognito 로그인·로그아웃·게스트 모드 UI | BLOCKED | DES-05, BE-MS-02 | PKCE callback, 만료·오류, 게스트 전환, 저장 여부 안내 |
 | FE-DY-05 | 1 | 공통 반응형·접근성 1차 검수 | BLOCKED | FE-DY-02, FE-DY-04 | 390/768/1440px, tab 순서, label, 대비, reduced motion 점검 기록 |
 
@@ -96,7 +98,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 | DB-02 | 0 | 혜택·규칙 스키마 제약 보강 | DONE | ALG-01 | rule JSON 검증, URL·날짜·상태·slug 제약과 잘못된 데이터 거부 테스트 |
 | DB-03 | 0 | 원문 버전·크롤링 실행 멱등성 보강 | BLOCKED | DB-01 | URL+hash 중복 방지, 실행 상태·오류·변경 이력, 재시도 안전성 |
 | DB-04 | 0 | pgvector 인덱스·혜택별 검색 쿼리 구현 | BLOCKED | DB-01, ALG-03 | HNSW, 혜택별 top chunk 중복 제거, EXPLAIN·지연시간 기록 |
-| DB-05 | 1 | 로그인 프로필·저장 혜택 개인정보 정책 반영 | BLOCKED | BE-MS-01 | 명시적 저장 동의, 최소 필드, 삭제 경로, guest 미저장 DB 테스트 |
+| DB-05 | 1 | 로그인 프로필·저장 혜택 개인정보 정책 반영 | READY | BE-MS-01 | 명시적 저장 동의, 최소 필드, 삭제 경로, guest 미저장 DB 테스트 |
 | DB-06 | 1 | 시드·백업·복구·성능 점검 | BLOCKED | DB-02, DB-04 | 공식 시드 검증, 백업/복구 재현, 발표 데이터량에서 쿼리 성능 기록 |
 
 ## 6. 백엔드 — 김민세
@@ -105,7 +107,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 
 | ID | P | 작업 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|
-| BE-MS-01 | 0 | OpenAPI 요청·응답·오류 계약 확정 | READY | ALG-01, ALG-05 | recommend/filter/detail/evidence/AI/health 계약과 예시 fixture 및 동의 저장·삭제 계약 승인 (DB-05 입력) |
+| BE-MS-01 | 0 | OpenAPI 요청·응답·오류 계약 확정 | DONE | ALG-01, ALG-05 | recommend/filter/detail/evidence/AI/health 계약과 예시 fixture 및 동의 저장·삭제 계약 승인 (DB-05 입력) |
 | BE-MS-02 | 0 | Cognito·게스트 권한과 프로필 저장 정책 구현 | BLOCKED | DB-05 | JWT 검증, token_use/client 확인, 동의 기반 저장, guest 미저장 테스트 |
 | BE-MS-03 | 0 | Lambda-Bedrock 호출·비용·오류 제어 보강 | READY | ALG-07 | timeout, token/input 제한, 동시성, 재시도 금지 범위, CloudWatch 지표 |
 | BE-MS-04 | 0 | Terraform plan·IAM 최소권한·비용 검토 | BLOCKED | AWS 권한 | 실제 plan 검토, 보안 그룹·secret·role·예상 비용 승인 |

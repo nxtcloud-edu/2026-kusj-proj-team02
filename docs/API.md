@@ -65,7 +65,7 @@
 - `results[]`: 혜택 원본, `status`, `periodState`, `reasons`
 - `evidence[]`: pgvector로 찾은 공식 원문 청크
 - `source`: 현재 `rds-pgvector`
-- `saved`: 인증 프로필 저장 여부
+- `saved`: 조회 응답은 항상 false
 
 상태 우선순위는 `eligible → needs_review → ineligible`이며 벡터 유사도는 같은 상태 안의 순서에만 영향을 준다.
 
@@ -120,3 +120,44 @@ AI 설명은 규칙 엔진의 상태, 마감, 공식 URL을 변경할 수 없다
 **규칙 배포** — 검수한 정책은 database/seeds/001_benefits.sql의 RDS 시드로 관리한다. 마이그레이션 후 저장소 루트에서 `PYTHONPATH=services/api/src DATABASE_URL=… python tooling/scripts/export-catalog.py`로 웹 스냅샷을 생성한다. CI의 DB 통합 테스트는 활성 행 전체를 스냅샷과 비교한다. 로컬에서는 같은 명령에 `--check`를 붙여 검사한다. 운영 DB에 직접 변경한 정책은 배포용 시드에도 반영한다.
 
 **설명 요청** — profile, query와 표시할 최대 10개의 results(각 항목은 id만 필요)를 전송한다. API는 해당 프로필과 현재 활성 카탈로그로 재판정한다. 기존 요청의 상태·근거는 무시하고 서버가 계산한 상태·기간·점수·사유와 선택된 공식 검색 근거만 Lambda로 보낸다. 미등록 ID는 422, 카탈로그 장애는 503이다. 모델은 사유 인덱스를 선택하고 Lambda가 판정·기간·공식 URL을 출력한다. 모델 응답 형식이 틀리면 규칙 사유로 대체한다.
+
+## 프론트 인계용 대화 예시
+
+[재생 가능한 요청·응답 JSON](../services/api/tests/fixtures/conversation-contract.json)은 12월 7일 시드 기준이다. 원문 발췌와 유사도는 테스트 입력이다. 개발 서버의 `/openapi.json`에서 전체 타입을 확인할 수 있다.
+
+| 순서 | 사용자가 한 일 | 응답과 화면 |
+|---|---|---|
+| 1 | 재학·23세·대한민국, “통학 교통비” 전송 | 지원구간 질문 |
+| 2 | 4구간이라고 응답 | 앞선 답을 남기고 백분위 질문 추가 |
+| 3 | 88점이라고 응답 | 참여 지역 질문 추가 |
+| 4 | 참여 지역이라고 응답 | 같은 대화에 4건과 판정 사유 표시 |
+| 5 | 그 결과에서 교통 분야·마감순 선택 | 전체 4건 중 K-패스 1건과 해당 근거 표시 |
+| 6 | 일치하는 공고가 없는 분야 선택 | HTTP 200, count 0, results와 evidence 빈 배열 |
+
+**상세와 근거.** 화면 이동 시 결과 메시지 ID와 선택한 혜택의 `results[].id`를 함께 보관한다. 상세는 그 메시지에 담긴 같은 ID의 항목을 사용한다. 판정·기간·제출 서류·기관 원문·신청 링크를 읽고, 근거는 같은 메시지의 `evidence[].benefitSlug === selected.id`인 청크만 `chunkId`로 식별한다. 공식 확인일은 `verifiedAt`, 원문 수집일은 `fetchedAt`이다. 근거가 없으면 기관 원문 링크를 제공한다. 뒤로가기에서는 필터·정렬·카드 포커스와 스크롤을 복원한다. 이 경로는 추가 HTTP 요청이 없어 새 공고가 들어와도 기존 대화의 판정이 바뀌지 않는다.
+
+**AI 설명.** 4번째 요청의 profile·query에 `"results":[{"id":"k-pass"}]`를 더해 `POST /api/ai/explain`으로 보낸다. 응답 형태는 `{"explanation":"K-패스 · 지원 가능 · 접수 중…","model":"<모델 ID>"}`이다. 설명은 요청 시점의 카탈로그로 재평가하므로 원래 카드의 판정과 기간은 보존한다.
+
+| 상황 | 응답 예시 | 화면 처리 |
+|---|---|---|
+| 인증 헤더 오류 | 401, `{"detail":"invalid authorization"}` | 로그인 갱신 또는 게스트 선택 |
+| 잘못된 입력 | 422, detail 배열의 loc·msg·type | 해당 입력에 오류 표시 |
+| 설명 대상 공고가 사라짐 | 422, `{"detail":"unknown benefit id"}` | 기존 카드를 보존하고 새 추천 안내 |
+| 설명 입력 한도 초과 | 413, `{"detail":"payload too large"}` | 선택 ID와 필요한 입력만 전송 |
+| 설명 서비스 장애 | 502, `{"detail":"AI explanation unavailable"}` | 카드의 규칙 사유 표시 |
+| 카탈로그 장애 | 503, `{"detail":"benefit database unavailable"}` | 대화 보존, 같은 누적 답으로 재시도 |
+| 벡터 검색 장애 | 200, searchStatus가 unavailable | 규칙 기반 결과를 표시 |
+
+## 프로필 저장·삭제 합의안 (DB-05 · BE-MS-02 구현 계약)
+
+모든 추천과 설명 조회는 게스트·로그인 모두 저장 0건이다. 아래 쓰기 경로는 후속 구현용이다. 프론트의 저장 버튼은 두 작업의 통합 검증 이후 연결한다.
+
+| 동작 | 요청 | 성공 |
+|---|---|---|
+| 명시적 저장 또는 교체 | `PUT /api/me/profile`, 인증 필수. 예시 본문 `{"consent":true,"profile":{"age":23,"studentStatus":"enrolled","citizenship":"KR"}}` | 200 `{"saved":true}`. 같은 입력의 재시도는 한 행으로 수렴 |
+| 저장 철회 및 삭제 | `DELETE /api/me/profile`, 인증 필수, 본문 없음 | 204 빈 본문. 이미 삭제한 경우도 동일 |
+
+- 서버는 검증된 access token의 sub로 사용자를 식별한다. 본문에 사용자 ID를 받지 않는다. 게스트·무효 토큰은 401, 저장 동의가 없거나 false이면 422, 저장소 장애는 503이다.
+- 저장 범위는 사용자에게 미리 보여 준 프로필이다. 기본 3개 필드와 사용자가 선택해 보낸 incomeBracket, gradeScore, housing, ownsHome, participatingRegion만 허용한다. 미응답·unknown은 생략하며 false와 0은 보존한다. 기존 값을 교체하므로 이번에 제외한 선택 항목도 제거한다.
+- 서버는 동의 시각·동의문 버전을 프로필과 같은 트랜잭션으로 기록한다. 검색어, 대화 원문, JWT, 추천 결과는 프로필에 저장하지 않는다. 본문에 정의 밖의 필드가 있으면 422로 거부한다.
+- 삭제는 본인 프로필·동의 정보와 연결된 저장 혜택을 한 트랜잭션으로 제거한다. 로그아웃·새 대화는 탭 상태를 비우며 서버 삭제는 사용자의 삭제 동작으로 수행한다.

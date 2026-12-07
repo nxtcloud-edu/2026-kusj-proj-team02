@@ -35,7 +35,7 @@ class RankingTests(unittest.TestCase):
                                participatingRegion={"true": True, "false": False, "unknown": "unknown"}[c["region"]])
                 for field, key in [("incomeBracket", "income"), ("gradeScore", "grade")]:
                     profile[field] = int(c[key]) if c[key].isdigit() else "unknown"
-                response = service.recommend_benefits(profile, c["query"], None, date.fromisoformat(c["date"]))
+                response = service.recommend_benefits(profile, c["query"], date.fromisoformat(c["date"]))
                 results = response["results"]
                 self.assertEqual(results[0]["id"], c["first"])
                 target = next(row for row in results if row["id"] == c["target"])
@@ -62,7 +62,7 @@ class RankingTests(unittest.TestCase):
                 "profile": {k: BASE[k] for k in ("age", "citizenship", "studentStatus")}, "filters": filters})
             self.assertEqual(question.json()["question"]["field"], "incomeBracket")
         self.catalog.return_value = [dict(CATALOG[2], id=slug) for slug in ("z", "a")]
-        rows = service.recommend_benefits(BASE, "", None, TODAY)["results"]
+        rows = service.recommend_benefits(BASE, "", TODAY)["results"]
         self.assertEqual([r["id"] for r in rows], ["a", "z"])
 
     def test_sort_modes_choose_different_first_results(self):
@@ -75,21 +75,21 @@ class RankingTests(unittest.TestCase):
         self.search.side_effect = None
         self.search.return_value = [{"benefitSlug": "semantic", "score": 0.9}]
         for mode, first in [("recommended", "semantic"), ("deadline", "earliest"), ("verified", "freshest")]:
-            rows = service.recommend_benefits(BASE, "교통", None, TODAY, sort=mode)["results"]
+            rows = service.recommend_benefits(BASE, "교통", TODAY, sort=mode)["results"]
             self.assertEqual(rows[0]["id"], first)
             for row in rows:
                 self.assertAlmostEqual(row["recommendationScore"], sum(row["scoreBreakdown"].values()), places=2)
 
     def test_failed_and_empty_search(self):
-        baseline = service.recommend_benefits(BASE, " ", None, TODAY)
+        baseline = service.recommend_benefits(BASE, " ", TODAY)
         self.embed.assert_not_called()
         self.search.side_effect = RuntimeError("unavailable")
-        failure = service.recommend_benefits(BASE, "교통", None, TODAY)
+        failure = service.recommend_benefits(BASE, "교통", TODAY)
         self.assertEqual(failure["results"], baseline["results"])
         self.assertEqual(failure["searchStatus"], "unavailable")
         self.search.side_effect = None
         self.search.return_value = []
-        empty = service.recommend_benefits(BASE, "교통", None, TODAY)
+        empty = service.recommend_benefits(BASE, "교통", TODAY)
         self.assertEqual(empty["searchStatus"], "empty")
         self.assertEqual(empty["results"][0]["scoreBreakdown"]["semantic"], 0)
 
