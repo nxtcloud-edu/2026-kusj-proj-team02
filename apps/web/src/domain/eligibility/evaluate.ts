@@ -53,7 +53,7 @@ export function evaluateBenefit(benefit: Benefit, profile: Profile, today = new 
   }));
   const currentPeriod = periodState(benefit.period, today);
   const hasFailure = checks.some((check) => check.passed === false);
-  const hasUnknown = checks.some((check) => check.passed === null);
+  const hasUnknown = !checks.length || checks.some((check) => check.passed === null);
 
   const status = hasFailure || currentPeriod === "closed"
     ? "ineligible"
@@ -67,6 +67,7 @@ export function evaluateBenefit(benefit: Benefit, profile: Profile, today = new 
     return { tone: "pending" as const, text: `${check.label} 정보 확인 필요` };
   });
 
+  if (!checks.length) reasons.push({ tone: "pending", text: "등록된 판정 기준 확인 필요" });
   if (currentPeriod === "closed") reasons.push({ tone: "fail", text: "현재 공고의 신청 기간 종료" });
   if (currentPeriod === "upcoming") reasons.push({ tone: "pending", text: "신청 기간 시작 전" });
   benefit.manualChecks.forEach((text) => reasons.push({ tone: "pending", text }));

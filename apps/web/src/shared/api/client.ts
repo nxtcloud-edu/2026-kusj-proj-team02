@@ -1,6 +1,5 @@
 import type {
   AiExplanationResponse,
-  Evidence,
   EvaluatedBenefit,
   Profile,
   RecommendResponse
@@ -34,8 +33,8 @@ export function requestRecommendations(profile: Profile, query = ""): Promise<Re
 
 export function requestAiExplanation(payload: {
   profile: Profile;
-  results: Array<Pick<EvaluatedBenefit, "id" | "name" | "status" | "reasons" | "sourceNote" | "officialUrl">>;
-  evidence: Evidence[];
+  query: string;
+  results: Array<Pick<EvaluatedBenefit, "id">>;
 }): Promise<AiExplanationResponse | null> {
   return postJson<AiExplanationResponse>("/api/ai/explain", payload);
 }

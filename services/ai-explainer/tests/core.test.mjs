@@ -18,3 +18,13 @@ test("payload rejects empty results", () => {
 test("extracts first text response", () => {
   assert.equal(extractText({ output: { message: { content: [{ text: " 설명 " }] } } }), "설명");
 });
+
+test("model cannot reopen a closed program or replace a blocking reason", async () => {
+  const { renderExplanation } = await import("../src/core.mjs");
+  const row = { ...payload.results[0], status: "ineligible", periodState: "closed",
+    reasons: [{ tone: "pass", text: "나이 충족" }, { tone: "fail", text: "접수 기간 종료" }] };
+  for (const text of ["[0]", "[1]", "지금 신청 가능", "{}", "[-1]"]) {
+    assert.equal(renderExplanation({ results: [row] }, text),
+      "K-패스 · 지원 어려움 · 접수 종료\n접수 기간 종료\n공식 안내 https://example.com");
+  }
+});

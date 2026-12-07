@@ -4,7 +4,7 @@ import { BENEFITS } from "../../domain/benefits/catalog";
 import { evaluateBenefits } from "../../domain/eligibility/evaluate";
 import { useAuth } from "../../shared/auth/useAuth";
 import { requestAiExplanation, requestRecommendations } from "../../shared/api/client";
-import type { Evidence, EvaluatedBenefit, Profile } from "../../domain/types";
+import type { EvaluatedBenefit, Profile } from "../../domain/types";
 import { ProfileForm } from "./ProfileForm";
 import { DEMO_FORM_VALUES, INITIAL_FORM_VALUES, toProfile, type FormValues } from "./profileModel";
 import { ResultsSection, type ResultFilter } from "./ResultsSection";
@@ -14,9 +14,9 @@ const EMPTY_AI_EXPLANATION = { loading: false, visible: false, label: "", text: 
 export function AppPage() {
   const { loggedIn, handleAuth } = useAuth();
   const [formValues, setFormValues] = useState<FormValues>(INITIAL_FORM_VALUES);
+  const [submittedQuery, setSubmittedQuery] = useState("");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [results, setResults] = useState<EvaluatedBenefit[]>([]);
-  const [evidence, setEvidence] = useState<Evidence[]>([]);
   const [filter, setFilter] = useState<ResultFilter>("all");
   const [submitting, setSubmitting] = useState(false);
   const [apiNotice, setApiNotice] = useState("");
@@ -29,12 +29,10 @@ export function AppPage() {
     setAiExplanation(EMPTY_AI_EXPLANATION);
 
     let nextResults = evaluateBenefits(BENEFITS, nextProfile);
-    let nextEvidence: Evidence[] = [];
     try {
       const remote = await requestRecommendations(nextProfile, values.query.trim());
-      if (remote?.results?.length) {
+      if (remote && Array.isArray(remote.results)) {
         nextResults = remote.results;
-        nextEvidence = remote.evidence ?? [];
       } else if (!window.CAMPUS_FIT_CONFIG?.apiBaseUrl) {
         setApiNotice("현재는 오프라인 시연 데이터로 판정했습니다.");
       }
@@ -42,9 +40,9 @@ export function AppPage() {
       console.warn("추천 API를 사용할 수 없어 내장 데모 데이터로 판정합니다.", error);
       setApiNotice("서버 연결이 원활하지 않아 오프라인 시연 데이터로 판정했습니다.");
     } finally {
+      setSubmittedQuery(values.query.trim());
       setProfile(nextProfile);
       setResults(nextResults);
-      setEvidence(nextEvidence);
       setFilter("all");
       setSubmitting(false);
       requestAnimationFrame(() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -64,7 +62,6 @@ export function AppPage() {
     setFormValues(INITIAL_FORM_VALUES);
     setProfile(null);
     setResults([]);
-    setEvidence([]);
     setFilter("all");
     setApiNotice("");
     setAiExplanation(EMPTY_AI_EXPLANATION);
@@ -76,15 +73,9 @@ export function AppPage() {
     setAiExplanation((current) => ({ ...current, loading: true }));
 
     try {
-      const payloadResults = results.map(({ id, name, status, reasons, sourceNote, officialUrl }) => ({
-        id,
-        name,
-        status,
-        reasons,
-        sourceNote,
-        officialUrl
-      }));
-      const remote = await requestAiExplanation({ profile, results: payloadResults, evidence: evidence.slice(0, 6) });
+      const remote = await requestAiExplanation({
+        profile, query: submittedQuery, results: results.slice(0, 10).map(({ id }) => ({ id }))
+      });
       if (remote?.explanation) {
         setAiExplanation({ loading: false, visible: true, label: "Lambda + Amazon Bedrock", text: remote.explanation });
         return;

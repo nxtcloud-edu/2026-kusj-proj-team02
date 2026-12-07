@@ -12,7 +12,8 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ../../database/migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
-      - ../../database/seeds/001_benefits.sql:/docker-entrypoint-initdb.d/002_benefits.sql:ro
+      - ../../database/migrations/002_benefit_contract.sql:/docker-entrypoint-initdb.d/002_contract.sql:ro
+      - ../../database/seeds/001_benefits.sql:/docker-entrypoint-initdb.d/003_benefits.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U campusfit -d campusfit"]
       interval: 5s

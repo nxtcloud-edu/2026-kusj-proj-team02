@@ -13,14 +13,25 @@ class Profile(BaseModel):
     participatingRegion: bool | Literal["unknown"] = "unknown"
 
 
+class ResultFilters(BaseModel):
+    model_config = {"extra": "forbid"}
+    status: Literal["eligible", "needs_review", "ineligible"] | None = None
+    category: str | None = None
+    provider: str | None = None
+    periodState: Literal["open", "upcoming", "closed"] | None = None
+
+
 class RecommendRequest(BaseModel):
+    sort: Literal["recommended", "deadline", "verified"] = "recommended"
+    filters: ResultFilters = Field(default_factory=ResultFilters)
     profile: Profile
     query: str = Field(default="", max_length=300)
 
 
 class ExplainRequest(BaseModel):
-    profile: dict[str, Any]
-    results: list[dict[str, Any]] = Field(max_length=10)
+    query: str = Field(default="", max_length=300)
+    profile: Profile
+    results: list[dict[str, Any]] = Field(min_length=1, max_length=10)
     evidence: list[dict[str, Any]] = Field(default_factory=list, max_length=6)
 
 

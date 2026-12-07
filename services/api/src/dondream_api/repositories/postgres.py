@@ -45,17 +45,30 @@ def save_profile(user_sub: str, profile: dict) -> None:
         conn.commit()
 
 
-def semantic_search(vector: list[float], limit: int = 6) -> list[dict]:
+def semantic_search(vector: list[float]) -> list[dict]:
+    settings = get_settings()
     with connection() as conn:
-        rows = conn.execute(
-            """SELECT bp.slug AS "benefitSlug", sd.title, sd.source_url AS "sourceUrl",
-                      left(dc.content, 650) AS excerpt, 1 - (dc.embedding <=> %s::vector) AS score
-               FROM document_chunks dc
-               JOIN source_documents sd ON sd.id = dc.document_id
-               JOIN benefit_programs bp ON bp.id = sd.benefit_id
-               WHERE dc.embedding IS NOT NULL
-               ORDER BY dc.embedding <=> %s::vector
-               LIMIT %s""",
-            (json.dumps(vector), json.dumps(vector), limit),
+        return conn.execute(
+            """WITH latest AS (
+                 SELECT DISTINCT ON (bp.id) bp.slug, sd.id, sd.title, sd.source_url, sd.fetched_at
+                 FROM benefit_programs bp JOIN source_documents sd ON sd.benefit_id = bp.id
+                 WHERE bp.is_active AND sd.source_url = bp.official_url AND sd.http_status BETWEEN 200 AND 299
+                 ORDER BY bp.id, sd.fetched_at DESC, sd.id
+               ), scored AS (
+                 SELECT latest.*, dc.id AS chunk_id, left(dc.content, 650) AS excerpt,
+                        1 - (dc.embedding <=> %s::vector) AS score
+                 FROM latest JOIN document_chunks dc ON dc.document_id = latest.id
+                 WHERE dc.embedding IS NOT NULL AND btrim(dc.content) <> ''
+               ), unique_hits AS (
+                 SELECT DISTINCT ON (slug, excerpt) * FROM scored
+                 WHERE score BETWEEN %s AND 1.000001
+                 ORDER BY slug, excerpt, score DESC, chunk_id
+               ), ranked AS (
+                 SELECT *, row_number() OVER (PARTITION BY slug ORDER BY score DESC, chunk_id) AS position
+                 FROM unique_hits
+               )
+               SELECT slug AS "benefitSlug", title, source_url AS "sourceUrl", excerpt,
+                      chunk_id::text AS "chunkId", fetched_at AS "fetchedAt", least(score, 1) AS score
+               FROM ranked WHERE position <= 2 ORDER BY score DESC, slug, chunk_id LIMIT %s""",
+            (json.dumps(vector), settings.similarity_threshold, settings.search_top_k),
         ).fetchall()
-        return [dict(row) for row in rows]

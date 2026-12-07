@@ -46,12 +46,14 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 | ID | P | 작업 | 담당 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|---|
 | ALG-01 | 0 | 추천 단계와 불변 규칙 확정 | 김민세 | DONE | 없음 | 기본정보→전체 후보→필요 항목 집계·재질문 방지→세 상태 판정→벡터 검색→상태 내 점수 정렬→AI 설명 순서와 “AI는 상태 변경 금지” 확정. 단계 API와 회귀 테스트는 6dd6bd5, 점수 구현은 ALG-04 |
-| ALG-02 | 0 | 자격 규칙 스키마 단일 원본화 | 한이소 | BLOCKED | ALG-01, DB-02 | 프론트/백엔드 중복 규칙 제거, RDS 규칙을 API와 오프라인 fixture가 함께 사용 |
-| ALG-03 | 0 | pgvector 검색 임계값·중복 제거 설계 | 한이소 | READY | ALG-01 | 혜택별 최대 2개 청크, 최고 유사도 유지, 임계값과 top-k를 설정 계약과 예시 행을 전민서에게 전달. SQL·실측은 DB-04 |
-| ALG-04 | 0 | 추천 점수와 동점 규칙 구현 | 한이소 | BLOCKED | ALG-01, ALG-03 | 상태 우선순위를 침범하지 않는 0~100 점수, score breakdown, 안정적 tie-breaker 제공 |
-| ALG-05 | 0 | 정렬·필터 API 계약 확정 | 김민세 | READY | ALG-01, DES-02 | 추천순/마감순/최근 확인순, 상태/분야/신청상태/기관 필터의 요청·응답·기본값 명세 |
-| ALG-06 | 0 | 추천 golden set·회귀 테스트 | 한이소 | BLOCKED | ALG-04 | 최소 20개 프로필×질의 fixture, 상태·순위·필터·동점·검색 실패 테스트 |
-| ALG-07 | 0 | AI 설명 근거 계약 보강 | 김민세 | BLOCKED | ALG-04 | Lambda 입력에 점수 근거와 고유 공식 청크만 포함, 상태·마감 왜곡 방지 테스트 |
+| ALG-02 | 0 | 자격 규칙 스키마 단일 원본화 | 한이소 | DONE | ALG-01, DB-02 | 프론트/백엔드 중복 규칙 제거, RDS 규칙을 API와 오프라인 fixture가 함께 사용 |
+| ALG-03 | 0 | pgvector 검색 임계값·중복 제거 설계 | 한이소 | DONE | ALG-01 | 혜택별 최대 2개 청크, 최고 유사도 유지, 임계값과 top-k를 설정 계약과 예시 행을 전민서에게 전달. SQL·실측은 DB-04 |
+| ALG-04 | 0 | 추천 점수와 동점 규칙 구현 | 한이소 | DONE | ALG-01, ALG-03 | 상태 우선순위를 침범하지 않는 0~100 점수, score breakdown, 안정적 tie-breaker 제공 |
+| ALG-05 | 0 | 정렬·필터 API 계약 확정 | 김민세 | DONE | ALG-01, DES-02 | 추천순/마감순/최근 확인순, 상태/분야/신청상태/기관 필터의 요청·응답·기본값 명세 |
+| ALG-06 | 0 | 추천 golden set·회귀 테스트 | 한이소 | DONE | ALG-04 | 최소 20개 프로필×질의 fixture, 상태·순위·필터·동점·검색 실패 테스트 |
+| ALG-07 | 0 | AI 설명 근거 계약 보강 | 김민세 | DONE | ALG-04 | Lambda 입력에 점수 근거와 고유 공식 청크만 포함, 상태·마감 왜곡 방지 테스트 |
+
+검증 근거는 [추천 API 계약](API.md#추천-결과-조회-계약-alg-0207), [22개 기대 결과](../services/api/tests/fixtures/ranking.csv), [DB 통합 테스트](../services/api/tests/test_postgres_integration.py), [설명 테스트](../services/ai-explainer/tests/core.test.mjs)에 기록했다.
 
 ### 목표 추천순 정의
 
@@ -83,7 +85,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 | FE-NH-01 | 0 | 결과 목록·상태 카드 최종 구현 | READY | DES-05 | 기존 results fixture로 세 상태, 제공된 경우에만 점수 근거, 마감, 서류, 공식 링크를 디자인대로 표시 |
 | FE-NH-02 | 0 | 조건별 정렬·필터 구현 | BLOCKED | FE-NH-01, ALG-05 | 3개 정렬·4개 필터, 조합, 건수, active chip, 전체 초기화, URL/상태 보존 |
 | FE-NH-03 | 0 | 혜택 상세·크롤링 근거 화면 구현 | BLOCKED | FE-NH-01, ALG-03 | 중복 제거된 근거, 출처 URL, 수집·확인일, 확인 필요 경고 표시 |
-| FE-NH-04 | 0 | AI 설명·loading/empty/error 상태 구현 | BLOCKED | DES-05, ALG-07 | Lambda 성공/지연/실패/오프라인 폴백을 구분하고 상태를 왜곡하지 않음 |
+| FE-NH-04 | 0 | AI 설명·loading/empty/error 상태 구현 | READY | DES-05, ALG-07 | Lambda 성공/지연/실패/오프라인 폴백을 구분하고 상태를 왜곡하지 않음 |
 | FE-NH-05 | 1 | 결과·필터 프론트 테스트 | BLOCKED | FE-NH-02, FE-NH-04 | 조합 필터, 정렬 안정성, 빈 결과, 초기화, 접근성 자동·수동 테스트 |
 
 ## 5. 데이터베이스 — 전민서
@@ -91,7 +93,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 | ID | P | 작업 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|
 | DB-01 | 0 | PostgreSQL 마이그레이션 체계 확정 | READY | 없음 | 순서·재실행·rollback 원칙, schema version, 로컬/RDS 동일 실행 |
-| DB-02 | 0 | 혜택·규칙 스키마 제약 보강 | READY | ALG-01 | rule JSON 검증, URL·날짜·상태·slug 제약과 잘못된 데이터 거부 테스트 |
+| DB-02 | 0 | 혜택·규칙 스키마 제약 보강 | DONE | ALG-01 | rule JSON 검증, URL·날짜·상태·slug 제약과 잘못된 데이터 거부 테스트 |
 | DB-03 | 0 | 원문 버전·크롤링 실행 멱등성 보강 | BLOCKED | DB-01 | URL+hash 중복 방지, 실행 상태·오류·변경 이력, 재시도 안전성 |
 | DB-04 | 0 | pgvector 인덱스·혜택별 검색 쿼리 구현 | BLOCKED | DB-01, ALG-03 | HNSW, 혜택별 top chunk 중복 제거, EXPLAIN·지연시간 기록 |
 | DB-05 | 1 | 로그인 프로필·저장 혜택 개인정보 정책 반영 | BLOCKED | BE-MS-01 | 명시적 저장 동의, 최소 필드, 삭제 경로, guest 미저장 DB 테스트 |
@@ -103,9 +105,9 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 
 | ID | P | 작업 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|
-| BE-MS-01 | 0 | OpenAPI 요청·응답·오류 계약 확정 | BLOCKED | ALG-01, ALG-05 | recommend/filter/detail/evidence/AI/health 계약과 예시 fixture 및 동의 저장·삭제 계약 승인 (DB-05 입력) |
+| BE-MS-01 | 0 | OpenAPI 요청·응답·오류 계약 확정 | READY | ALG-01, ALG-05 | recommend/filter/detail/evidence/AI/health 계약과 예시 fixture 및 동의 저장·삭제 계약 승인 (DB-05 입력) |
 | BE-MS-02 | 0 | Cognito·게스트 권한과 프로필 저장 정책 구현 | BLOCKED | DB-05 | JWT 검증, token_use/client 확인, 동의 기반 저장, guest 미저장 테스트 |
-| BE-MS-03 | 0 | Lambda-Bedrock 호출·비용·오류 제어 보강 | BLOCKED | ALG-07 | timeout, token/input 제한, 동시성, 재시도 금지 범위, CloudWatch 지표 |
+| BE-MS-03 | 0 | Lambda-Bedrock 호출·비용·오류 제어 보강 | READY | ALG-07 | timeout, token/input 제한, 동시성, 재시도 금지 범위, CloudWatch 지표 |
 | BE-MS-04 | 0 | Terraform plan·IAM 최소권한·비용 검토 | BLOCKED | AWS 권한 | 실제 plan 검토, 보안 그룹·secret·role·예상 비용 승인 |
 | BE-MS-05 | 0 | AWS 배포·GitHub Actions·실 URL 검증 | BLOCKED | BE-MS-02~04, INT-03 | 수동 승인 배포, vars/secrets, S3/EC2/RDS/Lambda/Cognito 실동작 |
 
@@ -117,7 +119,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 |---|---:|---|---|---|---|
 | BE-YS-01 | 0 | 공식 출처별 crawler adapter 분리 | BLOCKED | DB-03 | 한국장학재단·복지로·K-패스별 본문 선택자, 공통 fallback, fixture 테스트 |
 | BE-YS-02 | 0 | 청크·임베딩 파이프라인 멱등성 구현 | BLOCKED | DB-03 | 변경 문서만 재임베딩, chunk 버전, 실패 재시도, 비용·건수 로그 |
-| BE-YS-03 | 0 | 자격 판정 엔진 단일 원본 구현 | BLOCKED | ALG-02 | unknown/manual/period/hard rule 처리와 경계값 테스트 |
+| BE-YS-03 | 0 | 자격 판정 엔진 단일 원본 구현 | READY | ALG-02 | unknown/manual/period/hard rule 처리와 경계값 테스트 |
 | BE-YS-04 | 0 | 벡터 검색·추천 점수·필터 서비스 구현 | BLOCKED | ALG-03~05, DB-04 | 중복 없는 evidence, score breakdown, stable sort, 필터 조합 API |
 | BE-YS-05 | 1 | 크롤러·추천 관측성과 장애 격리 | BLOCKED | BE-YS-02, BE-YS-04 | crawl_runs, 로그, 검색 실패 시 규칙 결과 유지, 알람 기준·통합 테스트 |
 

@@ -1,6 +1,8 @@
 from collections import Counter
 from datetime import date
 
+from ..core.config import get_settings
+from ..domain.ranking import score_result, sort_key
 from ..domain.eligibility import evaluate
 from ..repositories import postgres
 from .embeddings import embed_query
@@ -13,31 +15,41 @@ def load_catalog() -> list[dict]:
         raise ConnectionError("benefit database unavailable") from exc
 
 
-def rank_results(results: list[dict], query: str) -> dict:
+def rank_results(results: list[dict], query: str, today: date, sort="recommended", filters=None) -> dict:
+    query = query.strip()
     evidence = []
-    semantic_rank: dict[str, int] = {}
+    search_status = "not_requested"
     if query:
         try:
             evidence = postgres.semantic_search(embed_query(query))
-            semantic_rank = {item["benefitSlug"]: rank for rank, item in enumerate(evidence)}
+            search_status = "ok" if evidence else "empty"
         except Exception:
-            evidence = []
+            search_status = "unavailable"
 
-    order = {"eligible": 0, "needs_review": 1, "ineligible": 2}
-    results.sort(key=lambda item: (order[item["status"]], semantic_rank.get(item["id"], 999)))
-
+    similarities = {}
+    for hit in evidence:
+        slug = hit["benefitSlug"]
+        similarities[slug] = max(similarities.get(slug, 0), hit["score"])
+    filters = {k: v for k, v in (filters or {}).items() if v is not None}
+    ranked = [
+        score_result(item, similarities.get(item["id"], 0) if query and search_status != "unavailable" else None,
+                     today, get_settings())
+        for item in results if all(item[key] == value for key, value in filters.items())
+    ]
+    ranked.sort(key=lambda item: sort_key(item, sort))
+    visible = {item["id"] for item in ranked}
     return {
-        "results": results,
-        "evidence": evidence,
-        "source": "rds-pgvector",
-        "saved": False,
+        "results": ranked, "evidence": [hit for hit in evidence if hit["benefitSlug"] in visible],
+        "totalCount": len(results), "count": len(ranked), "sort": sort, "filters": filters,
+        "searchStatus": search_status, "source": "rds-pgvector", "saved": False,
     }
 
 
-def recommend_benefits(profile: dict, query: str, user_sub: str | None, today: date | None = None) -> dict:
+def recommend_benefits(profile: dict, query: str, user_sub: str | None, today: date | None = None, *,
+                      sort="recommended", filters=None) -> dict:
     stamp = today or date.today()
     results = [evaluate(item, profile, stamp) for item in load_catalog()]
-    response = rank_results(results, query)
+    response = rank_results(results, query, stamp, sort, filters)
     if user_sub:
         postgres.save_profile(user_sub, profile)
         response["saved"] = True
@@ -54,7 +66,8 @@ QUESTIONS = {
 }
 
 
-def conversation_step(profile: dict, query: str, today: date | None = None) -> dict:
+def conversation_step(profile: dict, query: str, today: date | None = None, *,
+                      sort="recommended", filters=None) -> dict:
     stamp = today or date.today()
     results = [evaluate(item, profile, stamp) for item in load_catalog()]
     needed = Counter()
@@ -76,4 +89,4 @@ def conversation_step(profile: dict, query: str, today: date | None = None) -> d
             },
         }
 
-    return {"stage": "results", **rank_results(results, query)}
+    return {"stage": "results", **rank_results(results, query, stamp, sort, filters)}

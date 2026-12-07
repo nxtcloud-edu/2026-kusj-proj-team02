@@ -93,3 +93,30 @@
 - `502`: Lambda·Bedrock 설명 실패
 
 AI 설명은 규칙 엔진의 상태, 마감, 공식 URL을 변경할 수 없다. 최종 OpenAPI 문서는 demo mode의 `/docs`에서 확인한다.
+
+### 추천 결과 조회 계약 (ALG-02~07)
+
+`/api/recommend`와 `/api/recommend/step`의 최종 응답은 같은 조회 옵션을 사용한다. 질문 단계에서는 옵션을 적용하지 않는다. 각 대화 결과 메시지에 그때 사용한 profile, query, sort, filters를 보관하면 상세에서 돌아온 뒤 같은 결과를 표시할 수 있다.
+
+```json
+{"profile":{"age":23,"studentStatus":"enrolled","citizenship":"KR","incomeBracket":4,"gradeScore":88,"participatingRegion":true},"query":"교통비","sort":"deadline","filters":{"category":"교통","periodState":"open"}}
+```
+
+| 요청·응답 | 계약 |
+|---|---|
+| sort | 기본 recommended. deadline은 같은 상태에서 유효 마감일 오름차순, verified는 최근 확인일 내림차순 |
+| filters | status(eligible, needs_review, ineligible), category, periodState(open, upcoming, closed), provider. 각 키에 단일 값, 키 사이는 AND. 생략·null은 해당 조건 해제 |
+| 초기화 | sort를 recommended, filters를 빈 객체로 요청 |
+| count / totalCount | 필터 적용 후 / 적용 전 개수. 결과가 없으면 results와 evidence는 빈 배열 |
+| filters / sort | 응답에 실제 적용한 조건을 반환 |
+| recommendationScore / scoreBreakdown | 각 results 항목의 총점과 가중치 적용 후 항목별 기여 점수 |
+| searchStatus | not_requested는 공백 포함 미입력, empty는 임계값 이상 없음, unavailable은 검색 실패, ok는 검색 성공 |
+| evidence | 표시되는 혜택의 benefitSlug, chunkId, excerpt, title, sourceUrl, fetchedAt, score |
+
+상태 순서는 모든 정렬에서 고정된다. 추천순 동점은 유효 마감일, 최근 확인일, NFC 정규화된 이름, slug 순으로 비교한다. 상시·종료는 마감일 정렬에서 뒤에 둔다. 조건 점수는 충족 비율과 알려진 규칙 비율의 평균이다. 신청 중인 기간제 공고의 마감 점수는 60일 전부터, 최신성은 확인 후 365일까지 선형으로 계산한다. 완전성은 규칙·공식 URL·신청 URL·서류·확인일·요약의 존재 비율이다. 의미 점수는 해당 혜택 최고 유사도다. 검색 미요청·장애는 나머지 항목으로 100점 환산하고 정상 검색에서 근거가 없으면 의미 점수는 0이다. 기준 가중치(rules, semantic, deadline, freshness, completeness)는 25/40/15/10/10이고 각각 WEIGHT_RULES 등 같은 이름의 환경 변수로 설정한다. 기간은 URGENCY_DAYS, FRESHNESS_DAYS로 설정한다.
+
+**전민서 · 검색 인계** — SIMILARITY_THRESHOLD 기본 0.45(경계 포함), SEARCH_TOP_K 기본 6(전체). 활성 혜택의 공식 URL에서 성공적으로 수집한 최신 문서만 대상으로, 동일 혜택·발췌문은 최고 유사도 1건을 유지한다. 혜택별 상위 2건을 고른 후 전체 top-k를 적용한다. 예를 들어 K-패스 청크 A 0.91, A 0.86, B 0.78, C 0.60이면 A·B를 반환하고 추천에 0.91을 쓴다. 임계값은 초기 설정이며 운영 질의에 대한 정밀도와 지연시간은 DB-04에서 실측한다.
+
+**규칙 배포** — 검수한 정책은 database/seeds/001_benefits.sql의 RDS 시드로 관리한다. 마이그레이션 후 저장소 루트에서 `PYTHONPATH=services/api/src DATABASE_URL=… python tooling/scripts/export-catalog.py`로 웹 스냅샷을 생성한다. CI의 DB 통합 테스트는 활성 행 전체를 스냅샷과 비교한다. 로컬에서는 같은 명령에 `--check`를 붙여 검사한다. 운영 DB에 직접 변경한 정책은 배포용 시드에도 반영한다.
+
+**설명 요청** — profile, query와 표시할 최대 10개의 results(각 항목은 id만 필요)를 전송한다. API는 해당 프로필과 현재 활성 카탈로그로 재판정한다. 기존 요청의 상태·근거는 무시하고 서버가 계산한 상태·기간·점수·사유와 선택된 공식 검색 근거만 Lambda로 보낸다. 미등록 ID는 422, 카탈로그 장애는 503이다. 모델은 사유 인덱스를 선택하고 Lambda가 판정·기간·공식 URL을 출력한다. 모델 응답 형식이 틀리면 규칙 사유로 대체한다.

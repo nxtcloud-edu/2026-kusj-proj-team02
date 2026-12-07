@@ -46,6 +46,8 @@ INSERT INTO benefit_programs (
   'https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00004661', 'https://www.bokjiro.go.kr/', '2026-12-06'
 )
 ON CONFLICT (slug) DO UPDATE SET
+  provider = EXCLUDED.provider, category = EXCLUDED.category, benefit_text = EXCLUDED.benefit_text,
+  official_url = EXCLUDED.official_url, apply_url = EXCLUDED.apply_url,
   name = EXCLUDED.name, summary = EXCLUDED.summary, application_period = EXCLUDED.application_period,
   eligibility_rules = EXCLUDED.eligibility_rules, documents = EXCLUDED.documents,
   manual_checks = EXCLUDED.manual_checks, source_note = EXCLUDED.source_note,

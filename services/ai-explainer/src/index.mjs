@@ -1,4 +1,4 @@
-import { buildPrompt, extractText, validatePayload } from "./core.mjs";
+import { buildPrompt, extractText, renderExplanation, validatePayload } from "./core.mjs";
 
 export async function handler(event) {
   try {
@@ -11,7 +11,7 @@ export async function handler(event) {
       messages: [{ role: "user", content: [{ text: buildPrompt(payload) }] }],
       inferenceConfig: { maxTokens: 500, temperature: 0.1, topP: 0.8 }
     }));
-    return { explanation: extractText(response), model: process.env.BEDROCK_MODEL_ID };
+    return { explanation: renderExplanation(payload, extractText(response)), model: process.env.BEDROCK_MODEL_ID };
   } catch (error) {
     console.error(JSON.stringify({ message: error.message, name: error.name }));
     throw error;
