@@ -96,7 +96,7 @@ describe('돈드림 대화 흐름', () => {
     expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ action: 'confirm', state: proposal });
   });
 
-  test('모델 장애에서 선택형 답변은 모델 해석 없이 서버에 전달한다', async () => {
+  test('모델 장애에서도 입력을 보존하고 자연어 재시도를 제공한다', async () => {
     window.CAMPUS_FIT_CONFIG = { apiBaseUrl: 'https://api.example.test' };
     const state = { profile: {}, query: '', sort: 'recommended', filters: {} };
     const fetcher = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ kind: 'fallback', state, message: '선택형으로 계속하세요', question: { field: 'studentStatus', prompt: '학적', canSkip: true, benefitCount: 0 } }) })
