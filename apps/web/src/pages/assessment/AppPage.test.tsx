@@ -22,7 +22,7 @@ describe('돈드림 대화 흐름', () => {
     await screen.findByRole('heading', { name: '직전 학기 백분위 점수는 몇 점인가요?' });
     answer('88');
     await screen.findByRole('heading', { name: '주민등록 주소지가 K-패스 참여 지역인가요?' });
-    fireEvent.click(screen.getByRole('button', { name: '예' }));
+    answer('예');
     await screen.findByRole('heading', { name: '조건에 맞춰 혜택을 확인했어요' });
     fireEvent.click(screen.getByRole('button', { name: /지원 가능.*K-패스/ }));
     const detail = screen.getByRole('dialog', { name: '혜택 상세' });
@@ -38,7 +38,28 @@ describe('돈드림 대화 흐름', () => {
     await waitFor(() => expect(screen.getAllByRole('heading', { name: '조건에 맞춰 혜택을 확인했어요' })).toHaveLength(2));
     expect(screen.getAllByRole('button', { name: /지원 가능.*K-패스/ })).toHaveLength(1);
   });
-  test('서버 오류 뒤 같은 답으로 재시도하고 새 대화는 늦은 응답을 무시한다', async () => {
+  test('모델이 반환한 예시 배지는 초안만 채우고 수정 후 전송한다', async () => {
+    window.CAMPUS_FIT_CONFIG = { apiBaseUrl: 'https://api.example.test' };
+    const state = { profile: { age: 23, studentStatus: 'enrolled', citizenship: 'KR' }, query: '', sort: 'recommended', filters: {} };
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ kind: 'question', state, message: '', question: {
+        field: 'incomeBracket', prompt: '지원구간을 알려주세요', benefitCount: 2, canSkip: true,
+        suggestedReplies: [{ label: '4구간', text: '학자금 지원구간은 4구간이에요.' }, { label: '잘 모르겠어요', text: '잘 모르겠어요.' }],
+      } }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ kind: 'question', state, message: '', question: { field: 'gradeScore', prompt: '성적을 알려주세요', benefitCount: 1, canSkip: true, suggestedReplies: [] } }) });
+    vi.stubGlobal('fetch', fetcher);
+    render(<AppPage />);
+    answer('교통비 지원을 찾고 있어요');
+    await screen.findByRole('heading', { name: '지원구간을 알려주세요' });
+    const suggestions = screen.getByRole('group', { name: '현재 질문 예시 답변' });
+    expect(screen.queryByRole('button', { name: '예' })).not.toBeInTheDocument();
+    fireEvent.click(within(suggestions).getByRole('button', { name: '4구간' }));
+    expect(screen.getByRole('textbox', { name: '대화 답변' })).toHaveValue('학자금 지원구간은 4구간이에요.');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: '보내기' }));
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(fetcher.mock.calls[1][1].body).message).toBe('학자금 지원구간은 4구간이에요.');
+  });  test('서버 오류 뒤 같은 답으로 재시도하고 새 대화는 늦은 응답을 무시한다', async () => {
     window.CAMPUS_FIT_CONFIG = { apiBaseUrl: 'https://api.example.test' };
     const state = { profile: { age: 23, studentStatus: 'enrolled', citizenship: 'KR' }, query: '', sort: 'recommended', filters: {} };
     const fetcher = vi.fn().mockResolvedValueOnce({ ok: false, status: 503 }).mockResolvedValueOnce({ ok: true, json: async () => ({ kind: 'question', state, message: '', question: { field: 'gradeScore', prompt: '서버가 지정한 질문', benefitCount: 1, canSkip: true } }) });
@@ -82,10 +103,11 @@ describe('돈드림 대화 흐름', () => {
       .mockResolvedValueOnce({ ok: true, json: async () => ({ kind: 'question', state: { ...state, profile: { studentStatus: 'enrolled' } }, message: '', question: { field: 'age', prompt: '만 나이는 몇 세인가요?', canSkip: false, benefitCount: 0 } }) });
     vi.stubGlobal('fetch', fetcher);
     render(<AppPage />); answer('재학 중이에요');
-    fireEvent.click(await screen.findByRole('button', { name: '재학' }));
+    await screen.findByRole('button', { name: '자연어 이해 다시 시도' });
+    expect(screen.getByRole('textbox', { name: '대화 답변' })).toHaveValue('재학 중이에요');
+    fireEvent.click(screen.getByRole('button', { name: '자연어 이해 다시 시도' }));
     await screen.findByRole('heading', { name: '만 나이는 몇 세인가요?' });
-    expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ action: 'continue', state: { ...state, profile: { studentStatus: 'enrolled' } } });
-    expect(screen.getByRole('spinbutton', { name: '만 나이' })).toBeInTheDocument();
+    expect(screen.queryByRole('spinbutton', { name: '만 나이' })).not.toBeInTheDocument();
   });
   test('이전 답 수정 시 누적 조건을 이전 시점으로 복원한다', async () => {
     render(<AppPage />);

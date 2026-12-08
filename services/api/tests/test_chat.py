@@ -32,10 +32,40 @@ class ChatTests(unittest.TestCase):
         self.assertEqual(proposal["proposal"]["profile"], BASIC)
         confirmed = self.post(action="confirm", state=proposal["proposal"]).json()
         self.assertEqual(confirmed["question"]["field"], "incomeBracket")
-        self.assertEqual(self.model.call_count, 1)
+        self.assertEqual(self.model.call_count, 2)
         self.save.assert_not_called()
 
-    def test_untrusted_model_cannot_dispatch_tools_or_invent_facts(self):
+    def test_suggested_replies_are_validated_and_do_not_apply_conditions(self):
+        self.model.side_effect = [
+            {"intent": {"action": "recommend", "profile": BASIC,
+                        "quotes": {"studentStatus": "재학생", "age": "23세", "citizenship": "대한민국"}}},
+            {"suggestions": [
+                {"label": "4구간", "text": "학자금 지원구간은 4구간이에요.", "answerValue": 4,
+                 "basisIds": ["national-scholarship-1:rule:2"]},
+                {"label": "0구간", "text": "0구간이에요.", "answerValue": 0, "basisIds": []},
+                {"label": "모름", "text": "잘 모르겠어요.", "answerValue": "unknown", "basisIds": []},
+                {"label": "4구간", "text": "같은 답이에요.", "answerValue": 4, "basisIds": []},
+            ]},
+        ]
+        proposal = self.post().json()
+        confirmed = self.post(action="confirm", state=proposal["proposal"]).json()
+        self.assertEqual([item["label"] for item in confirmed["question"]["suggestedReplies"]], ["4구간", "모름"])
+        self.assertEqual(confirmed["state"]["profile"], BASIC)
+        self.assertEqual(self.model.call_count, 2)
+        self.assertGreaterEqual(self.model.call_args_list[1].kwargs["read_timeout"], 2)
+        self.assertLessEqual(self.model.call_args_list[1].kwargs["read_timeout"], 15)
+
+    def test_suggestion_failure_keeps_direct_input_available(self):
+        self.model.side_effect = [
+            {"intent": {"action": "recommend", "profile": BASIC,
+                        "quotes": {"studentStatus": "재학생", "age": "23세", "citizenship": "대한민국"}}},
+            {"suggestions": [{"label": "범위 밖", "text": "11구간", "answerValue": 11, "basisIds": ["not-allowed"]}]},
+        ]
+        proposal = self.post().json()
+        confirmed = self.post(action="confirm", state=proposal["proposal"]).json()
+        self.assertEqual(confirmed["question"]["suggestedReplies"], [])
+        self.assertEqual(confirmed["question"]["field"], "incomeBracket")
+
         for intent in [
             {"action": "save_profile"}, {"action": "recommend", "status": "eligible"},
             {"action": "recommend", "profile": {"age": 101}, "quotes": {"age": "23세"}},

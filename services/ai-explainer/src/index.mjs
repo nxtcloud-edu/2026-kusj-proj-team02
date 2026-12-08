@@ -1,5 +1,5 @@
 import { buildPrompt, extractText, renderExplanation, validatePayload } from "./core.mjs";
-import { buildConversationRequest, extractIntent } from "./conversation.mjs";
+import { buildConversationRequest, extractIntent, buildSuggestionRequest, extractSuggestedReplies } from "./conversation.mjs";
 import {
   BEDROCK_TIMEOUT_MS,
   EXPLANATION_MAX_OUTPUT_TOKENS,
@@ -7,7 +7,7 @@ import {
 
 const METRIC_NAMESPACE = "Dondream/AI";
 const METRIC_DIMENSIONS = ["Operation", "Outcome"];
-const ALLOWED_OPERATIONS = new Set(["interpret", "explain"]);
+const ALLOWED_OPERATIONS = new Set(["interpret", "suggest_answers", "explain"]);
 const ALLOWED_OUTCOMES = new Set(["success", "error"]);
 
 function boundedDuration(value) {
@@ -40,6 +40,9 @@ export function buildBedrockRequest(task, payload, modelId) {
   if (task === "interpret") {
     return { modelId, ...buildConversationRequest(payload) };
   }
+  if (task === "suggest_answers") {
+    return { modelId, ...buildSuggestionRequest(payload) };
+  }
   validatePayload(payload);
   return {
     modelId,
@@ -63,7 +66,7 @@ export async function handler(event) {
   let outcome = "error";
   try {
     const payload = typeof event === "string" ? JSON.parse(event) : event;
-    operation = payload?.task === "interpret" ? "interpret" : "explain";
+    operation = payload?.task === "interpret" || payload?.task === "suggest_answers" ? payload.task : "explain";
     const { BedrockRuntimeClient, ConverseCommand } = await import("@aws-sdk/client-bedrock-runtime");
     const client = new BedrockRuntimeClient(buildBedrockClientConfig(process.env.AWS_REGION));
     const response = await client.send(new ConverseCommand(
@@ -71,6 +74,7 @@ export async function handler(event) {
     ), { abortSignal: AbortSignal.timeout(BEDROCK_TIMEOUT_MS) });
     outcome = "success";
     if (operation === "interpret") return extractIntent(response);
+    if (operation === "suggest_answers") return extractSuggestedReplies(response);
     return { explanation: renderExplanation(payload, extractText(response)), model: process.env.BEDROCK_MODEL_ID };
   } catch (error) {
     // Never log request contents, user conditions, model output, or provider details.

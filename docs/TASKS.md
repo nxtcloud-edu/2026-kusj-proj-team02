@@ -35,7 +35,7 @@
 | ID | P | 작업 | 담당 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|---|
 | COLLAB-01 | 0 | 팀원 GitHub 사용자명·조직 접근 확인 | 김민세 | DONE | 없음 | 5명 계정과 저장소 권한(admin 2명, write 3명)을 `docs/TEAM.md`에 기록·검증 |
-| COLLAB-02 | 0 | 담당 경로·브랜치·PR 규칙 공유 | 김민세 | BLOCKED | COLLAB-01 | 시작 기준 문서와 명령은 게시했으나 실제 팀원 4명의 원격 브랜치·progress 착수 기록 확인 대기 |
+| COLLAB-02 | 0 | 담당 경로·브랜치·PR 규칙 공유 | 김민세 | BLOCKED | COLLAB-01 | FE-NH-01 브랜치·PR은 확인했으나 FE-DY-01·DB-01·BE-YS-03의 원격 브랜치·progress 착수 기록 대기 |
 
 [12월 8일 시작표](TEAM.md#12월-8일-시작표)에 개인별 브랜치·첫 작업·착수 확인 절차를 정리했다. 네 팀원의 확인 후 COLLAB-02를 닫는다.
 
@@ -94,7 +94,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 
 | ID | P | 작업 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|
-| FE-NH-01 | 0 | 선구현 결과·상태 카드 검수 | IN_PROGRESS | DES-05 | ConversationResults를 fixture/실 API로 대조. 세 상태·점수·서류·링크와 두 메시지 상세 복귀를 검수하고 첫 PR 제출 |
+| FE-NH-01 | 0 | 선구현 결과·상태 카드 검수 | REVIEW | DES-05 | ConversationResults를 fixture/실 API로 대조. 세 상태·점수·서류·링크와 두 메시지 상세 복귀를 검수하고 첫 PR 제출 |
 | FE-NH-02 | 0 | 정렬·필터 계약 대조·보완 | BLOCKED | FE-NH-01, ALG-05 | 3개 정렬·4개 필터, 조합, 건수, active chip, 전체 초기화, URL/상태 보존 |
 | FE-NH-03 | 0 | 상세·공식 근거 실데이터 검수 | BLOCKED | FE-NH-01, ALG-03 | 중복 제거된 근거, 출처 URL, 수집·확인일, 확인 필요 경고 표시 |
 | FE-NH-04 | 0 | AI·빈 결과·오류 실서버 검수 | READY | DES-05, ALG-07 | Lambda 성공/지연/실패/오프라인 폴백을 구분하고 상태를 왜곡하지 않음 |
@@ -119,7 +119,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 |---|---:|---|---|---|---|
 | BE-MS-01 | 0 | OpenAPI 요청·응답·오류 계약 확정 | DONE | ALG-01, ALG-05 | recommend/filter/detail/evidence/AI/health 계약과 예시 fixture 및 동의 저장·삭제 계약 승인 (DB-05 입력) |
 | BE-MS-02 | 0 | Cognito·게스트 권한과 프로필 저장 정책 구현 | BLOCKED | DB-05 | JWT 검증, token_use/client 확인, 동의 기반 저장, guest 미저장 테스트 |
-| BE-MS-03 | 0 | Lambda-Bedrock 호출·비용·오류 제어 보강 | REVIEW | ALG-07 | timeout, token/input 제한, 동시성, 재시도 금지 범위, CloudWatch 지표 |
+| BE-MS-03 | 0 | Lambda-Bedrock 호출·비용·오류 제어 보강 | DONE | ALG-07 | timeout, token/input 제한, 동시성, 재시도 금지 범위, CloudWatch 지표 |
 | BE-MS-04 | 0 | Terraform plan·IAM 최소권한·비용 검토 | BLOCKED | AWS 권한 | 실제 plan 검토, 보안 그룹·secret·role·예상 비용 승인 |
 | BE-MS-05 | 0 | AWS 배포·GitHub Actions·실 URL 검증 | BLOCKED | BE-MS-02~04, INT-03 | 수동 승인 배포, vars/secrets, S3/EC2/RDS/Lambda/Cognito 실동작 |
 
@@ -168,6 +168,6 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 
 MCP는 현재 구현 범위에 포함하지 않는다. 외부 소비자가 생기면 동일 서버 기능의 어댑터로 검토한다. 실 AWS 검증 전에는 모델 품질·운영 완료를 주장하지 않는다.
 
-| CHAT-04 | 1 | 근거 기반 모델 예시 답변·배지 입력 구현 | 김민세 | READY | CHAT-03 | API.md 승인 계약: suggest_answers·후보 검증·suggestedReplies·선택 후 수정/전송·조건 확인·생성 실패·시간 예산·세 폭/키보드 검증. 기존 별도 선택형 UI 교체 |
+| CHAT-04 | 1 | 근거 기반 모델 예시 답변·배지 입력 구현 | 김민세 | REVIEW | CHAT-03 | API.md 승인 계약: suggest_answers·후보 검증·suggestedReplies·선택 후 수정/전송·조건 확인·생성 실패·시간 예산·세 폭/키보드 검증. 기존 별도 선택형 UI 교체 |
 
 CHAT-01 로컬 완료 증거: `npm run verify`(Web 16·Lambda 6), API 24 통과·DB 3 skip, crawler 2, 고정 모델/카탈로그를 사용한 HTTP+브라우저 390/768/1440px 및 키보드 320px. 상세 명령은 김민세 progress의 CHAT-01 최종 검증을 따른다. 실 모델·DB·배포는 이 완료에 포함하지 않는다.

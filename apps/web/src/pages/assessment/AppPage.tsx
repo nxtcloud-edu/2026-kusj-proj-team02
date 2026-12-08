@@ -5,7 +5,7 @@ import { useAuth } from '../../shared/auth/useAuth';
 import { AccountView } from '../../shared/auth/AccountView';
 import { Panel } from '../../shared/ui/Panel';
 import { ConversationResults } from './ConversationResults';
-import { choices, displayValue, emptyChat, fieldLabels, hasBasic, offlineChat } from './chatModel';
+import { displayValue, emptyChat, fieldLabels, hasBasic, offlineChat } from './chatModel';
 import '../../styles/conversation.css';
 
 type Turn = { id: number; answer: string; request: ChatRequest; response: ChatTurn; offline: boolean };
@@ -19,10 +19,9 @@ export function AppPage() {
   const [error, setError] = useState('');
   const [pending, setPending] = useState<{ request: ChatRequest; answer: string } | null>(null);
   const [offlineMode, setOfflineMode] = useState(!window.CAMPUS_FIT_CONFIG?.apiBaseUrl);
-  const [manual, setManual] = useState(false);
-  const [manualValue, setManualValue] = useState('');
   const [account, setAccount] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  const composerInput = useRef<HTMLInputElement>(null);
   const sequence = useRef(0);
   const latest = turns.at(-1)?.response;
   const question = latest?.question;
@@ -37,7 +36,8 @@ export function AppPage() {
       const response = remote ?? offlineChat(request);
       setTurns(current => [...current, { id: version, answer, request, response, offline: !remote }]);
       setState(response.state); setOfflineMode(!remote);
-      setInput(''); setManualValue(''); setPending(null); setManual(response.kind === 'fallback' || request.action === 'continue');
+      setInput(response.kind === 'fallback' && request.action === 'message' ? answer : '');
+      setPending(null);
     } catch (failure) {
       if (version !== sequence.current) return;
       setError(failure instanceof ApiError && failure.status === 401 ? '로그인이 만료되었어요. 내 계정에서 다시 로그인하거나 게스트로 전환하세요.'
@@ -48,19 +48,18 @@ export function AppPage() {
   function submit(answer = input) {
     if (!busy && answer.trim()) void run({ action: 'message', message: answer, state }, answer);
   }
-  function answerField(value: Profile[keyof Profile]) {
-    if (!question || busy) return;
-    const next = { ...state, profile: { ...state.profile, [question.field]: value } };
-    void run({ action: 'continue', state: next }, `${fieldLabels[question.field]}: ${displayValue(question.field, value)}`);
+  function selectSuggestedReply(text: string) {
+    setInput(text);
+    composerInput.current?.focus();
   }
   function editTurn(index: number) {
     sequence.current++;
     setInput(turns[index].request.message ?? ''); setState(turns[index].request.state);
-    setTurns(turns.slice(0, index)); setPending(null); setError(''); setBusy(false); setManual(false);
+    setTurns(turns.slice(0, index)); setPending(null); setError(''); setBusy(false);
   }
   function reset() {
     sequence.current++; setTurns([]); setState(emptyChat()); setInput(''); setError(''); setPending(null);
-    setBusy(false); setManual(false); setOfflineMode(!window.CAMPUS_FIT_CONFIG?.apiBaseUrl);
+    setBusy(false); setOfflineMode(!window.CAMPUS_FIT_CONFIG?.apiBaseUrl);
   }
   return <div className="conversation-app">
     <a className="skip-link" href="#conversation">본문으로 바로가기</a>
@@ -88,15 +87,13 @@ export function AppPage() {
     <footer className="conversation-composer"><div className="composer-column">
       {error && <div id="chat-error" className="chat-error" role="alert">{error}<button className="chat-text-button" onClick={() => setAccount(true)}>계정·게스트 전환</button>{pending && <div><button className="chat-text-button" disabled={busy} onClick={() => void run(pending.request, pending.answer)}>다시 시도</button><button className="chat-text-button" disabled={busy} onClick={() => void run(pending.request, pending.answer, true)}>오프라인 예시</button></div>}</div>}
       {latest?.kind === 'fallback' && <button className="chat-text-button" disabled={busy} onClick={() => { const last = turns.at(-1)!; void run(last.request, last.answer); }}>자연어 이해 다시 시도</button>}
-      {question && <div className="answer-options">
-        {choices[question.field]?.map(([value, label]) => <button key={String(value)} className="chat-chip" disabled={busy} onClick={() => answerField(value)}>{label}</button>)}
-        {question.canSkip && <button className="chat-text-button" disabled={busy} onClick={() => answerField('unknown')}>모름 · 건너뛰기</button>}
+      {!!question?.suggestedReplies?.length && <div className="suggested-reply-block">
+        <p className="chat-muted">예시 답변</p>
+        <div className="suggested-replies" role="group" aria-label="현재 질문 예시 답변">
+          {question.suggestedReplies.map(reply => <button key={`${reply.label}-${reply.text}`} type="button" className="suggested-reply" disabled={busy} onClick={() => selectSuggestedReply(reply.text)}>{reply.label}</button>)}
+        </div>
       </div>}
-      {manual && question && !choices[question.field] && <form onSubmit={event => { event.preventDefault(); if (manualValue.trim()) answerField(Number(manualValue)); }}>
-        <label className="manual-label">{fieldLabels[question.field]}<input type="number" min={question.field === 'age' ? 14 : question.field === 'incomeBracket' ? 1 : 0} max={question.field === 'incomeBracket' ? 10 : 100} step="1" required value={manualValue} onChange={event => setManualValue(event.target.value)} /></label><button className="chat-primary" disabled={busy}>선택형 답변 적용</button>
-      </form>}
-      {latest?.kind !== 'confirm' && <button className="chat-text-button" disabled={busy} onClick={() => { setManual(true); void run({ action: 'continue', state }, '선택형으로 계속'); }}>선택형으로 계속</button>}
-      <form onSubmit={event => { event.preventDefault(); submit(); }}><input aria-label="대화 답변" aria-invalid={!!error} aria-describedby={error ? "chat-error" : undefined} placeholder={offlineMode ? EXAMPLE : '예: 만 23세 재학생인데 교통비 지원이 궁금해요'} value={input} maxLength={1000} disabled={busy} onChange={event => setInput(event.target.value)} /><button className="chat-primary" disabled={busy || !input.trim()} type="submit">보내기</button></form>
+      <form onSubmit={event => { event.preventDefault(); submit(); }}><input ref={composerInput} aria-label="대화 답변" aria-invalid={!!error} aria-describedby={error ? "chat-error" : undefined} placeholder={offlineMode ? EXAMPLE : '예: 만 23세 재학생인데 교통비 지원이 궁금해요'} value={input} maxLength={1000} disabled={busy} onChange={event => setInput(event.target.value)} /><button className="chat-primary" disabled={busy || !input.trim()} type="submit">보내기</button></form>
     </div></footer>
     {account && <Panel title="내 계정" full onClose={() => setAccount(false)}><AccountView auth={{ ...auth, continueAsGuest: () => { auth.continueAsGuest(); reset(); }, handleAuth: async () => { if (auth.loggedIn) reset(); await auth.handleAuth(); } }} onClose={() => setAccount(false)} /></Panel>}
   </div>;
