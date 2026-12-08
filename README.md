@@ -1,5 +1,7 @@
 # 돈드림
 
+Korea University Sejong AI Team Project — Team 02. 기준 저장소: [nxtcloud-edu/2026-kusj-proj-team02](https://github.com/nxtcloud-edu/2026-kusj-proj-team02).
+
 공식 기관의 대학생 지원금·혜택 정보를 수집하고, 사용자의 조건과 자연어 관심사를 함께 반영해 신청 후보와 근거를 보여주는 서비스입니다. 공개 브랜드는 한글 **돈드림**만 사용합니다.
 
 대화는 자유로운 관심사·조건 입력으로 시작하고, 모델이 추출한 조건을 사용자가 확인합니다. 서버는 전체 활성 혜택의 규칙을 모아 필요한 정보만 한 번씩 묻고, 답변이 끝나면 추천 목록과 근거를 반환합니다. [대화 API](docs/API.md)와 [피그마 검토 흐름](docs/SCREEN_DESIGN_BRIEF.md#대화형-혜택-탐색-변경-계획)을 기준으로 하며 DES-05 승인을 마쳤으며 React 대화 화면 연결은 프론트 작업에서 진행합니다.
