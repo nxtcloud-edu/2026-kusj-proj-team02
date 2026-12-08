@@ -1,0 +1,15 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+
+export function Panel({ title, onClose, children, filter = false, full = false }: { title: string; onClose: () => void; children: ReactNode; filter?: boolean; full?: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => { dialog?.close(); opener?.focus({ preventScroll: true }); };
+  }, []);
+  return <dialog ref={ref} className={`conversation-panel ${filter ? 'filter-panel' : ''} ${full ? 'full-panel' : ''}`} aria-label={title} onCancel={event => { event.preventDefault(); onClose(); }}>
+    <header hidden={full}><h2>{title}</h2><button className="chat-text-button" onClick={onClose}>{filter ? '닫기' : '대화로 돌아가기'}</button></header>
+    {children}
+  </dialog>;
+}

@@ -85,3 +85,12 @@ terraform -chdir=infrastructure/aws/terraform destroy
 ```
 
 RDS, ALB, EC2는 사용량이 적어도 비용이 발생한다. CloudWatch 로그, ECR 이미지, Secrets Manager secret도 잔존 여부를 확인한다.
+
+## 자연어 대화 배포 확인
+
+기존 EC2와 AI Lambda 배포를 함께 갱신한다. `BEDROCK_MODEL_ID`는 Converse tool use를 지원하고 계정/리전에서 호출 가능한 모델이어야 한다. 단순 텍스트 응답 모델은 fallback으로 처리된다. 새 MCP Gateway·DB·서비스는 배포하지 않는다.
+
+- Lambda 도구 선택과 설명은 모델 타임아웃 15초, SDK 자동 재시도 없음. EC2 Lambda 읽기 18초, 웹 20초. 카탈로그/검색까지 포함한 실제 전체 지연은 측정 후 조정한다.
+- 기존 Lambda 예약 동시성 2를 그대로 사용한다. 혼잡 시 선택형 흐름이 유지되는지 실제 호출로 확인한다.
+- Bedrock 모델 호출 로깅과 CloudWatch 설정에서 원문·프로필을 저장하지 않는지 확인한다. 애플리케이션은 payload를 로그에 쓰지 않는다.
+- 배포 후 자연어 복합 조건→확인→추천→설명·링크, 모름, 수정, 범위 밖 요청, 모델 장애 복구를 검증한다. mock 성공은 실 AWS 검증을 대신하지 않는다.

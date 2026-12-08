@@ -51,14 +51,39 @@ export interface EligibilityReason {
 }
 
 export interface EvaluatedBenefit extends Benefit {
+  recommendationScore?: number;
+  scoreBreakdown?: Record<string, number>;
   status: EligibilityStatus;
   periodState: PeriodState;
   reasons: EligibilityReason[];
 }
 
-export type Evidence = Record<string, unknown>;
+export type ConversationProfile = Pick<Profile, "age" | "studentStatus" | "citizenship"> & Partial<Profile>;
+export type AdditionalField = Exclude<keyof Profile, "age" | "studentStatus" | "citizenship">;
+export interface ConversationQuestion {
+  field: AdditionalField;
+  prompt: string;
+  benefitCount: number;
+  canSkip: boolean;
+}
+export type ConversationStep = { stage: "question"; question: ConversationQuestion } | ({ stage: "results" } & RecommendResponse);
+
+export interface Evidence {
+  benefitSlug: string;
+  chunkId: string;
+  sourceUrl: string;
+  title: string;
+  excerpt: string;
+  fetchedAt: string;
+  score: number;
+}
 
 export interface RecommendResponse {
+  count?: number;
+  totalCount?: number;
+  sort?: 'recommended' | 'deadline' | 'verified';
+  filters?: ChatState['filters'];
+  searchStatus?: "not_requested" | "empty" | "unavailable" | "ok";
   results: EvaluatedBenefit[];
   evidence?: Evidence[];
   source?: string;
@@ -67,6 +92,26 @@ export interface RecommendResponse {
 
 export interface AiExplanationResponse {
   explanation?: string;
+}
+
+export interface ChatState {
+  profile: Partial<Profile>;
+  query: string;
+  sort: 'recommended' | 'deadline' | 'verified';
+  filters: { status?: EligibilityStatus; category?: string; provider?: string; periodState?: PeriodState };
+}
+export interface ChatRequest {
+  action: 'message' | 'confirm' | 'continue';
+  message?: string;
+  state: ChatState;
+}
+export interface ChatTurn {
+  kind: 'question' | 'confirm' | 'results' | 'message' | 'fallback';
+  state: ChatState;
+  message: string;
+  question?: Omit<ConversationQuestion, 'field'> & { field: keyof Profile };
+  proposal?: ChatState;
+  recommendation?: RecommendResponse;
 }
 
 export interface RuntimeConfig {

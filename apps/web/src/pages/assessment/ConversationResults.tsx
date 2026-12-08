@@ -1,0 +1,70 @@
+import { useState } from 'react';
+import type { ConversationProfile, EvaluatedBenefit, RecommendResponse } from '../../domain/types';
+import { Panel } from '../../shared/ui/Panel';
+import { requestAiExplanation } from '../../shared/api/client';
+import { completeProfile } from './conversationModel';
+
+const labels = { eligible: '지원 가능', needs_review: '확인 필요', ineligible: '지원 어려움' };
+const scoreLabels: Record<string, string> = { rules: '조건 충족', deadline: '마감', freshness: '정보 최신성', completeness: '정보 완전성', semantic: '검색 관련성' };
+const periods = { open: '진행', upcoming: '예정', closed: '마감' };
+type Options = { category: string; status: string; periodState: string; provider: string; sort: string };
+const defaults: Options = { category: '', status: '', periodState: '', provider: '', sort: 'recommended' };
+export function ConversationResults({ response, profile, query }: { response: RecommendResponse; profile: ConversationProfile; query: string }) {
+  const [options, setOptions] = useState<Options>(() => ({ ...defaults, sort: response.sort ?? 'recommended' }));
+  const [draft, setDraft] = useState<Options>(() => ({ ...defaults, sort: response.sort ?? 'recommended' }));
+  const [filtering, setFiltering] = useState(false);
+  const [detail, setDetail] = useState<EvaluatedBenefit | null>(null);
+  const [explanation, setExplanation] = useState('');
+  const [explaining, setExplaining] = useState(false);
+  const results = response.results.filter(item => (Object.keys(defaults) as (keyof Options)[]).every(key => key === 'sort' || !options[key] || item[key] === options[key]));
+  const weight = { eligible: 0, needs_review: 1, ineligible: 2 };
+  results.sort((a, b) => {
+    const status = weight[a.status] - weight[b.status];
+    if (status) return status;
+    if (options.sort === 'verified') return b.verifiedAt.localeCompare(a.verifiedAt);
+    if (options.sort === 'deadline') return (a.period.type === 'range' && a.periodState !== 'closed' ? a.period.end : '9999').localeCompare(b.period.type === 'range' && b.periodState !== 'closed' ? b.period.end : '9999');
+    return (b.recommendationScore ?? 0) - (a.recommendationScore ?? 0);
+  });
+  const groups: { key: keyof Options; label: string; values: [string, string][] }[] = [
+    { key: 'category', label: '분야', values: [...new Set(response.results.map(i => i.category))].map(v => [v, v]) },
+    { key: 'status', label: '지원 가능 여부', values: Object.entries(labels) },
+    { key: 'periodState', label: '접수 상태', values: Object.entries(periods) },
+    { key: 'provider', label: '담당 기관', values: [...new Set(response.results.map(i => i.provider))].sort((a, b) => (a === '한국장학재단' ? -1 : b === '한국장학재단' ? 1 : a.localeCompare(b, 'ko'))).map(v => [v, v]) },
+    { key: 'sort', label: '정렬', values: [['recommended', '추천순'], ['deadline', '마감 임박순'], ['verified', '최근 확인순']] }
+  ];
+  async function explain() {
+    setExplaining(true);
+    try {
+      const remote = response.source === 'offline' ? null : await requestAiExplanation({ profile: completeProfile(profile), query, results: response.results.slice(0, 10).map(({ id }) => ({ id })) });
+      setExplanation(remote?.explanation ?? '오프라인 설명: 각 혜택의 내 조건과 비교에서 규칙 판정 이유를 확인하세요. 최신 조건과 예외는 기관 원문에서 확인해야 해요.');
+    } catch { setExplanation('AI 설명에 연결하지 못했어요. 규칙 판정과 공식 링크는 계속 확인할 수 있어요.'); }
+    finally { setExplaining(false); }
+  }
+  return <section className="conversation-results" aria-label="추천 결과">
+    <h2>조건에 맞춰 혜택을 확인했어요</h2>
+    <p className="chat-muted">최종 자격과 신청 기간은 기관의 공식 안내에서 확인하세요.</p>{response.searchStatus === 'unavailable' && <p className="chat-info" role="status">공식 원문 검색을 사용할 수 없어 규칙 결과를 표시해요.</p>}{response.searchStatus === 'empty' && <p className="chat-muted">검색어와 일치하는 공식 원문을 찾지 못했어요. 등록된 조건으로 비교한 결과예요.</p>}
+    {response.filters && Object.values(response.filters).some(Boolean) && <p className="chat-muted">대화에서 요청한 조건으로 좁힌 목록이에요. 전체를 다시 보려면 “필터를 모두 해제해 줘”라고 입력하세요.</p>}
+    <div className="result-tools"><span aria-live="polite">{results.length}개 / 전체 {response.totalCount ?? response.results.length}개</span><button className="chat-secondary" onClick={() => { setDraft(options); setFiltering(true); }}>필터·정렬</button></div>
+    <div className="active-filters">{groups.map(group => options[group.key] && options[group.key] !== 'recommended' && <button key={group.key} className="chat-chip" onClick={() => setOptions({ ...options, [group.key]: defaults[group.key] })}>{group.values.find(([value]) => value === options[group.key])?.[1]} ×</button>)}</div>
+    {results.length === 0 && <div className="chat-info"><h3>조건에 맞는 결과가 없어요</h3><button className="chat-text-button" onClick={() => setOptions(defaults)}>필터 전체 초기화</button></div>}
+    {results.map(item => <button className="conversation-card" key={item.id} onClick={() => setDetail(item)}>
+      <span className="card-meta"><span className={`status-label status-${item.status}`}>{labels[item.status]}</span><span>{item.periodState === 'closed' ? '접수 마감' : item.period.label}</span></span>
+      <strong>{item.name}</strong><span className="chat-muted">{item.provider} · {item.category}</span><span>{item.reasons.find(reason => reason.tone !== 'pass')?.text ?? item.benefit}</span>
+    </button>)}
+    {response.results.length > 0 && <button className="chat-text-button" disabled={explaining} onClick={() => void explain()}>{explaining ? '설명 준비 중…' : '추천 이유 쉽게 보기'}</button>}
+    {explanation && <p className="chat-info" role="status">{explanation}</p>}
+    {filtering && <Panel title="이 답변의 필터·정렬" filter onClose={() => setFiltering(false)}>
+      <div className="panel-scroll">{groups.map(group => <fieldset key={group.key}><legend>{group.label}<span>{group.values.find(([value]) => value === draft[group.key])?.[1] ?? '전체'}</span></legend><div className="chip-options">{(group.key === 'sort' ? group.values : [['', '전체'], ...group.values]).map(([value, label]) => <button key={value} className="chat-chip" aria-pressed={draft[group.key] === value} onClick={() => setDraft({ ...draft, [group.key]: value })}>{label}</button>)}</div></fieldset>)}</div>
+      <footer><button className="chat-text-button" onClick={() => setDraft(defaults)}>초기화</button><button className="chat-primary" onClick={() => { setOptions(draft); setFiltering(false); }}>이 응답에 적용</button></footer>
+    </Panel>}
+    {detail && <Panel title="혜택 상세" onClose={() => setDetail(null)}><div className="panel-scroll detail-content">
+      <h3>{detail.name}</h3><div className="card-meta"><span className="chat-muted">{detail.provider} · {detail.category}</span><span className={`status-label status-${detail.status}`}>{labels[detail.status]}</span></div>
+      <div><h4>내 조건과 비교</h4>{detail.reasons.map((reason, index) => <p key={index}>{reason.text}</p>)}</div>
+      <div><h4>신청 기간</h4><p>{detail.period.label}</p></div><div><h4>신청 준비물</h4><p>{detail.documents.join(' · ')}</p></div>
+      {detail.recommendationScore !== undefined && <div><h4>추천 점수 {detail.recommendationScore}점</h4><p>{Object.entries(detail.scoreBreakdown ?? {}).map(([key, value]) => `${scoreLabels[key] ?? key}: ${value}`).join(' · ')}</p></div>}
+      <hr /><div><h4>기관의 안내 기준</h4><p>{detail.sourceNote}</p></div><p className="chat-muted">기관 정보 확인일 {detail.verifiedAt}</p>
+      {(response.evidence ?? []).filter(hit => hit.benefitSlug === detail.id).filter((hit, index, all) => all.findIndex(other => other.chunkId === hit.chunkId) === index).map(hit => <section key={hit.chunkId}><h4>{hit.title}</h4><blockquote>{hit.excerpt}</blockquote><p className="chat-muted">수집일 {hit.fetchedAt}</p><a className="chat-text-button" href={hit.sourceUrl} target="_blank" rel="noopener noreferrer">공식 근거 원문</a></section>)}
+      <div className="detail-actions"><a className="chat-secondary" href={detail.officialUrl} target="_blank" rel="noopener noreferrer">기관 원문 보기</a>{detail.periodState !== 'closed' && <a className="chat-primary" href={detail.applyUrl} target="_blank" rel="noopener noreferrer">공식 신청 안내</a>}</div>
+    </div></Panel>}
+  </section>;
+}

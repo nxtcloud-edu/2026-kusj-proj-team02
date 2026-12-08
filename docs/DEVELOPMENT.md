@@ -87,3 +87,11 @@ npm run test:lambda
 3. Python 변경 시 API·crawler test와 compileall을 실행한다.
 4. Docker·Terraform 변경 시 해당 도구의 config/build/validate 결과를 남긴다.
 5. 실행하지 못한 검증은 이유와 필요한 환경을 진행 기록 또는 커밋 설명에 남긴다.
+
+## 자연어 대화 개발
+
+- `/api/chat` → `services/conversation.py` → 기존 추천 서비스. Bedrock 호출만 기존 Lambda에 둔다.
+- `npm run test:lambda`와 API `test_chat.py`는 외부 모델 없이 잘못된 도구/조건과 확인 경계를 검증한다.
+- 모델 없이 API의 action=continue/confirm으로 선택형 흐름을 확인할 수 있다. 모델 호출 실패는 fallback이며 DB 503과 다르다.
+- `apiBaseUrl` 미설정은 명시적 오프라인 시연이다. 자연어 이해 성공으로 간주하지 않는다.
+- 게스트 원문·조건·토큰을 로그에 남기지 않는다. 새 env/서버/MCP 의존성은 없다.

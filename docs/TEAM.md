@@ -4,20 +4,24 @@
 
 | member_id | 이름 | GitHub (저장소 권한) | 주 담당 | 담당 경로 | 현재 작업 |
 |---|---|---|---|---|---|
-| s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `services/api/src/dondream_api/{api,core,main.py}`, `services/ai-explainer/`, `infrastructure/` | COLLAB-02 팀원 착수 확인 |
-| kim-doyoung | 김도영 | `dyoung1811` (write) | 프론트엔드 — 랜딩·입력·인증 | `apps/web/src/pages/landing/`, `apps/web/src/pages/assessment/ProfileForm.tsx`, `apps/web/src/pages/assessment/profileModel.ts`, `apps/web/src/shared/{ui,auth}/`, `apps/web/src/styles/` | FE-DY-01 공통 UI·대화 셸 |
+| s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `services/api/src/dondream_api/{api,core,main.py}`, `services/ai-explainer/`, `infrastructure/` | COLLAB-02 착수 확인·선구현 PR 통합 |
+| kim-doyoung | 김도영 | `dyoung1811` (write) | 프론트엔드 — 랜딩·입력·인증 | `apps/web/src/pages/landing/`, `apps/web/src/pages/assessment/conversationModel.ts`, `apps/web/src/shared/{ui,auth}/`, `apps/web/src/styles/` | FE-DY-01 공통 UI·대화 셸 |
 | jeon-minseo | 전민서 | `minseo204` (write) | 데이터베이스 구현 | `database/`, `services/api/src/dondream_api/{repositories,migrations.py}`, DB 통합 테스트 | DB 계약·마이그레이션 점검 |
-| kim-nurihan | 김누리한 | `HanTul` (write) | 프론트엔드 — 결과·정렬·필터 | `apps/web/src/pages/assessment/{AppPage,ResultsSection,ResultCard}.tsx`, `apps/web/src/domain/`, 결과 UI 테스트 | FE-NH-01 결과 목록·상태 카드 |
+| kim-nurihan | 김누리한 | `HanTul` (write) | 프론트엔드 — 결과·정렬·필터 | `apps/web/src/pages/assessment/{AppPage,ConversationResults}.tsx`, `apps/web/src/domain/`, 결과 UI 테스트 | FE-NH-01 결과 목록·상태 카드 |
 | han-yiso | 한이소 | `nobletem` (admin) | 백엔드 — 추천·크롤링·검색 | `services/api/src/dondream_api/{domain,services}/`, `services/crawler/`, 추천 테스트 | BE-YS-03 자격 판정 경계 검증 |
+
+## 프론트 선구현 진행 안내
+
+김민세가 `feat/figma-frontend-preimplementation`에서 Figma 대화·결과·필터·상세·계정 UI와 간결한 소개 페이지를 선구현했다. 로컬 검증은 완료했으며 아직 main 통합 전이다. 먼저 PR로 main에 통합한 뒤 아래 브랜치를 만든다. 프론트 두 명의 첫 작업은 기존 구현의 검수·보완이며, 같은 화면을 새로 만들지 않는다. 실 인증·프로필 저장·Bedrock은 각 후속 계약에서 검증한다.
 
 ## 12월 8일 시작표
 
-각자 이름을 눌러 진행 기록을 열고, 첫 작업 하나로 시작한다. 공통 기준은 [작업표](TASKS.md), [승인된 Figma](https://www.figma.com/design/0Rn727TJHKxcOMELICz9gQ), [API 계약](API.md), [대화 fixture](../services/api/tests/fixtures/conversation-contract.json)다.
+각자 이름을 눌러 진행 기록을 열고, 첫 작업 하나로 시작한다. 공통 기준은 [작업표](TASKS.md), [승인된 Figma](https://www.figma.com/design/0Rn727TJHKxcOMELICz9gQ), [API 계약](API.md), [자연어 대화 fixture](../services/api/tests/fixtures/chat-contract.json)다.
 
 | 진행 기록 | 첫 작업 | 작업 브랜치 | 첫 결과물 |
 |---|---|---|---|
-| [김도영](progress/kim-doyoung.md) | FE-DY-01 | `feat/fe-dy-01-ui-shell` | 대화 셸·버튼·입력의 공통 규격을 구현하고 김누리한에게 사용 예시 전달 |
-| [김누리한](progress/kim-nurihan.md) | FE-NH-01 | `feat/fe-nh-01-result-cards` | 대화 fixture의 4번째 응답으로 세 판정 카드 구현. AppPage 통합 담당 |
+| [김도영](progress/kim-doyoung.md) | FE-DY-01 | `feat/fe-dy-01-ui-shell` | 선구현 셸·버튼·입력의 키보드·모바일 접근성을 검수하고 보완 PR 제출 |
+| [김누리한](progress/kim-nurihan.md) | FE-NH-01 | `feat/fe-nh-01-result-cards` | 선구현 결과·필터·상세를 fixture/실 API와 대조하고 보완 PR 제출. AppPage 통합 담당 |
 | [전민서](progress/jeon-minseo.md) | DB-01 | `feat/db-01-migrations` | 빈 로컬 DB부터 마이그레이션 순서·버전·재실행·롤백 원칙 확정 |
 | [한이소](progress/han-yiso.md) | BE-YS-03 | `feat/be-ys-03-eligibility` | 기존 판정 엔진과 오프라인 판정의 경계 비교. unknown·수동 심사·기간·탈락 이유 검증 |
 
@@ -27,10 +31,10 @@
 
 ## 협업 경계
 
-- 김민세가 DES-05를 승인했다. 김도영·김누리한은 작업표의 READY 항목부터 시작한다. 현재 UI는 동작 검증용 프로토타입이다.
+- 김민세가 DES-05를 승인했다. 김도영·김누리한은 작업표의 READY 항목부터 시작한다. 김민세 선구현을 기반으로 담당 영역을 검수·보완한다.
 - 김민세는 API 요청·응답과 오류 계약을 소유하고, 한이소는 그 계약 안에서 추천·크롤링 서비스를 구현한다.
 - 전민서는 DB 스키마와 쿼리 성능을 소유한다. 테이블·인덱스 변경은 한이소와 영향 검토 후 진행한다.
-- `apps/web/src/pages/assessment/AppPage.tsx` 통합 책임자는 김누리한이며, 김도영은 폼·인증 모듈과 공통 컴포넌트를 별도 파일로 제공한다.
+- `apps/web/src/pages/assessment/AppPage.tsx` 통합 책임자는 김누리한이며, 김도영은 conversationModel·인증 모듈과 공통 컴포넌트를 별도 파일로 제공한다.
 - 공통 계약 변경은 관련 담당자와 김민세의 검토 후 병합한다.
 
 ## 인수인계 계약
@@ -49,3 +53,7 @@
 - 다른 팀원의 진행 파일은 필요 없이 수정하지 않는다.
 - 담당 경로 밖 변경이 필요하면 PR 설명이나 작업 기록에 영향과 이유를 남긴다.
 
+
+## 자연어 대화 인계 · 2026-12-08
+
+김민세 승인으로 CHAT-01에서 API·Lambda와 프론트의 대화 계약을 함께 변경한다. 김도영은 자연어 입력·조건 확인·선택형 복구, 김누리한은 새 결과 메시지·필터·설명·상세를 검수한다. 한이소의 결정론적 판정·순위는 유지하고 전민서의 DB에는 대화 테이블을 추가하지 않는다. 현재 계약 원본은 API.md의 `/api/chat`이며 이전 단계 fixture는 규칙 질문 회귀용으로 유지한다.

@@ -1,174 +1,103 @@
-import { useCallback, useState } from "react";
-import { Brand } from "../../shared/ui/Brand";
-import { BENEFITS } from "../../domain/benefits/catalog";
-import { evaluateBenefits } from "../../domain/eligibility/evaluate";
-import { useAuth } from "../../shared/auth/useAuth";
-import { requestAiExplanation, requestRecommendations } from "../../shared/api/client";
-import type { EvaluatedBenefit, Profile } from "../../domain/types";
-import { ProfileForm } from "./ProfileForm";
-import { DEMO_FORM_VALUES, INITIAL_FORM_VALUES, toProfile, type FormValues } from "./profileModel";
-import { ResultsSection, type ResultFilter } from "./ResultsSection";
+import { useEffect, useRef, useState } from 'react';
+import type { ChatRequest, ChatState, ChatTurn, Profile } from '../../domain/types';
+import { ApiError, requestChat } from '../../shared/api/client';
+import { useAuth } from '../../shared/auth/useAuth';
+import { AccountView } from '../../shared/auth/AccountView';
+import { Panel } from '../../shared/ui/Panel';
+import { ConversationResults } from './ConversationResults';
+import { choices, displayValue, emptyChat, fieldLabels, hasBasic, offlineChat } from './chatModel';
+import '../../styles/conversation.css';
 
-const EMPTY_AI_EXPLANATION = { loading: false, visible: false, label: "", text: "" };
-
+type Turn = { id: number; answer: string; request: ChatRequest; response: ChatTurn; offline: boolean };
+const EXAMPLE = '재학생 · 만 23세 · 대한민국 국적';
 export function AppPage() {
-  const { loggedIn, handleAuth } = useAuth();
-  const [formValues, setFormValues] = useState<FormValues>(INITIAL_FORM_VALUES);
-  const [submittedQuery, setSubmittedQuery] = useState("");
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [results, setResults] = useState<EvaluatedBenefit[]>([]);
-  const [filter, setFilter] = useState<ResultFilter>("all");
-  const [submitting, setSubmitting] = useState(false);
-  const [apiNotice, setApiNotice] = useState("");
-  const [aiExplanation, setAiExplanation] = useState(EMPTY_AI_EXPLANATION);
+  const auth = useAuth();
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [state, setState] = useState<ChatState>(emptyChat);
+  const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState<{ request: ChatRequest; answer: string } | null>(null);
+  const [offlineMode, setOfflineMode] = useState(!window.CAMPUS_FIT_CONFIG?.apiBaseUrl);
+  const [manual, setManual] = useState(false);
+  const [manualValue, setManualValue] = useState('');
+  const [account, setAccount] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  const sequence = useRef(0);
+  const latest = turns.at(-1)?.response;
+  const question = latest?.question;
+  useEffect(() => { if (turns.length) end.current?.scrollIntoView({ block: 'end' }); }, [turns.length]);
 
-  const runRecommendation = useCallback(async (values: FormValues) => {
-    const nextProfile = toProfile(values);
-    setSubmitting(true);
-    setApiNotice("");
-    setAiExplanation(EMPTY_AI_EXPLANATION);
-
-    let nextResults = evaluateBenefits(BENEFITS, nextProfile);
+  async function run(request: ChatRequest, answer: string, offline = offlineMode) {
+    const version = ++sequence.current;
+    setBusy(true); setError(''); setPending({ request, answer });
     try {
-      const remote = await requestRecommendations(nextProfile, values.query.trim());
-      if (remote && Array.isArray(remote.results)) {
-        nextResults = remote.results;
-      } else if (!window.CAMPUS_FIT_CONFIG?.apiBaseUrl) {
-        setApiNotice("현재는 오프라인 시연 데이터로 판정했습니다.");
-      }
-    } catch (error: unknown) {
-      console.warn("추천 API를 사용할 수 없어 내장 데모 데이터로 판정합니다.", error);
-      setApiNotice("서버 연결이 원활하지 않아 오프라인 시연 데이터로 판정했습니다.");
-    } finally {
-      setSubmittedQuery(values.query.trim());
-      setProfile(nextProfile);
-      setResults(nextResults);
-      setFilter("all");
-      setSubmitting(false);
-      requestAnimationFrame(() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-    }
-  }, []);
-
-  const handleFormChange = useCallback((name: keyof FormValues, value: string) => {
-    setFormValues((current) => ({ ...current, [name]: value }));
-  }, []);
-
-  const handleDemo = () => {
-    setFormValues(DEMO_FORM_VALUES);
-    void runRecommendation(DEMO_FORM_VALUES);
-  };
-
-  const handleReset = () => {
-    setFormValues(INITIAL_FORM_VALUES);
-    setProfile(null);
-    setResults([]);
-    setFilter("all");
-    setApiNotice("");
-    setAiExplanation(EMPTY_AI_EXPLANATION);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleExplain = async () => {
-    if (!profile || results.length === 0) return;
-    setAiExplanation((current) => ({ ...current, loading: true }));
-
-    try {
-      const remote = await requestAiExplanation({
-        profile, query: submittedQuery, results: results.slice(0, 10).map(({ id }) => ({ id }))
-      });
-      if (remote?.explanation) {
-        setAiExplanation({ loading: false, visible: true, label: "Lambda + Amazon Bedrock", text: remote.explanation });
-        return;
-      }
-
-      const topNames = results
-        .filter((item) => item.status !== "ineligible")
-        .slice(0, 2)
-        .map((item) => item.name)
-        .join(", ");
-      setAiExplanation({
-        loading: false,
-        visible: true,
-        label: "오프라인 시연용 설명",
-        text: `${topNames || "현재 조건의 혜택"}을 우선 확인해보세요. ‘확인 필요’ 항목은 입력 정보가 부족하거나 기관의 별도 심사가 필요한 경우입니다. 신청 전 각 카드의 공식 안내에서 최신 조건과 기간을 다시 확인해야 합니다.`
-      });
-    } catch (error: unknown) {
-      console.warn("AI 설명 요청에 실패했습니다.", error);
-      setAiExplanation({
-        loading: false,
-        visible: true,
-        label: "연결 오류",
-        text: "AI 설명 서버에 연결하지 못했습니다. 규칙 판정 결과와 공식 출처는 그대로 확인할 수 있습니다."
-      });
-    }
-  };
-
-  return (
-    <>
-      <a className="skip-link" href="#main">본문으로 바로가기</a>
-      <header className="app-header">
-        <div className="shell app-header-inner">
-          <Brand />
-          <div className="header-actions">
-            <span className="privacy-chip"><span aria-hidden="true">●</span> 게스트 입력 정보 미저장</span>
-            <button className="button button-small button-secondary" type="button" onClick={() => void handleAuth()}>
-              {loggedIn ? "로그아웃" : "로그인"}
-            </button>
-            <button className="button button-small button-ghost" type="button" onClick={handleReset}>처음부터</button>
-          </div>
-        </div>
-      </header>
-
-      <main id="main" className="shell app-main">
-        <section className="app-intro">
-          <div>
-            <p className="eyebrow">PERSONAL CHECK</p>
-            <h1>몇 가지만 알려주시면<br />맞는 혜택을 좁혀드릴게요.</h1>
-            <p>모르는 항목은 그대로 두어도 됩니다. 그 경우 결과에 ‘확인 필요’로 표시합니다.</p>
-          </div>
-          <div className="demo-panel">
-            <div><strong>발표 시연 모드</strong><span>예시 대학생 정보로 즉시 체험</span></div>
-            <button className="button button-secondary button-small" type="button" onClick={handleDemo} disabled={submitting}>예시 입력</button>
-          </div>
+      const remote = offline ? null : await requestChat(request);
+      if (version !== sequence.current) return;
+      const response = remote ?? offlineChat(request);
+      setTurns(current => [...current, { id: version, answer, request, response, offline: !remote }]);
+      setState(response.state); setOfflineMode(!remote);
+      setInput(''); setManualValue(''); setPending(null); setManual(response.kind === 'fallback' || request.action === 'continue');
+    } catch (failure) {
+      if (version !== sequence.current) return;
+      setError(failure instanceof ApiError && failure.status === 401 ? '로그인이 만료되었어요. 내 계정에서 다시 로그인하거나 게스트로 전환하세요.'
+        : failure instanceof ApiError && failure.status === 422 ? '입력한 조건을 확인하고 다시 보내주세요.'
+          : '추천 서버에 연결할 수 없어요. 입력한 답은 유지됩니다. 다시 시도하거나 오프라인 예시로 이어가세요.');
+    } finally { if (version === sequence.current) setBusy(false); }
+  }
+  function submit(answer = input) {
+    if (!busy && answer.trim()) void run({ action: 'message', message: answer, state }, answer);
+  }
+  function answerField(value: Profile[keyof Profile]) {
+    if (!question || busy) return;
+    const next = { ...state, profile: { ...state.profile, [question.field]: value } };
+    void run({ action: 'continue', state: next }, `${fieldLabels[question.field]}: ${displayValue(question.field, value)}`);
+  }
+  function editTurn(index: number) {
+    sequence.current++;
+    setInput(turns[index].request.message ?? ''); setState(turns[index].request.state);
+    setTurns(turns.slice(0, index)); setPending(null); setError(''); setBusy(false); setManual(false);
+  }
+  function reset() {
+    sequence.current++; setTurns([]); setState(emptyChat()); setInput(''); setError(''); setPending(null);
+    setBusy(false); setManual(false); setOfflineMode(!window.CAMPUS_FIT_CONFIG?.apiBaseUrl);
+  }
+  return <div className="conversation-app">
+    <a className="skip-link" href="#conversation">본문으로 바로가기</a>
+    <header className="conversation-header"><a href="/" className="conversation-brand">돈드림</a><nav aria-label="대화 도구"><button className="chat-text-button" onClick={() => setAccount(true)}>내 계정</button><button className="chat-text-button" onClick={reset}>새 대화</button></nav></header>
+    <main id="conversation" className="conversation-history"><div className="message-column">
+      <h1>찾고 싶은 혜택을<br />편하게 알려주세요</h1><p className="chat-muted">필요한 조건을 함께 확인하고, 추천 이유와 공식 신청 경로를 안내해 드려요. 게스트 대화는 저장하지 않아요.</p>
+      {offlineMode && <p className="offline-note">오프라인 시연 · 예시 형식과 선택형 입력을 사용해 주세요. 자연어 AI는 연결되지 않았어요.</p>}
+      {!turns.length && <button className="chat-secondary example-answer" disabled={busy} onClick={() => submit(EXAMPLE)}>{EXAMPLE}</button>}
+      {turns.map((turn, index) => <div className="conversation-turn" key={turn.id}>
+        <div className="user-message"><p>{turn.answer}</p><button className="chat-text-button" disabled={busy} onClick={() => editTurn(index)} aria-label={`${turn.answer} 답변 수정`}>수정</button></div>
+        <section className="question-message">
+          {turn.response.kind === 'question' ? <h2>{turn.response.question?.prompt}</h2> : <p className="chat-response">{turn.response.message}</p>}
+          {turn.response.question && turn.response.question.benefitCount > 0 && <p className="chat-muted">{turn.response.question.benefitCount}개 혜택에서 필요한 정보예요. 모르면 건너뛸 수 있어요.</p>}
+          {turn.response.proposal && <div className="chat-info"><dl className="profile-review">{Object.entries(turn.response.proposal.profile).map(([field, value]) => <div key={field}><dt>{fieldLabels[field as keyof Profile]}</dt><dd>{displayValue(field as keyof Profile, value)}</dd></div>)}</dl>
+            {Object.keys(turn.response.proposal.profile).length === 0 && <p>입력한 조건을 모두 초기화합니다.</p>}
+            {index === turns.length - 1 && <><button className="chat-primary" disabled={busy} onClick={() => void run({ action: 'confirm', state: turn.response.proposal! }, '확인한 조건 적용')}>확인하고 적용</button><button className="chat-text-button" disabled={busy} onClick={() => editTurn(index)}>수정하기</button></>}
+          </div>}
         </section>
-
-        <div className="app-layout">
-          <ProfileForm
-            values={formValues}
-            submitting={submitting}
-            onChange={handleFormChange}
-            onSubmit={(values) => void runRecommendation(values)}
-          />
-          <aside className="side-guide" aria-label="진단 안내">
-            <div className="guide-card">
-              <span className="guide-icon" aria-hidden="true">⌁</span>
-              <h2>이렇게 판정해요</h2>
-              <ol>
-                <li><span>1</span><p><strong>구조화된 조건 비교</strong>나이·학적·구간을 공식 기준과 대조</p></li>
-                <li><span>2</span><p><strong>불확실성 분리</strong>정보가 부족하면 임의 추정 없이 표시</p></li>
-                <li><span>3</span><p><strong>공식 출처 재확인</strong>결과마다 신청 기관으로 바로 연결</p></li>
-              </ol>
-            </div>
-            <div className="guide-footnote"><strong>AI 사용 원칙</strong><p>AI는 규칙 판정을 바꾸지 않고, 선택된 결과를 이해하기 쉽게 요약하는 데만 사용합니다.</p></div>
-          </aside>
-        </div>
-
-        {results.length > 0 && (
-          <ResultsSection
-            results={results}
-            filter={filter}
-            aiExplanation={aiExplanation}
-            apiNotice={apiNotice}
-            onFilterChange={setFilter}
-            onExplain={() => void handleExplain()}
-          />
-        )}
-      </main>
-
-      <footer className="app-footer shell">
-        <p>본 서비스는 공식 기관을 대신하지 않으며 최종 자격·일정은 신청 전 반드시 원문에서 확인해야 합니다.</p>
-        <a href="/">서비스 소개로 돌아가기</a>
-      </footer>
-    </>
-  );
+        {turn.response.recommendation && hasBasic(turn.response.state.profile) && <ConversationResults response={turn.response.recommendation} profile={turn.response.state.profile} query={turn.response.state.query} />}
+        {turn.offline && <p className="offline-note">오프라인 시연 데이터 · 현재 신청 조건은 기관에서 확인하세요.</p>}
+      </div>)}
+      {busy && <p role="status">요청과 필요한 조건을 확인하고 있어요…</p>}
+      <div ref={end} />
+    </div></main>
+    <footer className="conversation-composer"><div className="composer-column">
+      {error && <div id="chat-error" className="chat-error" role="alert">{error}<button className="chat-text-button" onClick={() => setAccount(true)}>계정·게스트 전환</button>{pending && <div><button className="chat-text-button" disabled={busy} onClick={() => void run(pending.request, pending.answer)}>다시 시도</button><button className="chat-text-button" disabled={busy} onClick={() => void run(pending.request, pending.answer, true)}>오프라인 예시</button></div>}</div>}
+      {latest?.kind === 'fallback' && <button className="chat-text-button" disabled={busy} onClick={() => { const last = turns.at(-1)!; void run(last.request, last.answer); }}>자연어 이해 다시 시도</button>}
+      {question && <div className="answer-options">
+        {choices[question.field]?.map(([value, label]) => <button key={String(value)} className="chat-chip" disabled={busy} onClick={() => answerField(value)}>{label}</button>)}
+        {question.canSkip && <button className="chat-text-button" disabled={busy} onClick={() => answerField('unknown')}>모름 · 건너뛰기</button>}
+      </div>}
+      {manual && question && !choices[question.field] && <form onSubmit={event => { event.preventDefault(); if (manualValue.trim()) answerField(Number(manualValue)); }}>
+        <label className="manual-label">{fieldLabels[question.field]}<input type="number" min={question.field === 'age' ? 14 : question.field === 'incomeBracket' ? 1 : 0} max={question.field === 'incomeBracket' ? 10 : 100} step="1" required value={manualValue} onChange={event => setManualValue(event.target.value)} /></label><button className="chat-primary" disabled={busy}>선택형 답변 적용</button>
+      </form>}
+      {latest?.kind !== 'confirm' && <button className="chat-text-button" disabled={busy} onClick={() => { setManual(true); void run({ action: 'continue', state }, '선택형으로 계속'); }}>선택형으로 계속</button>}
+      <form onSubmit={event => { event.preventDefault(); submit(); }}><input aria-label="대화 답변" aria-invalid={!!error} aria-describedby={error ? "chat-error" : undefined} placeholder={offlineMode ? EXAMPLE : '예: 만 23세 재학생인데 교통비 지원이 궁금해요'} value={input} maxLength={1000} disabled={busy} onChange={event => setInput(event.target.value)} /><button className="chat-primary" disabled={busy || !input.trim()} type="submit">보내기</button></form>
+    </div></footer>
+    {account && <Panel title="내 계정" full onClose={() => setAccount(false)}><AccountView auth={{ ...auth, continueAsGuest: () => { auth.continueAsGuest(); reset(); }, handleAuth: async () => { if (auth.loggedIn) reset(); await auth.handleAuth(); } }} onClose={() => setAccount(false)} /></Panel>}
+  </div>;
 }

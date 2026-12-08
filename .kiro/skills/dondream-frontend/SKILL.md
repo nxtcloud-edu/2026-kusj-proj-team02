@@ -5,7 +5,7 @@ description: "DES-05 승인 후 돈드림의 랜딩, 조건 입력, Cognito·게
 
 # 돈드림 프론트엔드
 
-DES-05 승인 후 대화 UI는 /api/recommend/step의 question/results를 소비한다. 기본 정보 이후 질문 순서를 화면 코드에 고정하지 않는다.
+대화 UI는 /api/chat의 question/confirm/results/message/fallback을 소비한다. 모델 조건 제안은 확인 카드 이후에만 적용하고 모델 장애는 선택형 입력으로 복구한다. 기본 정보 이후 질문 순서를 화면 코드에 고정하지 않는다.
 
 승인된 설계를 현재 스택에 가장 작고 검증 가능한 변경으로 구현한다.
 

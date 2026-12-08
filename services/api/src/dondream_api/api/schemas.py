@@ -2,6 +2,7 @@ from datetime import datetime
 from uuid import UUID
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, Field
+from ..domain.conversation import ChatState, ResultFilters
 
 
 class Profile(BaseModel):
@@ -13,14 +14,6 @@ class Profile(BaseModel):
     housing: str = "unknown"
     ownsHome: bool | Literal["unknown"] = "unknown"
     participatingRegion: bool | Literal["unknown"] = "unknown"
-
-
-class ResultFilters(BaseModel):
-    model_config = {"extra": "forbid"}
-    status: Literal["eligible", "needs_review", "ineligible"] | None = None
-    category: str | None = None
-    provider: str | None = None
-    periodState: Literal["open", "upcoming", "closed"] | None = None
 
 
 class RecommendRequest(BaseModel):
@@ -150,3 +143,19 @@ class InvalidField(BaseModel):
 
 class InvalidRequest(BaseModel):
     detail: list[InvalidField]
+
+
+class ChatQuestion(BaseModel):
+    field: Literal["studentStatus", "age", "citizenship", "incomeBracket", "gradeScore", "housing", "ownsHome", "participatingRegion"]
+    prompt: str
+    benefitCount: int = Field(ge=0)
+    canSkip: bool
+
+
+class ChatTurn(BaseModel):
+    kind: Literal["question", "confirm", "results", "message", "fallback"]
+    state: ChatState
+    message: str
+    question: ChatQuestion | None = None
+    proposal: ChatState | None = None
+    recommendation: Recommendation | None = None
