@@ -31,7 +31,7 @@
 - 미검증: ① RDS·pgvector에 연결한 실제 API 응답(DB 서버 없음; fixture·서버 재생까지만) ② 실제 Safari·모바일 기기(Chromium에서만 확인; 포커스는 jsdom 테스트로 "클릭해도 포커스 없음" 조건 재현) ③ 스크린리더 ④ 서버 연결(`apiBaseUrl`) 모드의 화면 흐름(이번 브라우저 확인은 오프라인 시연 모드) ⑤ 768px 캡처의 육안 확인(자동 확인은 통과).
 - FE-NH-03 후보(이번 범위 밖): 근거의 수집일이 `2026-12-07T01:00:00Z` 원문 그대로 표시됨.
 - 현재 Git 상태: 브랜치 `feat/fe-nh-01-result-cards`, 커밋 `9c8f080`(작성자 `HanTul`)을 `origin/feat/fe-nh-01-result-cards`에 push함. `origin/main`(`f6ef06e`) 대비 충돌 없음(`git merge-tree`로 `feat/be-ms-03-bedrock-controls`·`feat/collab-02-team-start`와도 확인). PR 대상은 현재 개발 저장소인 `origin`(`what-is-team-name/minse-tv`)의 `main`으로 확정(사용자 확인, 2026-12-08; README의 `nxtcloud-edu/2026-kusj-proj-team02`는 이전 예정 기준 저장소). PR은 아직 열지 않음.
-- 인증: 이 서버 code-server의 `GIT_ASKPASS`가 `HanTul`(GitHub ID 150041766) 계정 자격을 제공해 HTTPS push가 동작함. 별도 SSH 키·토큰은 만들지 않았다. 커밋 정보는 이 저장소 로컬 설정(`user.name=HanTul`, `user.email=bluevenus02@gmail.com`)이며 전역 설정은 바꾸지 않았다.
+- 인증: 이 서버 code-server의 `GIT_ASKPASS`가 `HanTul`(GitHub ID 150041766) 계정 자격을 제공해 HTTPS push가 동작함. 별도 SSH 키·토큰은 만들지 않았다. 커밋 정보는 이 저장소 로컬 설정(`user.name=HanTul`, 이메일은 본인 GitHub 계정 이메일)이며 전역 설정은 바꾸지 않았다.
 - 재개 지점: PR 생성(`https://github.com/what-is-team-name/minse-tv/pull/new/feat/fe-nh-01-result-cards`, base `main`) 후 FE-NH-01을 REVIEW로 바꾼다. 다음 후보는 FE-NH-04. 명령: `git fetch origin` → `git status --short --branch` → `npm run verify`. 화면 재확인: `npm run build && npm run preview --workspace @dondream/web -- --host 127.0.0.1 --port 4173` 후 `node ~/tools/browser-check/check.cjs`.
 
 ### 12월 7일 승인 전 기록 (현재 배정을 대체하지 않는 과거 기록)
