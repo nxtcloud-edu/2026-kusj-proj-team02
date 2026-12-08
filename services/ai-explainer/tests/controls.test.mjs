@@ -7,6 +7,8 @@ import {
   EXPLANATION_MAX_INPUT_CHARS,
   EXPLANATION_MAX_OUTPUT_TOKENS,
   INTERPRET_MAX_OUTPUT_TOKENS,
+  SUGGESTION_MAX_INPUT_CHARS,
+  SUGGESTION_MAX_OUTPUT_TOKENS,
 } from "../src/limits.mjs";
 
 const conversationPayload = {
@@ -31,15 +33,24 @@ const explanationPayload = {
   evidence: [],
 };
 
+const suggestionPayload = {
+  question: { field: "incomeBracket", prompt: "지원구간을 알려주세요", canSkip: true },
+  allowedValues: { type: "integer", min: 1, max: 10, allowUnknown: true },
+  catalog: [{ id: "benefit-1", name: "혜택", officialUrl: "https://example.com", rules: [] }],
+};
+
 test("keeps model input, output, and timeout budgets explicit", () => {
   const interpret = buildBedrockRequest("interpret", conversationPayload, "test-model");
   const explain = buildBedrockRequest("explain", explanationPayload, "test-model");
+  const suggest = buildBedrockRequest("suggest_answers", suggestionPayload, "test-model");
 
   assert.equal(interpret.inferenceConfig.maxTokens, INTERPRET_MAX_OUTPUT_TOKENS);
   assert.equal(explain.inferenceConfig.maxTokens, EXPLANATION_MAX_OUTPUT_TOKENS);
+  assert.equal(suggest.inferenceConfig.maxTokens, SUGGESTION_MAX_OUTPUT_TOKENS);
   assert.equal(BEDROCK_TIMEOUT_MS, 15_000);
   assert.equal(CONVERSATION_MAX_INPUT_CHARS, 30_000);
   assert.equal(EXPLANATION_MAX_INPUT_CHARS, 20_000);
+  assert.equal(SUGGESTION_MAX_INPUT_CHARS, 30_000);
   assert.deepEqual(buildBedrockClientConfig(), { region: "ap-northeast-2", maxAttempts: 1 });
   assert.deepEqual(buildBedrockClientConfig("us-east-1"), { region: "us-east-1", maxAttempts: 1 });
 });

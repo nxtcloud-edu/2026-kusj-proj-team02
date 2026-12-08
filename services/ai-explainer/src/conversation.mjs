@@ -1,4 +1,9 @@
-import { CONVERSATION_MAX_INPUT_CHARS, INTERPRET_MAX_OUTPUT_TOKENS } from "./limits.mjs";
+import {
+  CONVERSATION_MAX_INPUT_CHARS,
+  INTERPRET_MAX_OUTPUT_TOKENS,
+  SUGGESTION_MAX_INPUT_CHARS,
+  SUGGESTION_MAX_OUTPUT_TOKENS,
+} from "./limits.mjs";
 
 // The model proposes exactly one typed operation. FastAPI owns execution.
 export function buildConversationRequest(payload) {
@@ -29,6 +34,37 @@ export function buildConversationRequest(payload) {
     } }] },
     inferenceConfig: { maxTokens: INTERPRET_MAX_OUTPUT_TOKENS, temperature: 0 },
   };
+}
+
+export function buildSuggestionRequest(payload) {
+  if (!payload?.question || typeof payload.question.field !== "string"
+      || typeof payload.question.prompt !== "string" || !Array.isArray(payload.catalog)
+      || !payload.allowedValues || JSON.stringify(payload).length > SUGGESTION_MAX_INPUT_CHARS) {
+    throw new Error("invalid suggestion payload");
+  }
+  return {
+    system: [{ text: [
+      "현재 질문에 답하는 예시 문장 후보만 JSON으로 생성하세요.",
+      "질문과 함께 전달된 공식 근거·검토된 규칙만 사용하고 새로운 사실, URL, 자격 판정, 신청 명령을 만들지 마세요.",
+      "사용자의 실제 값으로 추정하지 말고, answerValue는 허용 범위 안에서만 제안하세요.",
+      "JSON 형식은 {\"suggestions\":[{\"label\":string,\"text\":string,\"answerValue\":unknown,\"basisIds\":string[]}]} 입니다.",
+    ].join("\n") }],
+    messages: [{ role: "user", content: [{ text: JSON.stringify({
+      question: payload.question,
+      allowedValues: payload.allowedValues,
+      catalog: payload.catalog,
+    }) }] }],
+    inferenceConfig: { maxTokens: SUGGESTION_MAX_OUTPUT_TOKENS, temperature: 0.2 },
+  };
+}
+
+export function extractSuggestedReplies(response) {
+  const text = response?.output?.message?.content?.find(item => typeof item.text === "string")?.text.trim() || "";
+  let parsed;
+  try { parsed = JSON.parse(text); } catch { throw new Error("invalid suggestion response"); }
+  const suggestions = Array.isArray(parsed) ? parsed : parsed?.suggestions;
+  if (!Array.isArray(suggestions)) throw new Error("invalid suggestion response");
+  return { suggestions };
 }
 
 export function extractIntent(response) {
