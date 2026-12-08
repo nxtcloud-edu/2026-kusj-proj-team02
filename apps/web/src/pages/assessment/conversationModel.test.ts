@@ -1,9 +1,24 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from "vitest";
 import { offlineStep, parseAnswer, parseBasicAnswer } from './conversationModel';
+import parityData from '../../domain/eligibility/eligibility-parity.json';
 import type { ConversationProfile } from '../../domain/types';
 
 const today = new Date('2026-12-07T00:00:00Z');
 const basic: ConversationProfile = { age: 23, studentStatus: 'enrolled', citizenship: 'KR' };
+const parityFixture = parityData as {
+  questionCases: Array<{
+    name: string;
+    asOf: string;
+    profile: ConversationProfile;
+    expected: {
+      stage: 'question' | 'results';
+      field?: keyof ConversationProfile;
+      benefitCount?: number;
+      canSkip?: boolean;
+    };
+  }>;
+};
+
 describe('대화 단계 계약', () => {
   test('후보 규칙으로 질문하고 모름을 재질문하지 않는다', () => {
     expect(offlineStep(basic, today)).toMatchObject({ stage: 'question', question: { field: 'incomeBracket', benefitCount: 2 } });
@@ -25,5 +40,16 @@ describe('대화 단계 계약', () => {
     expect(parseAnswer('incomeBracket', '0')).toBeUndefined();
     expect(parseAnswer('gradeScore', '101')).toBeUndefined();
     expect(parseAnswer('incomeBracket', '4구간이에요.')).toBe(4);
+  });
+  test('서버와 오프라인의 다음 질문 선택이 같은 parity fixture와 일치한다', () => {
+    for (const parityCase of parityFixture.questionCases) {
+      const actual = offlineStep(parityCase.profile, new Date(`${parityCase.asOf}T12:00:00Z`));
+      expect(actual.stage, parityCase.name).toBe(parityCase.expected.stage);
+      if (parityCase.expected.stage === 'question' && actual.stage === 'question') {
+        expect(actual.question.field, parityCase.name).toBe(parityCase.expected.field);
+        expect(actual.question.benefitCount, parityCase.name).toBe(parityCase.expected.benefitCount);
+        expect(actual.question.canSkip, parityCase.name).toBe(parityCase.expected.canSkip);
+      }
+    }
   });
 });

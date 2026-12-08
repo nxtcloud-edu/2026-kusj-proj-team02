@@ -35,7 +35,7 @@
 | ID | P | 작업 | 담당 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|---|
 | COLLAB-01 | 0 | 팀원 GitHub 사용자명·조직 접근 확인 | 김민세 | DONE | 없음 | 5명 계정과 저장소 권한(admin 2명, write 3명)을 `docs/TEAM.md`에 기록·검증 |
-| COLLAB-02 | 0 | 담당 경로·브랜치·PR 규칙 공유 | 김민세 | BLOCKED | COLLAB-01 | FE-NH-01 브랜치·PR은 확인했으나 FE-DY-01·DB-01·BE-YS-03의 원격 브랜치·progress 착수 기록 대기 |
+| COLLAB-02 | 0 | 담당 경로·브랜치·PR 규칙 공유 | 김민세 | BLOCKED | COLLAB-01 | FE-NH-01·BE-YS-03 브랜치와 PR은 확인했으나 FE-DY-01·DB-01의 원격 브랜치·progress 착수 기록 대기 |
 
 [12월 8일 시작표](TEAM.md#12월-8일-시작표)에 개인별 브랜치·첫 작업·착수 확인 절차를 정리했다. 네 팀원의 확인 후 COLLAB-02를 닫는다.
 
@@ -131,7 +131,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 |---|---:|---|---|---|---|
 | BE-YS-01 | 0 | 공식 출처별 crawler adapter 분리 | BLOCKED | DB-03 | 한국장학재단·복지로·K-패스별 본문 선택자, 공통 fallback, fixture 테스트 |
 | BE-YS-02 | 0 | 청크·임베딩 파이프라인 멱등성 구현 | BLOCKED | DB-03 | 변경 문서만 재임베딩, chunk 버전, 실패 재시도, 비용·건수 로그 |
-| BE-YS-03 | 0 | 자격 판정 엔진 단일 원본 구현 | READY | ALG-02 | unknown/manual/period/hard rule 처리와 경계값 테스트 |
+| BE-YS-03 | 0 | 자격 판정 엔진 단일 원본 구현 | REVIEW | ALG-02 | unknown/manual/period/hard rule 처리와 경계값 테스트 |
 | BE-YS-04 | 0 | 벡터 검색·추천 점수·필터 서비스 구현 | BLOCKED | ALG-03~05, DB-04 | 중복 없는 evidence, score breakdown, stable sort, 필터 조합 API |
 | BE-YS-05 | 1 | 크롤러·추천 관측성과 장애 격리 | BLOCKED | BE-YS-02, BE-YS-04 | crawl_runs, 로그, 검색 실패 시 규칙 결과 유지, 알람 기준·통합 테스트 |
 
