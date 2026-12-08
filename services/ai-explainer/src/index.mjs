@@ -49,6 +49,10 @@ export function buildBedrockRequest(task, payload, modelId) {
   };
 }
 
+export function buildBedrockClientConfig(region) {
+  return { region: region || "ap-northeast-2", maxAttempts: 1 };
+}
+
 function emitMetric(operation, outcome, durationMs) {
   console.log(JSON.stringify(buildMetricEvent({ operation, outcome, durationMs })));
 }
@@ -61,7 +65,7 @@ export async function handler(event) {
     const payload = typeof event === "string" ? JSON.parse(event) : event;
     operation = payload?.task === "interpret" ? "interpret" : "explain";
     const { BedrockRuntimeClient, ConverseCommand } = await import("@aws-sdk/client-bedrock-runtime");
-    const client = new BedrockRuntimeClient({ region: process.env.AWS_REGION || "ap-northeast-2", maxAttempts: 1 });
+    const client = new BedrockRuntimeClient(buildBedrockClientConfig(process.env.AWS_REGION));
     const response = await client.send(new ConverseCommand(
       buildBedrockRequest(operation, payload, process.env.BEDROCK_MODEL_ID),
     ), { abortSignal: AbortSignal.timeout(BEDROCK_TIMEOUT_MS) });

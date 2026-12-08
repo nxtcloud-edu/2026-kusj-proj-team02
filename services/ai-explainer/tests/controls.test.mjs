@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildBedrockRequest, buildMetricEvent } from "../src/index.mjs";
+import { buildBedrockRequest, buildBedrockClientConfig, buildMetricEvent } from "../src/index.mjs";
 import {
   BEDROCK_TIMEOUT_MS,
   CONVERSATION_MAX_INPUT_CHARS,
@@ -40,6 +40,8 @@ test("keeps model input, output, and timeout budgets explicit", () => {
   assert.equal(BEDROCK_TIMEOUT_MS, 15_000);
   assert.equal(CONVERSATION_MAX_INPUT_CHARS, 30_000);
   assert.equal(EXPLANATION_MAX_INPUT_CHARS, 20_000);
+  assert.deepEqual(buildBedrockClientConfig(), { region: "ap-northeast-2", maxAttempts: 1 });
+  assert.deepEqual(buildBedrockClientConfig("us-east-1"), { region: "us-east-1", maxAttempts: 1 });
 });
 
 test("rejects requests beyond the operation-specific input budgets", () => {
