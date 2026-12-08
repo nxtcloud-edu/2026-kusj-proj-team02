@@ -4,9 +4,9 @@
 
 ## 공통
 
-- Base path: CloudFront 동일 출처 또는 로컬 `http://localhost:8000`
+- Base path: API Gateway HTTPS 기본 주소 또는 로컬 `http://localhost:8000`
 - Content-Type: `application/json`
-- 인증: `Authorization: Bearer <Cognito access token>` 선택
+- 인증: 게스트 공개 조회 API. 로그인 토큰·회원 저장 기능 없음. CORS는 허용된 프론트 origin만 사용한다.
 - 게스트 요청은 추천·AI 설명을 사용할 수 있지만 프로필을 저장하지 않는다.
 
 ## `POST /api/chat` · 현재 웹의 대화 계약
@@ -32,13 +32,13 @@
 
 confirm/continue는 인증·동의 증명이 아니다. 입력 조건에 따른 공개 혜택 조회만 수행하며 저장·삭제 API를 호출하지 않는다. 자연어 필터는 최신 결과를 새 응답으로 표시한다. 과거 응답의 필터·카드는 유지한다. 혜택 설명은 현재 규칙으로 재평가한 별도 응답이다.
 
-[재생 가능한 자연어 대화 fixture](../services/api/tests/fixtures/chat-contract.json)는 고정 모델 의도를 사용한 실제 HTTP 응답이며 API 테스트에서 게스트·로그인 사용자 모두 재생한다. 실제 모델 이해 품질의 증거는 아니다.
+[재생 가능한 자연어 대화 fixture](../services/api/tests/fixtures/chat-contract.json)는 고정 모델 의도를 사용한 실제 HTTP 응답이며 API 테스트에서 게스트로 재생한다. 실제 모델 이해 품질의 증거는 아니다.
 
 ### 서버 내부 모델 계약
 
 기존 Lambda에 task=interpret, message, state, question, 최소 catalog(id/name/category/provider), `TurnIntent` JSON schema를 전달한다. Bedrock은 `interpret_turn` 도구 1개만 요청할 수 있다. action은 recommend/explain/help/reset/out_of_scope, 조건 변경은 profile+quotes, 선택적으로 query/sort/filters/benefitId를 제안한다. 임의 도구명·추가 필드·잘못된 범위·발화에 없는 인용은 실행하지 않는다. 추출 조건은 사용자 확인까지 적용하지 않는다. 동작 결과는 서버가 직접 렌더링하므로 추가 생성 루프가 없다.
 
-오류: 401 인증 오류, 422 body 검증 오류, 503 카탈로그 장애. 모델 실패는 200 fallback이다. 모델은 15초, Lambda 호출은 연결 2초/읽기 18초 제한 및 자동 재시도 0회. 웹은 20초 제한을 유지한다. 전체 지연·동시성은 실 AWS에서 별도 실측한다.
+오류: 422 body 검증 오류, 503 카탈로그 장애. 모델 실패는 200 fallback이다. 모델은 15초, Lambda 호출은 연결 2초/읽기 18초 제한 및 자동 재시도 0회. 웹은 20초 제한을 유지한다. 전체 지연·동시성은 실 AWS에서 별도 실측한다.
 
 ## 예시 답변 생성 · 2026-12-08 승인 설계 (CHAT-04 구현 예정)
 
@@ -138,15 +138,14 @@ confirm/continue는 인증·동의 증명이 아니다. 입력 조건에 따른 
 응답 핵심 필드:
 
 - `results[]`: 혜택 원본, `status`, `periodState`, `reasons`
-- `evidence[]`: pgvector로 찾은 공식 원문 청크
-- `source`: 현재 `rds-pgvector`
+- `evidence[]`: API 코사인 검색으로 찾은 공식 원문 청크
+- `source`: 현재 `rds-mysql`
 - `saved`: 조회 응답은 항상 false
 
 상태 우선순위는 `eligible → needs_review → ineligible`이며 벡터 유사도는 같은 상태 안의 순서에만 영향을 준다.
 
 오류:
 
-- `401`: Cognito access token이 유효하지 않음
 - `422`: 요청 schema 오류
 - `503`: 혜택 DB를 사용할 수 없음
 
@@ -162,7 +161,6 @@ confirm/continue는 인증·동의 증명이 아니다. 입력 조건에 따른 
 
 오류:
 
-- `401`: token 오류
 - `413`: payload 제한 초과
 - `422`: 요청 schema 오류
 - `502`: Lambda·Bedrock 설명 실패
@@ -192,7 +190,7 @@ AI 설명은 규칙 엔진의 상태, 마감, 공식 URL을 변경할 수 없다
 
 **전민서 · 검색 인계** — SIMILARITY_THRESHOLD 기본 0.45(경계 포함), SEARCH_TOP_K 기본 6(전체). 활성 혜택의 공식 URL에서 성공적으로 수집한 최신 문서만 대상으로, 동일 혜택·발췌문은 최고 유사도 1건을 유지한다. 혜택별 상위 2건을 고른 후 전체 top-k를 적용한다. 예를 들어 K-패스 청크 A 0.91, A 0.86, B 0.78, C 0.60이면 A·B를 반환하고 추천에 0.91을 쓴다. 임계값은 초기 설정이며 운영 질의에 대한 정밀도와 지연시간은 DB-04에서 실측한다.
 
-**규칙 배포** — 검수한 정책은 database/seeds/001_benefits.sql의 RDS 시드로 관리한다. 마이그레이션 후 저장소 루트에서 `PYTHONPATH=services/api/src DATABASE_URL=… python tooling/scripts/export-catalog.py`로 웹 스냅샷을 생성한다. CI의 DB 통합 테스트는 활성 행 전체를 스냅샷과 비교한다. 로컬에서는 같은 명령에 `--check`를 붙여 검사한다. 운영 DB에 직접 변경한 정책은 배포용 시드에도 반영한다.
+**규칙 배포** — 검수한 정책은 database/seeds/001_benefits.sql의 RDS 시드로 관리한다. 마이그레이션 후 저장소 루트에서 `PYTHONPATH=services/api/src DATABASE_URL=… python tooling/scripts/export-catalog.py`로 웹 스냅샷을 생성한다. 로컬 MySQL 통합 테스트는 활성 행 전체를 스냅샷과 비교한다. 로컬에서는 같은 명령에 `--check`를 붙여 검사한다. 운영 DB에 직접 변경한 정책은 배포용 시드에도 반영한다.
 
 **설명 요청** — profile, query와 표시할 최대 10개의 results(각 항목은 id만 필요)를 전송한다. API는 해당 프로필과 현재 활성 카탈로그로 재판정한다. 기존 요청의 상태·근거는 무시하고 서버가 계산한 상태·기간·점수·사유와 선택된 공식 검색 근거만 Lambda로 보낸다. 미등록 ID는 422, 카탈로그 장애는 503이다. 모델은 사유 인덱스를 선택하고 Lambda가 판정·기간·공식 URL을 출력한다. 모델 응답 형식이 틀리면 규칙 사유로 대체한다.
 
@@ -215,7 +213,6 @@ AI 설명은 규칙 엔진의 상태, 마감, 공식 URL을 변경할 수 없다
 
 | 상황 | 응답 예시 | 화면 처리 |
 |---|---|---|
-| 인증 헤더 오류 | 401, `{"detail":"invalid authorization"}` | 로그인 갱신 또는 게스트 선택 |
 | 잘못된 입력 | 422, detail 배열의 loc·msg·type | 해당 입력에 오류 표시 |
 | 설명 대상 공고가 사라짐 | 422, `{"detail":"unknown benefit id"}` | 기존 카드를 보존하고 새 추천 안내 |
 | 설명 입력 한도 초과 | 413, `{"detail":"payload too large"}` | 선택 ID와 필요한 입력만 전송 |
@@ -223,16 +220,6 @@ AI 설명은 규칙 엔진의 상태, 마감, 공식 URL을 변경할 수 없다
 | 카탈로그 장애 | 503, `{"detail":"benefit database unavailable"}` | 대화 보존, 같은 누적 답으로 재시도 |
 | 벡터 검색 장애 | 200, searchStatus가 unavailable | 규칙 기반 결과를 표시 |
 
-## 프로필 저장·삭제 합의안 (DB-05 · BE-MS-02 구현 계약)
+## 게스트 전용·저장 제외 (해커톤)
 
-모든 추천과 설명 조회는 게스트·로그인 모두 저장 0건이다. 아래 쓰기 경로는 후속 구현용이다. 프론트의 저장 버튼은 두 작업의 통합 검증 이후 연결한다.
-
-| 동작 | 요청 | 성공 |
-|---|---|---|
-| 명시적 저장 또는 교체 | `PUT /api/me/profile`, 인증 필수. 예시 본문 `{"consent":true,"profile":{"age":23,"studentStatus":"enrolled","citizenship":"KR"}}` | 200 `{"saved":true}`. 같은 입력의 재시도는 한 행으로 수렴 |
-| 저장 철회 및 삭제 | `DELETE /api/me/profile`, 인증 필수, 본문 없음 | 204 빈 본문. 이미 삭제한 경우도 동일 |
-
-- 서버는 검증된 access token의 sub로 사용자를 식별한다. 본문에 사용자 ID를 받지 않는다. 게스트·무효 토큰은 401, 저장 동의가 없거나 false이면 422, 저장소 장애는 503이다.
-- 저장 범위는 사용자에게 미리 보여 준 프로필이다. 기본 3개 필드와 사용자가 선택해 보낸 incomeBracket, gradeScore, housing, ownsHome, participatingRegion만 허용한다. 미응답·unknown은 생략하며 false와 0은 보존한다. 기존 값을 교체하므로 이번에 제외한 선택 항목도 제거한다.
-- 서버는 동의 시각·동의문 버전을 프로필과 같은 트랜잭션으로 기록한다. 검색어, 대화 원문, JWT, 추천 결과는 프로필에 저장하지 않는다. 본문에 정의 밖의 필드가 있으면 422로 거부한다.
-- 삭제는 본인 프로필·동의 정보와 연결된 저장 혜택을 한 트랜잭션으로 제거한다. 로그아웃·새 대화는 탭 상태를 비우며 서버 삭제는 사용자의 삭제 동작으로 수행한다.
+모든 조회는 `saved: false`다. `/api/me/profile`의 PUT/DELETE 계약과 DB-05 회원 저장은 폐기했다. 해당 라우트는 제공하지 않으며 404다. 브라우저는 Authorization 헤더를 보내지 않는다. 로그인/저장 동의 화면도 구현하지 않는다. 모델의 save_profile 같은 쓰기 요청은 허용 의도 검증에서 거부한다.

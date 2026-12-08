@@ -7,347 +7,416 @@
     {
       "key": "account",
       "width": 390,
-      "nodeId": "73:329"
+      "nodeId": "73:329",
+      "implementationStatus": "excluded-hackathon"
     },
     {
       "key": "account",
       "width": 768,
-      "nodeId": "70:253"
+      "nodeId": "70:253",
+      "implementationStatus": "excluded-hackathon"
     },
     {
       "key": "account",
       "width": 1440,
-      "nodeId": "69:391"
+      "nodeId": "69:391",
+      "implementationStatus": "excluded-hackathon"
     },
     {
       "key": "profile",
       "width": 390,
-      "nodeId": "73:564"
+      "nodeId": "73:564",
+      "implementationStatus": "excluded-hackathon"
     },
     {
       "key": "profile",
       "width": 768,
-      "nodeId": "70:490"
+      "nodeId": "70:490",
+      "implementationStatus": "excluded-hackathon"
     },
     {
       "key": "profile",
       "width": 1440,
-      "nodeId": "69:679"
+      "nodeId": "69:679",
+      "implementationStatus": "excluded-hackathon"
     },
     {
       "key": "api-error",
       "width": 390,
-      "nodeId": "73:602"
+      "nodeId": "73:602",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "api-error",
       "width": 768,
-      "nodeId": "70:525"
+      "nodeId": "70:525",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "api-error",
       "width": 1440,
-      "nodeId": "69:720"
+      "nodeId": "69:720",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "save-consent",
       "width": 390,
-      "nodeId": "90:632"
+      "nodeId": "90:632",
+      "implementationStatus": "excluded-hackathon"
     },
     {
       "key": "save-consent",
       "width": 768,
-      "nodeId": "90:1407"
+      "nodeId": "90:1407",
+      "implementationStatus": "excluded-hackathon"
     },
     {
       "key": "save-consent",
       "width": 1440,
-      "nodeId": "90:2279"
+      "nodeId": "90:2279",
+      "implementationStatus": "excluded-hackathon"
     },
     {
       "key": "search-error",
       "width": 390,
-      "nodeId": "90:728"
+      "nodeId": "90:728",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "search-error",
       "width": 768,
-      "nodeId": "90:1488"
+      "nodeId": "90:1488",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "search-error",
       "width": 1440,
-      "nodeId": "90:2380"
+      "nodeId": "90:2380",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "data-error",
       "width": 390,
-      "nodeId": "90:749"
+      "nodeId": "90:749",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "data-error",
       "width": 768,
-      "nodeId": "90:1509"
+      "nodeId": "90:1509",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "data-error",
       "width": 1440,
-      "nodeId": "90:2405"
+      "nodeId": "90:2405",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "explanation-error",
       "width": 390,
-      "nodeId": "90:770"
+      "nodeId": "90:770",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "explanation-error",
       "width": 768,
-      "nodeId": "90:1530"
+      "nodeId": "90:1530",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "explanation-error",
       "width": 1440,
-      "nodeId": "90:2430"
+      "nodeId": "90:2430",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "start",
       "width": 390,
-      "nodeId": "106:2"
+      "nodeId": "106:2",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "start",
       "width": 768,
-      "nodeId": "107:424"
+      "nodeId": "107:424",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "start",
       "width": 1440,
-      "nodeId": "107:1068"
+      "nodeId": "107:1068",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "income-question",
       "width": 390,
-      "nodeId": "106:19"
+      "nodeId": "106:19",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "income-question",
       "width": 768,
-      "nodeId": "107:441"
+      "nodeId": "107:441",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "income-question",
       "width": 1440,
-      "nodeId": "107:1085"
+      "nodeId": "107:1085",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "conversation",
       "width": 390,
-      "nodeId": "106:45"
+      "nodeId": "106:45",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "conversation",
       "width": 768,
-      "nodeId": "107:467"
+      "nodeId": "107:467",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "conversation",
       "width": 1440,
-      "nodeId": "107:1111"
+      "nodeId": "107:1111",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "filter-first",
       "width": 390,
-      "nodeId": "106:242"
+      "nodeId": "106:242",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "filter-first",
       "width": 768,
-      "nodeId": "107:664"
+      "nodeId": "107:664",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "filter-first",
       "width": 1440,
-      "nodeId": "107:1308"
+      "nodeId": "107:1308",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "filter-followup",
       "width": 390,
-      "nodeId": "106:319"
+      "nodeId": "106:319",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "filter-followup",
       "width": 768,
-      "nodeId": "107:741"
+      "nodeId": "107:741",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "filter-followup",
       "width": 1440,
-      "nodeId": "107:1385"
+      "nodeId": "107:1385",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "detail-scholarship",
       "width": 390,
-      "nodeId": "106:396"
+      "nodeId": "106:396",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "detail-scholarship",
       "width": 768,
-      "nodeId": "107:818"
+      "nodeId": "107:818",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "detail-scholarship",
       "width": 1440,
-      "nodeId": "107:1462"
+      "nodeId": "107:1462",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "detail-work",
       "width": 390,
-      "nodeId": "106:427"
+      "nodeId": "106:427",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "detail-work",
       "width": 768,
-      "nodeId": "107:849"
+      "nodeId": "107:849",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "detail-work",
       "width": 1440,
-      "nodeId": "107:1493"
+      "nodeId": "107:1493",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "detail-transport",
       "width": 390,
-      "nodeId": "106:458"
+      "nodeId": "106:458",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "detail-transport",
       "width": 768,
-      "nodeId": "107:880"
+      "nodeId": "107:880",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "detail-transport",
       "width": 1440,
-      "nodeId": "107:1524"
+      "nodeId": "107:1524",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "detail-housing",
       "width": 390,
-      "nodeId": "106:489"
+      "nodeId": "106:489",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "detail-housing",
       "width": 768,
-      "nodeId": "107:911"
+      "nodeId": "107:911",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "detail-housing",
       "width": 1440,
-      "nodeId": "107:1555"
+      "nodeId": "107:1555",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "loading",
       "width": 390,
-      "nodeId": "122:136"
+      "nodeId": "122:136",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "loading",
       "width": 768,
-      "nodeId": "122:363"
+      "nodeId": "122:363",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "loading",
       "width": 1440,
-      "nodeId": "122:611"
+      "nodeId": "122:611",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "grade-question",
       "width": 390,
-      "nodeId": "122:159"
+      "nodeId": "122:159",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "grade-question",
       "width": 768,
-      "nodeId": "122:386"
+      "nodeId": "122:386",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "grade-question",
       "width": 1440,
-      "nodeId": "122:634"
+      "nodeId": "122:634",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "region-question",
       "width": 390,
-      "nodeId": "122:182"
+      "nodeId": "122:182",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "region-question",
       "width": 768,
-      "nodeId": "122:409"
+      "nodeId": "122:409",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "region-question",
       "width": 1440,
-      "nodeId": "122:657"
+      "nodeId": "122:657",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "confirm",
       "width": 390,
-      "nodeId": "174:140"
+      "nodeId": "174:140",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "confirm",
       "width": 768,
-      "nodeId": "174:589"
+      "nodeId": "174:589",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "confirm",
       "width": 1440,
-      "nodeId": "174:1059"
+      "nodeId": "174:1059",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "interpretation-error",
       "width": 390,
-      "nodeId": "174:235"
+      "nodeId": "174:235",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "interpretation-error",
       "width": 768,
-      "nodeId": "174:684"
+      "nodeId": "174:684",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "interpretation-error",
       "width": 1440,
-      "nodeId": "174:1154"
+      "nodeId": "174:1154",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "question-examples",
       "width": 390,
-      "nodeId": "174:273"
+      "nodeId": "174:273",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "question-examples",
       "width": 768,
-      "nodeId": "174:722"
+      "nodeId": "174:722",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "question-examples",
       "width": 1440,
-      "nodeId": "174:1192"
+      "nodeId": "174:1192",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "offline",
       "width": 390,
-      "nodeId": "174:387"
+      "nodeId": "174:387",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "offline",
       "width": 768,
-      "nodeId": "174:836"
+      "nodeId": "174:836",
+      "implementationStatus": "reference-with-guest-header-override"
     },
     {
       "key": "offline",
       "width": 1440,
-      "nodeId": "174:1306"
+      "nodeId": "174:1306",
+      "implementationStatus": "reference-with-guest-header-override"
     }
   ],
   "images": [
@@ -780,6 +849,52 @@
       "sourceHeight": 2384,
       "bytes": 173449,
       "sha256": "f5af2654a8581153f840b7fcc3e03c56a5edbb0658e54dc3125f52623003d344"
+    }
+  ],
+  "currentScope": {
+    "date": "2026-12-08",
+    "mode": "guest-only",
+    "excludedFrames": [
+      "account",
+      "profile",
+      "save-consent"
+    ],
+    "allFramesOverride": "Remove account entry at every viewport; no auth-expiry or save UI. Original Figma exports are historical references.",
+    "figmaUpdated": false,
+    "runtimeScreenshots": "images/hackathon/ (offline app verification, not Figma export)"
+  },
+  "runtimeEvidence": [
+    {
+      "path": "images/hackathon/1440-results.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "d92e4ea19d149900b5839518a48bd5b65a3779ecee9e47dc04196cb314d1e130",
+      "bytes": 85346,
+      "mode": "offline guest app"
+    },
+    {
+      "path": "images/hackathon/1440-start.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "8605a88750e2a7eb929bafad26e02b1541621425387ff53a5face2f71bf06989",
+      "bytes": 49636,
+      "mode": "offline guest app"
+    },
+    {
+      "path": "images/hackathon/390-results.png",
+      "width": 390,
+      "height": 900,
+      "sha256": "85bdb33e44e8210a26f091559506ed9f0f6288b77f47532f48cd432db4553614",
+      "bytes": 72750,
+      "mode": "offline guest app"
+    },
+    {
+      "path": "images/hackathon/390-start.png",
+      "width": 390,
+      "height": 900,
+      "sha256": "6a8a5dd13bd9c712ff44b592011bab349fdbbc99d4b46bde46e5cac826b0cd1e",
+      "bytes": 41436,
+      "mode": "offline guest app"
     }
   ]
 }

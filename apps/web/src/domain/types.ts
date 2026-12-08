@@ -116,9 +116,6 @@ export interface ChatTurn {
 
 export interface RuntimeConfig {
   apiBaseUrl?: string;
-  cognitoDomain?: string;
-  cognitoClientId?: string;
-  cognitoRedirectUri?: string;
 }
 
 declare global {

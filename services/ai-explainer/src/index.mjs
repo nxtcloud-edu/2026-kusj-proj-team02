@@ -5,7 +5,7 @@ export async function handler(event) {
   try {
     const payload = typeof event === "string" ? JSON.parse(event) : event;
     const { BedrockRuntimeClient, ConverseCommand } = await import("@aws-sdk/client-bedrock-runtime");
-    const client = new BedrockRuntimeClient({ region: process.env.AWS_REGION || "ap-northeast-2", maxAttempts: 1 });
+    const client = new BedrockRuntimeClient({ region: process.env.AWS_REGION || "us-east-1", maxAttempts: 1 });
     if (payload?.task === "interpret") {
       const response = await client.send(new ConverseCommand({
         modelId: process.env.BEDROCK_MODEL_ID, ...buildConversationRequest(payload),

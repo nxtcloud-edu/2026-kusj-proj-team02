@@ -1,45 +1,33 @@
 # Architecture
 
-## 결정
+## 결정 · 2026-12-08 해커톤 기준
 
-과목·팀 요구사항에 따라 EC2, RDS, Lambda를 실제 서비스 경로에 사용한다. 자동 수집 원문을 자연어로 검색하는 기능이 메인이므로 RDS PostgreSQL에 `pgvector`를 활성화한다. 다만 자격 판정은 벡터 유사도나 LLM에 맡기지 않고 구조화 규칙으로 분리한다.
+기존 MySQL 8.4.11 RDS를 사용한다. JSON 임베딩을 저장하고 FastAPI가 코사인 유사도를 계산한다. 별도 벡터 서비스는 추가하지 않는다. 자격은 기존 결정론적 규칙만 판정한다. 로그인·영구 프로필·찜은 이번 범위에서 제외하고 게스트 대화의 핵심 기능을 유지한다.
 
 ```mermaid
 flowchart TD
-    U["학생 · 발표 관람자"] --> CF["CloudFront"]
-    CF --> S3["S3 React 정적 UI"]
-    CF --> ALB["ALB"]
-    ALB --> EC2["EC2 FastAPI"]
-    EC2 --> RDS["RDS PostgreSQL + pgvector"]
-    EC2 --> L["Lambda 자연어 해석·근거 선택"]
-    L --> B["Amazon Bedrock"]
-    EC2 --> W["공식 사이트 allowlist 크롤러"]
-    W --> RDS
+    U[학생] --> WEB[Amplify 수동 배포 · HTTPS 정적 UI]
+    S3[S3 소개 페이지 · 같은 빌드]
+    WEB --> GW[API Gateway HTTPS]
+    GW --> API[EC2 FastAPI · 대화 제어와 규칙·코사인 검색]
+    API --> DB[RDS MySQL 8.4 · 규칙·원문·JSON 임베딩]
+    API --> L[Lambda · 기존 SafeRole]
+    L --> B[Bedrock · 미국 추론 프로필]
+    API --> E[Titan 임베딩 · 미국 리전]
+    C[같은 EC2의 공식 출처 크롤러] --> DB
+    C --> E
 ```
 
-## 서비스 책임
+S3 소개 페이지 조건을 유지하면서 HTTPS 체험은 허용된 Amplify 기본 도메인과 API Gateway 기본 도메인을 사용한다. 자동 Git 빌드 없이 같은 정적 빌드를 수동 업로드한다. CloudFront·ACM·ALB·Cognito·GitHub Actions·새 IAM·VPC 구성은 사용하지 않는다. 배포 절차와 HTTP 내부 구간의 한계는 [DEPLOYMENT.md](DEPLOYMENT.md)를 따른다.
 
-| 구성 | 책임 | 저장 데이터 |
-|---|---|---|
-| S3·CloudFront | React 소개/체험 UI, HTTPS, 동일 출처 API 라우팅 | Vite 정적 빌드만 |
-| Cognito | 이메일 로그인, 토큰 발급 | 인증 정보 |
-| EC2 | 대화 제어·입력 검증, 결정론적 판정, 벡터 검색, 크롤러 스케줄 | 로컬 영속 데이터 없음 |
-| RDS PostgreSQL | 혜택, 규칙, 원문 버전, 1024차원 임베딩, 선택적 사용자 프로필 | 서비스 데이터 |
-| Lambda | 제한된 자연어 도구 요청·근거 선택을 Bedrock에 요청 | 영속 저장 없음 |
-| Bedrock | 사용자 발화의 의도·명시 조건 추출, 기존 판정 근거 선택 | 모델 호출 |
-
-## 소스 경계
-
-| 런타임 | 소스 경로 | 내부 경계 |
-|---|---|---|
-| React Web | `apps/web/` | `pages → domain/shared`; Python 구현을 import하지 않음 |
-| FastAPI | `services/api/` | `api → services → domain/repositories` 단방향 |
-| Crawler | `services/crawler/` | 독립 DB·AWS 설정, API 구현 import 금지 |
-| AI Lambda | `services/ai-explainer/` | 순수 prompt core와 AWS handler 분리 |
-| PostgreSQL | `database/` | migration과 seed 분리 |
-| 실행·AWS | `infrastructure/` | local, docker, aws/terraform 계층화 |
-
-상세 파일 배치와 의존성 규칙은 `docs/REPOSITORY_ARCHITECTURE.md`를 따른다.
+| 경계 | 책임 |
+|---|---|
+| apps/web | 대화·확인 카드·추천/공식 링크, 탭 메모리 상태 |
+| services/api | 허용 동작 제어, 규칙 판정, MySQL 조회·코사인 검색 |
+| services/crawler | 공식 원문·청크·1024차원 임베딩 적재, API 구현 import 금지 |
+| services/ai-explainer | 제한된 의도 추출과 검증된 근거 설명 |
+| database | MySQL migration·검토된 seed, 사용자 테이블 없음 |
+| infrastructure | 로컬 MySQL·API, 기존 AWS 자원의 수동 배포 안내 |
 
 ## 대화 오케스트레이션 · CHAT-01 구현 기준
 
@@ -77,7 +65,7 @@ flowchart TD
 
 1. EC2가 RDS에서 활성 혜택과 사람이 검토한 `eligibility_rules`를 읽는다.
 2. 순수 규칙 엔진이 세 상태와 조건별 이유를 만든다.
-3. 자연어 질의가 있으면 Titan Embeddings로 쿼리를 변환하고 pgvector cosine distance로 원문 청크를 검색한다.
+3. 자연어 질의가 있으면 Titan Embeddings로 쿼리를 변환하고 MySQL JSON 임베딩을 스트리밍 조회해 API가 코사인 유사도로 원문 청크를 검색한다.
 4. 상태를 우선으로 유지하면서 의미상 가까운 혜택을 같은 상태 안에서 앞에 배치한다.
 5. AI 설명 요청 시 규칙 결과와 검색된 공식 원문만 Lambda로 보낸다.
 6. 모델은 사유 인덱스만 제안하고 Lambda가 상태·기간·공식 URL을 직접 조합한다. 자유 문장은 결과에 사용하지 않는다.
@@ -92,14 +80,20 @@ flowchart TD
 - 원문 변경은 검색 인덱스만 자동 갱신한다. 자격 규칙은 자동 수정하지 않는다.
 - 실패는 `crawl_runs`에 남기고 부분 성공과 전체 실패를 구분한다.
 
-## 인증·개인정보
+## 게스트·DB 경계
 
-- Cognito Hosted UI의 Authorization Code + PKCE를 사용하며 클라이언트 시크릿을 브라우저에 두지 않는다.
-- 게스트는 추천·AI 설명을 사용할 수 있지만 프로필은 저장하지 않는다.
-- Cognito 토큰이 검증된 경우에만 `user_profiles`를 upsert한다.
-- RDS는 private subnet에 두고 EC2 보안 그룹에서만 5432 접근을 허용한다.
-- EC2 SSH 포트를 열지 않고 SSM으로 운영한다.
+게스트 입력은 요청 처리 동안만 사용하고 서버 DB/로그에 저장하지 않는다. 회원가입·로그인·JWT·프로필 저장 API/테이블을 두지 않는다. 응답은 항상 `saved: false`다. RDS는 실습 지침의 public access를 사용하되 3306 접근 범위를 제한하고 TLS CA와 호스트를 검증한다. AWS 역할과 MySQL 계정 비밀번호는 별개이며 MasterUserSecret 자동 조회는 하지 않는다.
 
-## 의도적으로 분리한 것
+## 의미 검색 계약
 
-벡터 DB는 “관련 원문 찾기”에 강하지만 “법적·행정적 자격 판정”의 참/거짓을 보장하지 않는다. 그래서 pgvector/AI는 검색과 설명, JSON 규칙은 판정이라는 경계를 유지한다.
+- 활성 혜택의 공식 URL과 일치하는 성공(2xx) 원문 중 최신 버전만 사용한다.
+- MySQL JSON에 1024차원 숫자 배열 저장; query/chunk 모두 유한값·차원·0벡터 검증. 손상된 벡터는 검색 실패로 표시한다.
+- API의 정확 코사인 유사도는 기존 벡터 코사인과 같은 수학적 기준이다. 근삿값 인덱스는 사용하지 않는다.
+- 임계값 0.45, 동일 혜택·excerpt 중복 제거, 혜택당 2개, 전체 top 6 및 결정적 동점 정렬을 유지한다. 값은 기존 설정으로 조절한다.
+- 청크를 스트리밍하고 혜택당 상위 2개만 유지한다. 계산량은 청크 수×1024에 비례한다. 소규모 MVP에 적합하며 실제 데이터량/응답 지연은 배포 시 측정한다.
+- `source: rds-mysql`, `searchStatus: not_requested|ok|empty|unavailable`; 모델/검색 장애에도 규칙 결과를 유지한다. RDS 자체 장애는 503이다.
+- 원문과 모든 청크는 출처별 트랜잭션으로 저장한다. 임베딩 실패 시 롤백하여 불완전한 새 버전이 기존 근거를 가리지 않는다.
+
+벡터 검색·AI는 관련 원문과 설명만 담당한다. 자격 상태·공식 URL·실행 흐름을 바꾸지 못한다. API 계약과 추천 가중치는 기존대로 유지한다.
+
+MySQL의 CHECK + JSON_SCHEMA_VALID로 규칙 구조/타입을 검증한다. 날짜 실재 여부와 between 경계 순서는 seed commit 전 및 카탈로그 조회 경계에서 검증하며 오류는 추천을 중단한다. 트리거·저장 함수·DB 파라미터 변경을 요구하지 않는다. 직접 SQL로 손상된 교차 필드 데이터를 넣어도 정상 추천으로 노출하지 않는다.

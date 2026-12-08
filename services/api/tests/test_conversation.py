@@ -16,8 +16,7 @@ TODAY = date(2026, 12, 7)
 class ConversationTests(unittest.TestCase):
     def setUp(self):
         self.catalog = json.loads(CATALOG.read_text())
-        self.load = self.enterContext(patch.object(service.postgres, "list_active_benefits", return_value=self.catalog))
-        self.save = self.enterContext(patch.object(service.postgres, "save_profile"))
+        self.load = self.enterContext(patch.object(service.mysql, "list_active_benefits", return_value=self.catalog))
 
     def step(self, **answers):
         return service.conversation_step({**BASIC, **answers}, "", TODAY)
@@ -34,7 +33,6 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual(done["stage"], "results")
         self.assertEqual(len(done["results"]), 4)
         self.assertFalse(done["saved"])
-        self.save.assert_not_called()
 
     def test_recompute_and_skip(self):
         self.assertEqual(self.step(incomeBracket=10)["question"]["field"], "participatingRegion")

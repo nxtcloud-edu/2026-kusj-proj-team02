@@ -21,7 +21,7 @@ class RankingTests(unittest.TestCase):
     def setUp(self):
         self.catalog = self.enterContext(patch.object(service, "load_catalog", return_value=CATALOG))
         self.embed = self.enterContext(patch.object(service, "embed_query", side_effect=lambda q: q))
-        self.search = self.enterContext(patch.object(service.postgres, "semantic_search", side_effect=lambda q: [
+        self.search = self.enterContext(patch.object(service.mysql, "semantic_search", side_effect=lambda q: [
             {"benefitSlug": MATCHES[q], "score": 0.93}, {"benefitSlug": MATCHES[q], "score": 0.54}
         ]))
 

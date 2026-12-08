@@ -1,12 +1,19 @@
 # MVP Tasks
 
+> 2026-12-08 해커톤 전환: 이전 DONE은 당시 산출물 이력이다. MySQL/AWS 라이브 검증 완료를 뜻하지 않는다. Cognito·회원 저장·기존 Terraform/Actions 계획은 폐기하고 아래 대체 작업을 따른다.
+
+| ID | 작업 | 담당 | 상태 | 완료 조건 |
+|---|---|---|---|---|
+| HACK-01 | MySQL·게스트·제한 서비스 전환 | 김민세 | DONE | 로컬 MySQL 8.4.13.1 제한 계정 migration 2회·API 30·crawler 3 통과, npm verify·390/1440px 확인. 실제 RDS 8.4.11/AWS는 INT-05 별도 |
+
+
 상태: `TODO`, `READY`, `IN_PROGRESS`, `BLOCKED`, `REVIEW`, `DONE`
 
 한 작업에는 최종 책임자 한 명만 둔다. 협업이 필요하면 완료 기준에 검토자를 적는다. `DONE`은 코드·문서와 검증 증거가 모두 있을 때만 사용한다.
 
 ## 현재 기준선
 
-기존 UI 프로토타입을 승인된 Figma 대화 UI로 교체했다. FE-MS-01은 로컬 프론트 선구현이며, 팀원 검수·실 Cognito/DB/Bedrock 통합과 배포는 아래 후속 작업으로 남는다. 아래 작업은 이미 확인된 기반이다.
+기존 UI 프로토타입을 승인된 Figma 대화 UI로 교체했다. FE-MS-01은 로컬 프론트 선구현이며, 팀원 검수·실 MySQL/Bedrock 통합과 배포는 아래 후속 작업으로 남는다. 아래 작업은 이미 확인된 기반이다.
 
 | ID | 작업 | 담당 | 상태 | 완료 증거 |
 |---|---|---|---|---|
@@ -14,8 +21,8 @@
 | BASE-02 | `/`·`/app/` 정적 라우팅과 데모 흐름 | 김민세 | DONE | `npm run build`, 두 경로 응답 |
 | BASE-03 | 세 상태 결정론적 판정 프로토타입 | 김민세 | DONE | Vitest 6건·Python 3건 테스트 |
 | BASE-04 | 공식 출처 기반 시드 4건 | 김민세 | DONE | URL·기준일·신청 기간 포함 |
-| BASE-05 | EC2·RDS·Lambda·Cognito Terraform 초안 | 김민세 | REVIEW | CI `fmt/init/validate` 통과, AWS apply 전 |
-| BASE-06 | 크롤러·청크·pgvector 검색 초안 | 김민세 | REVIEW | 실 RDS·Bedrock 통합 전 |
+| BASE-05 | 기존 AWS 자원 수동 배포로 전환 | 김민세 | REVIEW | 과거 Terraform 초안은 폐기; 실제 배포는 BE-MS-05 |
+| BASE-06 | 크롤러·JSON 임베딩·API 코사인 검색 | 김민세 | REVIEW | MySQL 로컬 검증, 실제 RDS·Bedrock 수집은 미검증 |
 | BASE-07 | 돈드림 전용 설계·프론트·백엔드·실행·검증 스킬 7종 | 김민세 | DONE | Kiro skill resource 연결, 필수 목록·참조 검사와 `npm run check:skills` 통과 |
 | BASE-08 | 프론트 React·TypeScript·Vite 전환 | 김민세 | DONE | `/`·`/app/` React 진입점, ESLint·타입 검사·컴포넌트/규칙 테스트·Vite build 통과 |
 | BASE-09 | 모노레포 책임 경계 재설계·마이그레이션 | 김민세 | DONE | `apps/`, `services/`, `database/`, `infrastructure/`, `tooling/` 구조와 경계 검사·계약 테스트·문서 반영 |
@@ -26,9 +33,9 @@
 
 | ID | 담당 | 상태 | 완료 기준 |
 |---|---|---|---|
-| FE-MS-01 | 김민세 | DONE | Figma 대화·응답별 필터·상세·계정 UI, 단계 API/오프라인 연결. npm run verify 및 Chrome 390/768/1440px 검증 통과. 증거: progress/s3min141.md의 최종 인계. 실 인증·저장은 후속 게이트 유지 |
+| FE-MS-01 | 김민세 | DONE | Figma 대화·응답별 필터·상세·계정 UI, 단계 API/오프라인 연결. npm run verify 및 Chrome 390/768/1440px 검증 통과. 증거: progress/s3min141.md의 최종 인계. 해커톤에서는 계정 UI·인증·저장 제외 |
 
-초기 장식형 랜딩은 제거하고 동일 토큰의 간결한 소개·체험 진입 화면으로 교체한다. `/` 소개와 `/app/` 서비스라는 과목 필수 정적 라우팅은 유지한다. 실 Cognito·프로필 저장은 BE-MS-02 및 DB-05 의존성을 유지한다.
+초기 장식형 랜딩은 제거하고 동일 토큰의 간결한 소개·체험 진입 화면으로 교체한다. `/` 소개와 `/app/` 서비스라는 과목 필수 정적 라우팅은 유지한다. 로그인·프로필 저장은 해커톤 범위에서 제외한다.
 
 ## 0. 협업 준비
 
@@ -46,7 +53,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 | ID | P | 작업 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|
 | DES-01 | 0 | 화면 목록·정보 구조·브랜드 표기 확정 | DONE | 없음 | Figma v2에 10개 화면과 한글 `돈드림` 단독 표기 원칙 반영 |
-| DES-02 | 0 | 핵심 사용자 흐름과 3분 시연 동선 설계 | DONE | DES-01 | 정상 흐름, 로그인/게스트 분기, 6개 예외 흐름과 AI 경계 반영 |
+| DES-02 | 0 | 핵심 사용자 흐름과 3분 시연 동선 설계 | DONE | DES-01 | 정상 흐름, 게스트 직접 진입, 6개 예외 흐름과 AI 경계 반영 |
 | DES-03 | 0 | 데스크톱 저충실도 와이어프레임 | DONE | DES-02 | 1440px 10개 화면의 영역·정보 우선순위·CTA 확정 |
 | DES-04 | 0 | 모바일·반응형·상태 화면 와이어프레임 | DONE | DES-03 | 768px·390px 각 10개 화면과 8개 시스템 상태 반영 |
 | DES-05 | 0 | 디자인 토큰·컴포넌트·상호작용 승인 | DONE | DES-04 | 2026-12-07 김민세가 누적 대화·응답별 필터·상세 복귀의 세 기기 시안을 구현 기준으로 승인. 추가 디자인 개선은 작업별 PR에서 검토 |
@@ -59,13 +66,13 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 |---|---:|---|---|---|---|---|
 | ALG-01 | 0 | 추천 단계와 불변 규칙 확정 | 김민세 | DONE | 없음 | 기본정보→전체 후보→필요 항목 집계·재질문 방지→세 상태 판정→벡터 검색→상태 내 점수 정렬→AI 설명 순서와 “AI는 상태 변경 금지” 확정. 단계 API와 회귀 테스트는 6dd6bd5, 점수 구현은 ALG-04 |
 | ALG-02 | 0 | 자격 규칙 스키마 단일 원본화 | 한이소 | DONE | ALG-01, DB-02 | 프론트/백엔드 중복 규칙 제거, RDS 규칙을 API와 오프라인 fixture가 함께 사용 |
-| ALG-03 | 0 | pgvector 검색 임계값·중복 제거 설계 | 한이소 | DONE | ALG-01 | 혜택별 최대 2개 청크, 최고 유사도 유지, 임계값과 top-k를 설정 계약과 예시 행을 전민서에게 전달. SQL·실측은 DB-04 |
+| ALG-03 | 0 | API 코사인 검색 검색 임계값·중복 제거 설계 | 한이소 | DONE | ALG-01 | 혜택별 최대 2개 청크, 최고 유사도 유지, 임계값과 top-k를 설정 계약과 예시 행을 전민서에게 전달. SQL·실측은 DB-04 |
 | ALG-04 | 0 | 추천 점수와 동점 규칙 구현 | 한이소 | DONE | ALG-01, ALG-03 | 상태 우선순위를 침범하지 않는 0~100 점수, score breakdown, 안정적 tie-breaker 제공 |
 | ALG-05 | 0 | 정렬·필터 API 계약 확정 | 김민세 | DONE | ALG-01, DES-02 | 추천순/마감순/최근 확인순, 상태/분야/신청상태/기관 필터의 요청·응답·기본값 명세 |
 | ALG-06 | 0 | 추천 golden set·회귀 테스트 | 한이소 | DONE | ALG-04 | 최소 20개 프로필×질의 fixture, 상태·순위·필터·동점·검색 실패 테스트 |
 | ALG-07 | 0 | AI 설명 근거 계약 보강 | 김민세 | DONE | ALG-04 | Lambda 입력에 점수 근거와 고유 공식 청크만 포함, 상태·마감 왜곡 방지 테스트 |
 
-검증 근거는 [추천 API 계약](API.md#추천-결과-조회-계약-alg-0207), [22개 기대 결과](../services/api/tests/fixtures/ranking.csv), [DB 통합 테스트](../services/api/tests/test_postgres_integration.py), [설명 테스트](../services/ai-explainer/tests/core.test.mjs)에 기록했다.
+검증 근거는 [추천 API 계약](API.md#추천-결과-조회-계약-alg-0207), [22개 기대 결과](../services/api/tests/fixtures/ranking.csv), [DB 통합 테스트](../services/api/tests/test_mysql_integration.py), [설명 테스트](../services/ai-explainer/tests/core.test.mjs)에 기록했다.
 
 ### 목표 추천순 정의
 
@@ -78,14 +85,14 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 
 ## 3. 프론트엔드 — 김도영
 
-담당 범위: 랜딩, 앱 shell, 입력 폼, Cognito/게스트, 공통 스타일·반응형 기반.
+담당 범위: 랜딩, 앱 shell, 입력 폼, 게스트, 공통 스타일·반응형 기반.
 
 | ID | P | 작업 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|
 | FE-DY-01 | 0 | 선구현 공통 UI·입력 접근성 검수 | READY | DES-05 | 김민세 선구현을 검토하고 토큰·입력 안내·키보드·모바일 접근성을 보완. 실제 브라우저 검수 기록과 첫 PR 제출 |
 | FE-DY-02 | 0 | 간결한 소개 페이지 최종 검수 | BLOCKED | FE-DY-01 | 문제·가치·흐름·신뢰·CTA·팀 역할, 모바일/노트북 일치 |
 | FE-DY-03 | 0 | 대화 입력·수정·초기화 실서버 검수 | READY | DES-05, BE-MS-01 | step 계약의 question/results 분기, 누적 답·모름·답변 수정, 재시도·키보드 입력 검증 |
-| FE-DY-04 | 0 | Cognito 로그인·로그아웃·게스트 모드 UI | BLOCKED | DES-05, BE-MS-02 | PKCE callback, 만료·오류, 게스트 전환, 저장 여부 안내 |
+| FE-DY-04 | 0 | 게스트 대화·미저장 안내 검수 | READY | DES-05 | 로그인·계정 버튼 제거 확인, 새 대화 초기화·뒤로 가기 검증 |
 | FE-DY-05 | 1 | 공통 반응형·접근성 1차 검수 | BLOCKED | FE-DY-02, FE-DY-04 | 390/768/1440px, tab 순서, label, 대비, reduced motion 점검 기록 |
 
 ## 4. 프론트엔드 — 김누리한
@@ -104,11 +111,11 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 
 | ID | P | 작업 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|
-| DB-01 | 0 | PostgreSQL 마이그레이션 체계 확정 | READY | 없음 | 순서·재실행·rollback 원칙, schema version, 로컬/RDS 동일 실행 |
+| DB-01 | 0 | MySQL 마이그레이션 체계 확정 | READY | 없음 | 순서·재실행·rollback 원칙, schema version, 로컬/RDS 동일 실행 |
 | DB-02 | 0 | 혜택·규칙 스키마 제약 보강 | DONE | ALG-01 | rule JSON 검증, URL·날짜·상태·slug 제약과 잘못된 데이터 거부 테스트 |
 | DB-03 | 0 | 원문 버전·크롤링 실행 멱등성 보강 | BLOCKED | DB-01 | URL+hash 중복 방지, 실행 상태·오류·변경 이력, 재시도 안전성 |
-| DB-04 | 0 | pgvector 인덱스·혜택별 검색 쿼리 구현 | BLOCKED | DB-01, ALG-03 | HNSW, 혜택별 top chunk 중복 제거, EXPLAIN·지연시간 기록 |
-| DB-05 | 1 | 로그인 프로필·저장 혜택 개인정보 정책 반영 | READY | BE-MS-01 | 명시적 저장 동의, 최소 필드, 삭제 경로, guest 미저장 DB 테스트 |
+| DB-04 | 0 | MySQL JSON 청크·API 코사인 검색 실측 | READY | DB-01, ALG-03 | 최신 공식 문서·중복·top-k 계약 유지, 실 데이터 지연시간 기록 |
+| DB-05 | - | 회원 프로필·찜 저장 | 제외 | 해커톤 제한 | 로그인/회원 저장 구현하지 않음 |
 | DB-06 | 1 | 시드·백업·복구·성능 점검 | BLOCKED | DB-02, DB-04 | 공식 시드 검증, 백업/복구 재현, 발표 데이터량에서 쿼리 성능 기록 |
 
 ## 6. 백엔드 — 김민세
@@ -118,10 +125,10 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 | ID | P | 작업 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|
 | BE-MS-01 | 0 | OpenAPI 요청·응답·오류 계약 확정 | DONE | ALG-01, ALG-05 | recommend/filter/detail/evidence/AI/health 계약과 예시 fixture 및 동의 저장·삭제 계약 승인 (DB-05 입력) |
-| BE-MS-02 | 0 | Cognito·게스트 권한과 프로필 저장 정책 구현 | BLOCKED | DB-05 | JWT 검증, token_use/client 확인, 동의 기반 저장, guest 미저장 테스트 |
+| BE-MS-02 | 0 | 게스트 공개 API·미저장 경계 | REVIEW | 없음 | JWT·저장 경로 제거, 요청 스키마·saved:false 유지 |
 | BE-MS-03 | 0 | Lambda-Bedrock 호출·비용·오류 제어 보강 | READY | ALG-07 | timeout, token/input 제한, 동시성, 재시도 금지 범위, CloudWatch 지표 |
-| BE-MS-04 | 0 | Terraform plan·IAM 최소권한·비용 검토 | BLOCKED | AWS 권한 | 실제 plan 검토, 보안 그룹·secret·role·예상 비용 승인 |
-| BE-MS-05 | 0 | AWS 배포·GitHub Actions·실 URL 검증 | BLOCKED | BE-MS-02~04, INT-03 | 수동 승인 배포, vars/secrets, S3/EC2/RDS/Lambda/Cognito 실동작 |
+| BE-MS-04 | 0 | 기존 AWS 역할·RDS·네트워크 접근 확인 | BLOCKED | 실습 접근 | SafeRole/InstanceProfile, MySQL TLS·3306 제한, US Bedrock 권한 확인 |
+| BE-MS-05 | 0 | 허용 서비스 수동 배포·실 URL 검증 | BLOCKED | BE-MS-04, INT-03 | S3·Amplify·API Gateway·EC2·MySQL·Lambda 실동작, 자동 CI/CD 없음 |
 
 ## 7. 백엔드 — 한이소
 
@@ -141,9 +148,9 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 |---|---:|---|---|---|---|---|
 | INT-01 | 0 | DB↔추천 서비스 계약 통합 | 전민서 | BLOCKED | DB-04, BE-YS-04 | migration부터 추천 쿼리까지 docker compose 통합 테스트 |
 | INT-02 | 0 | API↔프론트 계약 통합 | 김민세 | BLOCKED | BE-MS-01, FE-DY-03, FE-NH-04 | fixture와 실제 API 응답 일치, 오류 코드별 화면 확인 |
-| INT-03 | 0 | 로컬 전체 E2E·오프라인 데모 검증 | 김민세 | BLOCKED | INT-01, INT-02, FE-DY-04, FE-NH-02, FE-NH-03 | 로그인·게스트 진입, 검색과 AI 성공·실패 및 오프라인 안내 검증. 서로 다른 두 추천 메시지에서 각각 필터 적용 → 카드 상세 → 공식 링크 확인 → 같은 메시지·카드 복귀 시 필터·포커스·스크롤 복원 확인 |
+| INT-03 | 0 | 로컬 전체 E2E·오프라인 데모 검증 | 김민세 | BLOCKED | INT-01, INT-02, FE-DY-04, FE-NH-02, FE-NH-03 | 게스트 진입, 검색과 AI 성공·실패 및 오프라인 안내 검증. 서로 다른 두 추천 메시지에서 각각 필터 적용 → 카드 상세 → 공식 링크 확인 → 같은 메시지·카드 복귀 시 필터·포커스·스크롤 복원 확인 |
 | INT-04 | 0 | 모바일·노트북·접근성 최종 검수 | 김도영 | BLOCKED | FE-DY-05, FE-NH-05, INT-03 | 390/768/1440px와 키보드·스크린리더 핵심 흐름 기록 |
-| INT-05 | 0 | AWS 라이브 경계 검증 | 김민세 | BLOCKED | BE-MS-05 | CloudFront→EC2→RDS→Lambda→Bedrock 및 crawler timer 증거 |
+| INT-05 | 0 | AWS 라이브 경계 검증 | 김민세 | BLOCKED | BE-MS-05 | Amplify→API Gateway→EC2→RDS→Lambda→Bedrock 및 crawler timer 증거 |
 | INT-06 | 0 | 3분 데모 시나리오·포스터·QR | 김민세 | BLOCKED | INT-04, INT-05 | 실제 리허설, QR 새 브라우저 확인, 발표 역할 배정 |
 | INT-07 | 0 | 장애 대비 백업 시연본 | 김누리한 | BLOCKED | INT-03 | 오프라인 데모 빌드, 주요 화면 캡처/녹화, 복구 안내 |
 

@@ -11,11 +11,6 @@ export class ApiError extends Error {
 }
 
 
-function authorizationHeaders(): Record<string, string> {
-  const token = sessionStorage.getItem("campusFitAccessToken");
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
-
 async function postJson<T>(path: string, payload: unknown): Promise<T | null> {
   const config = window.CAMPUS_FIT_CONFIG ?? {};
   if (!config.apiBaseUrl) return null;
@@ -23,8 +18,7 @@ async function postJson<T>(path: string, payload: unknown): Promise<T | null> {
     method: "POST",
     signal: AbortSignal.timeout(20000),
     headers: {
-      "Content-Type": "application/json",
-      ...authorizationHeaders()
+      "Content-Type": "application/json"
     },
     body: JSON.stringify(payload)
   });

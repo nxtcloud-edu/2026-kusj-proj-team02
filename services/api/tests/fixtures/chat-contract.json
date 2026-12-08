@@ -410,7 +410,7 @@
           "sort": "recommended",
           "filters": {},
           "searchStatus": "not_requested",
-          "source": "rds-pgvector",
+          "source": "rds-mysql",
           "saved": false
         }
       }
