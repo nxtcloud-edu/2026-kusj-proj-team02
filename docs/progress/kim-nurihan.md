@@ -42,7 +42,7 @@
 - 테스트 우선: `ConversationResults.filters.test.tsx` 3건을 추가했다. 수정 전 서버 category filter가 4건으로 보이고 전체 초기화 버튼이 없어 2건이 의도대로 실패했다. 수정 후 서버 filter/sort 반영, 네 필터와 정렬 조합, 독립적 전체 초기화, 세 정렬 선택지를 통과한다.
 - 검증(실행함): `npm run verify` exit 0(Web 28·Lambda 10), API 31(DB 통합 3 skip), crawler 2, `git diff --check` 통과. `~/tools/browser-check/check-filters.cjs`에서 최신 `/api/chat` 결과 계약을 모의해 production build를 Chromium 390/768/1440px에서 검수했다. 네 필터·마감 임박순 조합 1건, active chip 5개, 전체 초기화 4건, 가로 넘침·페이지 오류 0으로 33/33 통과.
 - 현재 Git: `feat/fe-nh-02-filters` 로컬 작업. 다른 팀원 브랜치를 이 브랜치에 병합하지 않았다. FE-NH-04 Draft PR #17과 같은 `ConversationResults` 파일을 다루므로 push·PR 직전에 main 대비 merge-tree로 충돌 여부를 확인한다.
-- 재개 지점: 변경을 커밋하고 원격 main과 충돌이 없으면 FE-NH-02 PR을 main 대상으로 연다. 이후 FE-NH-03을 시작한다.
+- 재개 지점: PR #18(`https://github.com/what-is-team-name/minse-tv/pull/18`, base `main`)을 열었고 CI `verify`·`terraform`이 성공했다. 리뷰어 `s3min141` 요청 완료. 작업표의 FE-NH-02를 `REVIEW`로 전환했으며, 사용자 지시에 따라 다음 작업은 시작하지 않는다.
 
 ### 12월 7일 승인 전 기록 (현재 배정을 대체하지 않는 과거 기록)
 
