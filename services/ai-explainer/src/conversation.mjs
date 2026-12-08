@@ -1,7 +1,9 @@
+import { CONVERSATION_MAX_INPUT_CHARS, INTERPRET_MAX_OUTPUT_TOKENS } from "./limits.mjs";
+
 // The model proposes exactly one typed operation. FastAPI owns execution.
 export function buildConversationRequest(payload) {
   if (typeof payload.message !== "string" || !payload.message.trim() || payload.message.length > 1000
-      || !payload.schema || !Array.isArray(payload.catalog) || JSON.stringify(payload).length > 30000) {
+      || !payload.schema || !Array.isArray(payload.catalog) || JSON.stringify(payload).length > CONVERSATION_MAX_INPUT_CHARS) {
     throw new Error("invalid conversation payload");
   }
   return {
@@ -25,7 +27,7 @@ export function buildConversationRequest(payload) {
       name: "interpret_turn", description: "허용된 대화 의도와 사용자가 명시한 조건만 제안합니다. 실행은 서버가 검증합니다.",
       inputSchema: { json: payload.schema },
     } }] },
-    inferenceConfig: { maxTokens: 1200, temperature: 0 },
+    inferenceConfig: { maxTokens: INTERPRET_MAX_OUTPUT_TOKENS, temperature: 0 },
   };
 }
 
