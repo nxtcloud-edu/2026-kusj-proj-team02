@@ -95,3 +95,7 @@ npm run test:lambda
 - 모델 없이 API의 action=continue/confirm으로 선택형 흐름을 확인할 수 있다. 모델 호출 실패는 fallback이며 DB 503과 다르다.
 - `apiBaseUrl` 미설정은 명시적 오프라인 시연이다. 자연어 이해 성공으로 간주하지 않는다.
 - 게스트 원문·조건·토큰을 로그에 남기지 않는다. 새 env/서버/MCP 의존성은 없다.
+
+### 예시 답변 설계와 구현 구분
+
+현재 continue 기반 구조화 입력은 CHAT-01 구현 이력이다. 최신 설계는 모델이 반환한 question.suggestedReplies를 배지로 선택해 입력 초안을 채운 뒤 message로 전송한다. CHAT-04에서 생성 실패/해석 실패를 구분하고, API 계약·클라이언트·Lambda fixture를 함께 갱신한다. 현재 테스트 통과는 새 배지 기능의 구현 증거가 아니다.

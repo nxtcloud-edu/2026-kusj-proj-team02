@@ -1,0 +1,785 @@
+{
+  "fileKey": "0Rn727TJHKxcOMELICz9gQ",
+  "exportedAt": "2026-12-08",
+  "sourceCommit": "429c72c",
+  "scope": "39 exported references; inventory includes all 69 frames",
+  "inventory": [
+    {
+      "key": "account",
+      "width": 390,
+      "nodeId": "73:329"
+    },
+    {
+      "key": "account",
+      "width": 768,
+      "nodeId": "70:253"
+    },
+    {
+      "key": "account",
+      "width": 1440,
+      "nodeId": "69:391"
+    },
+    {
+      "key": "profile",
+      "width": 390,
+      "nodeId": "73:564"
+    },
+    {
+      "key": "profile",
+      "width": 768,
+      "nodeId": "70:490"
+    },
+    {
+      "key": "profile",
+      "width": 1440,
+      "nodeId": "69:679"
+    },
+    {
+      "key": "api-error",
+      "width": 390,
+      "nodeId": "73:602"
+    },
+    {
+      "key": "api-error",
+      "width": 768,
+      "nodeId": "70:525"
+    },
+    {
+      "key": "api-error",
+      "width": 1440,
+      "nodeId": "69:720"
+    },
+    {
+      "key": "save-consent",
+      "width": 390,
+      "nodeId": "90:632"
+    },
+    {
+      "key": "save-consent",
+      "width": 768,
+      "nodeId": "90:1407"
+    },
+    {
+      "key": "save-consent",
+      "width": 1440,
+      "nodeId": "90:2279"
+    },
+    {
+      "key": "search-error",
+      "width": 390,
+      "nodeId": "90:728"
+    },
+    {
+      "key": "search-error",
+      "width": 768,
+      "nodeId": "90:1488"
+    },
+    {
+      "key": "search-error",
+      "width": 1440,
+      "nodeId": "90:2380"
+    },
+    {
+      "key": "data-error",
+      "width": 390,
+      "nodeId": "90:749"
+    },
+    {
+      "key": "data-error",
+      "width": 768,
+      "nodeId": "90:1509"
+    },
+    {
+      "key": "data-error",
+      "width": 1440,
+      "nodeId": "90:2405"
+    },
+    {
+      "key": "explanation-error",
+      "width": 390,
+      "nodeId": "90:770"
+    },
+    {
+      "key": "explanation-error",
+      "width": 768,
+      "nodeId": "90:1530"
+    },
+    {
+      "key": "explanation-error",
+      "width": 1440,
+      "nodeId": "90:2430"
+    },
+    {
+      "key": "start",
+      "width": 390,
+      "nodeId": "106:2"
+    },
+    {
+      "key": "start",
+      "width": 768,
+      "nodeId": "107:424"
+    },
+    {
+      "key": "start",
+      "width": 1440,
+      "nodeId": "107:1068"
+    },
+    {
+      "key": "income-question",
+      "width": 390,
+      "nodeId": "106:19"
+    },
+    {
+      "key": "income-question",
+      "width": 768,
+      "nodeId": "107:441"
+    },
+    {
+      "key": "income-question",
+      "width": 1440,
+      "nodeId": "107:1085"
+    },
+    {
+      "key": "conversation",
+      "width": 390,
+      "nodeId": "106:45"
+    },
+    {
+      "key": "conversation",
+      "width": 768,
+      "nodeId": "107:467"
+    },
+    {
+      "key": "conversation",
+      "width": 1440,
+      "nodeId": "107:1111"
+    },
+    {
+      "key": "filter-first",
+      "width": 390,
+      "nodeId": "106:242"
+    },
+    {
+      "key": "filter-first",
+      "width": 768,
+      "nodeId": "107:664"
+    },
+    {
+      "key": "filter-first",
+      "width": 1440,
+      "nodeId": "107:1308"
+    },
+    {
+      "key": "filter-followup",
+      "width": 390,
+      "nodeId": "106:319"
+    },
+    {
+      "key": "filter-followup",
+      "width": 768,
+      "nodeId": "107:741"
+    },
+    {
+      "key": "filter-followup",
+      "width": 1440,
+      "nodeId": "107:1385"
+    },
+    {
+      "key": "detail-scholarship",
+      "width": 390,
+      "nodeId": "106:396"
+    },
+    {
+      "key": "detail-scholarship",
+      "width": 768,
+      "nodeId": "107:818"
+    },
+    {
+      "key": "detail-scholarship",
+      "width": 1440,
+      "nodeId": "107:1462"
+    },
+    {
+      "key": "detail-work",
+      "width": 390,
+      "nodeId": "106:427"
+    },
+    {
+      "key": "detail-work",
+      "width": 768,
+      "nodeId": "107:849"
+    },
+    {
+      "key": "detail-work",
+      "width": 1440,
+      "nodeId": "107:1493"
+    },
+    {
+      "key": "detail-transport",
+      "width": 390,
+      "nodeId": "106:458"
+    },
+    {
+      "key": "detail-transport",
+      "width": 768,
+      "nodeId": "107:880"
+    },
+    {
+      "key": "detail-transport",
+      "width": 1440,
+      "nodeId": "107:1524"
+    },
+    {
+      "key": "detail-housing",
+      "width": 390,
+      "nodeId": "106:489"
+    },
+    {
+      "key": "detail-housing",
+      "width": 768,
+      "nodeId": "107:911"
+    },
+    {
+      "key": "detail-housing",
+      "width": 1440,
+      "nodeId": "107:1555"
+    },
+    {
+      "key": "loading",
+      "width": 390,
+      "nodeId": "122:136"
+    },
+    {
+      "key": "loading",
+      "width": 768,
+      "nodeId": "122:363"
+    },
+    {
+      "key": "loading",
+      "width": 1440,
+      "nodeId": "122:611"
+    },
+    {
+      "key": "grade-question",
+      "width": 390,
+      "nodeId": "122:159"
+    },
+    {
+      "key": "grade-question",
+      "width": 768,
+      "nodeId": "122:386"
+    },
+    {
+      "key": "grade-question",
+      "width": 1440,
+      "nodeId": "122:634"
+    },
+    {
+      "key": "region-question",
+      "width": 390,
+      "nodeId": "122:182"
+    },
+    {
+      "key": "region-question",
+      "width": 768,
+      "nodeId": "122:409"
+    },
+    {
+      "key": "region-question",
+      "width": 1440,
+      "nodeId": "122:657"
+    },
+    {
+      "key": "confirm",
+      "width": 390,
+      "nodeId": "174:140"
+    },
+    {
+      "key": "confirm",
+      "width": 768,
+      "nodeId": "174:589"
+    },
+    {
+      "key": "confirm",
+      "width": 1440,
+      "nodeId": "174:1059"
+    },
+    {
+      "key": "interpretation-error",
+      "width": 390,
+      "nodeId": "174:235"
+    },
+    {
+      "key": "interpretation-error",
+      "width": 768,
+      "nodeId": "174:684"
+    },
+    {
+      "key": "interpretation-error",
+      "width": 1440,
+      "nodeId": "174:1154"
+    },
+    {
+      "key": "question-examples",
+      "width": 390,
+      "nodeId": "174:273"
+    },
+    {
+      "key": "question-examples",
+      "width": 768,
+      "nodeId": "174:722"
+    },
+    {
+      "key": "question-examples",
+      "width": 1440,
+      "nodeId": "174:1192"
+    },
+    {
+      "key": "offline",
+      "width": 390,
+      "nodeId": "174:387"
+    },
+    {
+      "key": "offline",
+      "width": 768,
+      "nodeId": "174:836"
+    },
+    {
+      "key": "offline",
+      "width": 1440,
+      "nodeId": "174:1306"
+    }
+  ],
+  "images": [
+    {
+      "key": "account",
+      "nodeId": "73:329",
+      "file": "images/390/account.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 32031,
+      "sha256": "70af0faaa0d0b55b85de06fcdfd0dfac6d2899cbb4c1e8533fdc90a33480ba02"
+    },
+    {
+      "key": "profile",
+      "nodeId": "73:564",
+      "file": "images/390/profile.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 25330,
+      "sha256": "39597c7424fd2690ef71ca3272be80b85f55021d44516278d4330052472fa032"
+    },
+    {
+      "key": "api-error",
+      "nodeId": "73:602",
+      "file": "images/390/api-error.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 25570,
+      "sha256": "d5a430ffc3397b3c467007938640cec95ade19b42f40b2e273870e683db5849f"
+    },
+    {
+      "key": "save-consent",
+      "nodeId": "90:632",
+      "file": "images/390/save-consent.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 30044,
+      "sha256": "ca05ce2f2bfb41ba0a23f9aea4d522fe6fbf1a517e9a64f43266cbd99179a1fa"
+    },
+    {
+      "key": "search-error",
+      "nodeId": "90:728",
+      "file": "images/390/search-error.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 25064,
+      "sha256": "b788c62a97a518125ec063ff5f5d8c6250e490faf3bda1158c73ccbbbd5f6e46"
+    },
+    {
+      "key": "data-error",
+      "nodeId": "90:749",
+      "file": "images/390/data-error.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 24513,
+      "sha256": "5059bdd3b6dfae7af820827a317de55b661dc976855669d4bec59b1acd2b67ca"
+    },
+    {
+      "key": "explanation-error",
+      "nodeId": "90:770",
+      "file": "images/390/explanation-error.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 24576,
+      "sha256": "17a4b161193735b9bb49f58d0d8e71f7ce09a8a65ebd5219ac3a12220a084d23"
+    },
+    {
+      "key": "start",
+      "nodeId": "106:2",
+      "file": "images/390/start.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 28325,
+      "sha256": "d4f97abd290da848df8d083d32fa45f33ea13c4620fbf681d2668ea1be2cbc50"
+    },
+    {
+      "key": "start",
+      "nodeId": "107:424",
+      "file": "images/768/start.png",
+      "width": 768,
+      "height": 1024,
+      "sourceWidth": 768,
+      "sourceHeight": 1024,
+      "bytes": 32782,
+      "sha256": "aee110ee68aaf5b6d190f6aec0368cea5054164b2731529e5e903b8443aa673a"
+    },
+    {
+      "key": "start",
+      "nodeId": "107:1068",
+      "file": "images/1440/start.png",
+      "width": 1440,
+      "height": 940,
+      "sourceWidth": 1440,
+      "sourceHeight": 940,
+      "bytes": 36270,
+      "sha256": "471994979167ccf74a3cf9ad1e9a8938be7d62cfc294c622662de9e295dee096"
+    },
+    {
+      "key": "income-question",
+      "nodeId": "106:19",
+      "file": "images/390/income-question.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 46009,
+      "sha256": "f014f1c6b0c1e2c2ac2abb96f428ddab524413ea35ae2e47411497cda0573813"
+    },
+    {
+      "key": "conversation",
+      "nodeId": "106:45",
+      "file": "images/390/conversation.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 50797,
+      "sha256": "f5efb1abfdfc9640844e8bc3f480534c29e9c9a1553d4369a160fb21d17173dd"
+    },
+    {
+      "key": "filter-first",
+      "nodeId": "106:242",
+      "file": "images/390/filter-first.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 37521,
+      "sha256": "d96eb80b9c3051e8f9895a406afd103c43ce205d8da347090ffdb1d0915c63e3"
+    },
+    {
+      "key": "filter-first",
+      "nodeId": "107:664",
+      "file": "images/768/filter-first.png",
+      "width": 768,
+      "height": 1024,
+      "sourceWidth": 768,
+      "sourceHeight": 1024,
+      "bytes": 45800,
+      "sha256": "f2f3acf631e64ac31aae541a3f7940f9e0feaded7f96242046443658f6afe3cb"
+    },
+    {
+      "key": "filter-first",
+      "nodeId": "107:1308",
+      "file": "images/1440/filter-first.png",
+      "width": 1440,
+      "height": 940,
+      "sourceWidth": 1440,
+      "sourceHeight": 940,
+      "bytes": 49191,
+      "sha256": "132fc670d9c91aa200debdfe9ba1744c9338c8b2d473abee008e0ce812a1de41"
+    },
+    {
+      "key": "filter-followup",
+      "nodeId": "106:319",
+      "file": "images/390/filter-followup.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 37521,
+      "sha256": "d96eb80b9c3051e8f9895a406afd103c43ce205d8da347090ffdb1d0915c63e3"
+    },
+    {
+      "key": "detail-scholarship",
+      "nodeId": "106:396",
+      "file": "images/390/detail-scholarship.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 53047,
+      "sha256": "79526178c08fcf14cc93fcf7a8fb7ce4c26603f37657d44eb64db69919ca4b66"
+    },
+    {
+      "key": "detail-work",
+      "nodeId": "106:427",
+      "file": "images/390/detail-work.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 53781,
+      "sha256": "d8be8d71f780acde75786b4a73eacef0dc6dccf68e7cbbd84db47a9bbad1a6c2"
+    },
+    {
+      "key": "detail-transport",
+      "nodeId": "106:458",
+      "file": "images/390/detail-transport.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 51209,
+      "sha256": "3ea0c9330fad17cbacc223ed4bb99aa3364d7cf1d387362472400601311157d6"
+    },
+    {
+      "key": "detail-transport",
+      "nodeId": "107:880",
+      "file": "images/768/detail-transport.png",
+      "width": 768,
+      "height": 1024,
+      "sourceWidth": 768,
+      "sourceHeight": 1024,
+      "bytes": 55693,
+      "sha256": "a916aa459458ce5516b78cef3b084e774032f349182752d99b415fca1961ffb1"
+    },
+    {
+      "key": "detail-transport",
+      "nodeId": "107:1524",
+      "file": "images/1440/detail-transport.png",
+      "width": 1440,
+      "height": 940,
+      "sourceWidth": 1440,
+      "sourceHeight": 940,
+      "bytes": 46585,
+      "sha256": "96e0bebdb21f23499dab98339a24b8c95bc465b116f5879312c071e9e2aa4b5a"
+    },
+    {
+      "key": "detail-housing",
+      "nodeId": "106:489",
+      "file": "images/390/detail-housing.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 54298,
+      "sha256": "4cf2be12650687bfb65b8bf5ea446c3f6dcea8e0aa4fb2771ad01a2b5a50376b"
+    },
+    {
+      "key": "loading",
+      "nodeId": "122:136",
+      "file": "images/390/loading.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 26832,
+      "sha256": "7187e725f37432bf740af295f77b5515dc4a8a6efcb1d83114a65420ae831a14"
+    },
+    {
+      "key": "grade-question",
+      "nodeId": "122:159",
+      "file": "images/390/grade-question.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 53194,
+      "sha256": "5987fd1f3b4e0cbe1e581eabcb13c51c00288030303549cb28ebec9f1acb4010"
+    },
+    {
+      "key": "region-question",
+      "nodeId": "122:182",
+      "file": "images/390/region-question.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 53621,
+      "sha256": "c9914c1a62a55cfa8549ae362faebfc91a4a37835d5f84dc54ffec79412dddff"
+    },
+    {
+      "key": "region-question",
+      "nodeId": "122:409",
+      "file": "images/768/region-question.png",
+      "width": 768,
+      "height": 1024,
+      "sourceWidth": 768,
+      "sourceHeight": 1024,
+      "bytes": 69294,
+      "sha256": "20fac0541c92f6076e6a170e3c84cd66b8c48f648cd07fb9d5ab702f239b6bfc"
+    },
+    {
+      "key": "region-question",
+      "nodeId": "122:657",
+      "file": "images/1440/region-question.png",
+      "width": 1440,
+      "height": 940,
+      "sourceWidth": 1440,
+      "sourceHeight": 940,
+      "bytes": 69365,
+      "sha256": "cf4a48bd433ec024e3cb5d3624277212caff9048ad61d6062f1fc2382c3301a2"
+    },
+    {
+      "key": "confirm",
+      "nodeId": "174:140",
+      "file": "images/390/confirm.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 26108,
+      "sha256": "5178f531416f9e5fe126a293fb1a3b4ee61bab2a8439c4ed7f3c866fa9ba8c19"
+    },
+    {
+      "key": "confirm",
+      "nodeId": "174:589",
+      "file": "images/768/confirm.png",
+      "width": 768,
+      "height": 1024,
+      "sourceWidth": 768,
+      "sourceHeight": 1024,
+      "bytes": 29500,
+      "sha256": "e059b184fd25d0f850ee88d497a748464a1b48e376d1be42ae7f7ba93414d726"
+    },
+    {
+      "key": "confirm",
+      "nodeId": "174:1059",
+      "file": "images/1440/confirm.png",
+      "width": 1440,
+      "height": 1000,
+      "sourceWidth": 1440,
+      "sourceHeight": 1000,
+      "bytes": 33125,
+      "sha256": "27ed378eb0ed0c11620d30ffa9e6419add15932518b06927708663d4daa74b8a"
+    },
+    {
+      "key": "interpretation-error",
+      "nodeId": "174:235",
+      "file": "images/390/interpretation-error.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 29882,
+      "sha256": "6b3dfe0724c79f5b0da98fe80f0f43e1be4660cd294772c775acc0e922d22197"
+    },
+    {
+      "key": "question-examples",
+      "nodeId": "174:273",
+      "file": "images/390/question-examples.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 29721,
+      "sha256": "2c72f00bfdae1f5a0d45b5b077824ec4c5e5cdeb68e65b4c323bfd862fd92dca"
+    },
+    {
+      "key": "question-examples",
+      "nodeId": "174:722",
+      "file": "images/768/question-examples.png",
+      "width": 768,
+      "height": 1024,
+      "sourceWidth": 768,
+      "sourceHeight": 1024,
+      "bytes": 33251,
+      "sha256": "610398d58bf4dd85ea21835bd21374241df890152185fc7b889cd7a108c46365"
+    },
+    {
+      "key": "question-examples",
+      "nodeId": "174:1192",
+      "file": "images/1440/question-examples.png",
+      "width": 1440,
+      "height": 1000,
+      "sourceWidth": 1440,
+      "sourceHeight": 1000,
+      "bytes": 37175,
+      "sha256": "bd6e366e58b6a5a5acbaa111b7fc5bddd52cc11c8a22087f43f59b81179f163f"
+    },
+    {
+      "key": "offline",
+      "nodeId": "174:387",
+      "file": "images/390/offline.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 28875,
+      "sha256": "9af49653bd617508d1e0b5334cd4e9aba5064948d897dbaf62afacb8005b92e9"
+    },
+    {
+      "key": "result-content",
+      "nodeId": "106:52",
+      "file": "images/components/result-content.png",
+      "width": 354,
+      "height": 906,
+      "sourceWidth": 354,
+      "sourceHeight": 906,
+      "bytes": 58191,
+      "sha256": "865daf99f05a183387217338a053bfe7a1c79ea0b036a62e9cfc10df0bf1db06",
+      "exportNote": "Exported a temporary top-level copy to include offscreen content; copy removed after export."
+    },
+    {
+      "key": "confirm-card",
+      "nodeId": "173:38",
+      "file": "images/components/confirm-card.png",
+      "width": 358,
+      "height": 192,
+      "sourceWidth": 358,
+      "sourceHeight": 192,
+      "bytes": 10157,
+      "sha256": "7455c4dabcc595e0806d3c46de3f1744af1f98ed6cdcd1fd1f7e1c8bcc853d5a"
+    },
+    {
+      "key": "composer",
+      "nodeId": "177:1106",
+      "file": "images/components/composer.png",
+      "width": 358,
+      "height": 70,
+      "sourceWidth": 358,
+      "sourceHeight": 70,
+      "bytes": 3567,
+      "sha256": "2b2016436c5caa147cc9016835c4922cf4f80e6b4babf4ae66b43281e08dc400"
+    },
+    {
+      "key": "tokens-components",
+      "nodeId": "76:73",
+      "file": "images/components/tokens-components.png",
+      "width": 1440,
+      "height": 2384,
+      "sourceWidth": 1440,
+      "sourceHeight": 2384,
+      "bytes": 173449,
+      "sha256": "f5af2654a8581153f840b7fcc3e03c56a5edbb0658e54dc3125f52623003d344"
+    }
+  ]
+}

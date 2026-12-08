@@ -17,6 +17,8 @@
 
 런타임 흐름과 소스 경계는 [아키텍처](docs/ARCHITECTURE.md), 구조 변경 근거는 [리포지토리 아키텍처](docs/REPOSITORY_ARCHITECTURE.md), 팀 개발 방법은 [개발 가이드](docs/DEVELOPMENT.md), HTTP 계약은 [API 명세](docs/API.md), AWS 절차는 [배포 문서](docs/DEPLOYMENT.md)를 확인하세요.
 
+Figma 없이 UI를 구현하려면 [로컬 디자인 구현 팩](docs/design/README.md)을 먼저 읽으세요. 화면 PNG 39개, 오프라인 갤러리, 반응형·상호작용·API 연결 기준을 포함합니다.
+
 ## 빠른 시작
 
 ### Web
@@ -99,3 +101,5 @@ Terraform은 EC2, ALB, RDS 등 과금 리소스를 생성합니다. 적용 전 p
 ### 현재 대화 구조
 
 React → `/api/chat` → FastAPI 대화 제어 → 기존 추천 엔진. 자연어 해석은 기존 Lambda/Bedrock의 제한된 도구 호출 1회로 처리합니다. 모델은 조건·의도를 제안하고 서버가 검증·실행합니다. MCP 서버·별도 에이전트 프레임워크는 추가하지 않습니다. [설계](docs/ARCHITECTURE.md) · [대화 계약](docs/API.md)
+
+질문별 예시 답변 배지는 승인된 후속 설계(CHAT-04)입니다. 모델이 공식 자료에 근거한 예시를 생성하고 서버가 검증하며, 사용자는 배지를 선택해 수정/전송하거나 직접 답합니다. 현재 런타임 구현과 [승인 계약](docs/API.md)을 구분해 확인하세요.
