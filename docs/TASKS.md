@@ -35,7 +35,7 @@
 | ID | P | 작업 | 담당 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|---|
 | COLLAB-01 | 0 | 팀원 GitHub 사용자명·조직 접근 확인 | 김민세 | DONE | 없음 | 5명 계정과 저장소 권한(admin 2명, write 3명)을 `docs/TEAM.md`에 기록·검증 |
-| COLLAB-02 | 0 | 담당 경로·브랜치·PR 규칙 공유 | 김민세 | IN_PROGRESS | COLLAB-01 | 각 팀원이 자신의 progress 파일로 세션을 시작하고 담당 READY 작업을 찾는지 확인 |
+| COLLAB-02 | 0 | 담당 경로·브랜치·PR 규칙 공유 | 김민세 | BLOCKED | COLLAB-01 | 시작 기준 문서와 명령은 게시했으나 실제 팀원 4명의 원격 브랜치·progress 착수 기록 확인 대기 |
 
 [12월 8일 시작표](TEAM.md#12월-8일-시작표)에 개인별 브랜치·첫 작업·착수 확인 절차를 정리했다. 네 팀원의 확인 후 COLLAB-02를 닫는다.
 
@@ -119,7 +119,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 |---|---:|---|---|---|---|
 | BE-MS-01 | 0 | OpenAPI 요청·응답·오류 계약 확정 | DONE | ALG-01, ALG-05 | recommend/filter/detail/evidence/AI/health 계약과 예시 fixture 및 동의 저장·삭제 계약 승인 (DB-05 입력) |
 | BE-MS-02 | 0 | Cognito·게스트 권한과 프로필 저장 정책 구현 | BLOCKED | DB-05 | JWT 검증, token_use/client 확인, 동의 기반 저장, guest 미저장 테스트 |
-| BE-MS-03 | 0 | Lambda-Bedrock 호출·비용·오류 제어 보강 | READY | ALG-07 | timeout, token/input 제한, 동시성, 재시도 금지 범위, CloudWatch 지표 |
+| BE-MS-03 | 0 | Lambda-Bedrock 호출·비용·오류 제어 보강 | IN_PROGRESS | ALG-07 | timeout, token/input 제한, 동시성, 재시도 금지 범위, CloudWatch 지표 |
 | BE-MS-04 | 0 | Terraform plan·IAM 최소권한·비용 검토 | BLOCKED | AWS 권한 | 실제 plan 검토, 보안 그룹·secret·role·예상 비용 승인 |
 | BE-MS-05 | 0 | AWS 배포·GitHub Actions·실 URL 검증 | BLOCKED | BE-MS-02~04, INT-03 | 수동 승인 배포, vars/secrets, S3/EC2/RDS/Lambda/Cognito 실동작 |
 
