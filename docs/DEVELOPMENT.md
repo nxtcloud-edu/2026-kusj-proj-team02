@@ -98,4 +98,4 @@ npm run test:lambda
 
 ### 예시 답변 설계와 구현 구분
 
-현재 continue 기반 구조화 입력은 CHAT-01 구현 이력이다. 최신 설계는 모델이 반환한 question.suggestedReplies를 배지로 선택해 입력 초안을 채운 뒤 message로 전송한다. CHAT-04에서 생성 실패/해석 실패를 구분하고, API 계약·클라이언트·Lambda fixture를 함께 갱신한다. 현재 테스트 통과는 새 배지 기능의 구현 증거가 아니다.
+현재 continue 기반 구조화 입력은 CHAT-01 구현 이력이다. 최신 설계는 모델이 반환한 question.suggestedReplies를 배지로 선택해 입력 초안을 채운 뒤 message로 전송한다. CHAT-04는 생성 실패/해석 실패를 구분하고, API 계약·클라이언트·Lambda fixture를 함께 검증한다. 새 배지의 실제 동작은 Lambda·API·Web 테스트와 브라우저 검증으로 확인한다.

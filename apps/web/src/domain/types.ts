@@ -60,11 +60,17 @@ export interface EvaluatedBenefit extends Benefit {
 
 export type ConversationProfile = Pick<Profile, "age" | "studentStatus" | "citizenship"> & Partial<Profile>;
 export type AdditionalField = Exclude<keyof Profile, "age" | "studentStatus" | "citizenship">;
+export interface SuggestedReply {
+  label: string;
+  text: string;
+}
+
 export interface ConversationQuestion {
   field: AdditionalField;
   prompt: string;
   benefitCount: number;
   canSkip: boolean;
+  suggestedReplies?: SuggestedReply[];
 }
 export type ConversationStep = { stage: "question"; question: ConversationQuestion } | ({ stage: "results" } & RecommendResponse);
 

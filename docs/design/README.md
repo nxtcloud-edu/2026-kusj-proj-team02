@@ -119,7 +119,7 @@
 | 서버 질문·허용 실행 | [conversation.py](../../services/api/src/dondream_api/services/conversation.py) |
 | 기존 Lambda | [services/ai-explainer](../../services/ai-explainer/) |
 
-CHAT-01의 대화·확인·추천은 구현돼 있다. **모델 생성 예시와 배지 렌더링은 CHAT-04 구현 예정**이다. 기존 `.answer-options`의 고정 선택지/줄바꿈 레이아웃을 그대로 복사하지 말고 새 배지 흐름으로 교체한다. 기존 React 19·TypeScript·Vite, API/Lambda 경계를 유지한다. 별도 에이전트 서버·상태 화면 라우터·DB 테이블은 필요 없다.
+CHAT-01의 대화·확인·추천과 CHAT-04의 모델 생성 예시·배지 렌더링이 구현돼 있다. 기존 `.answer-options`의 고정 선택지/줄바꿈 레이아웃을 그대로 복사하지 말고 서버가 검증한 배지 흐름을 유지한다. 기존 React 19·TypeScript·Vite, API/Lambda 경계를 유지한다. 별도 에이전트 서버·상태 화면 라우터·DB 테이블은 필요 없다.
 
 서버는 다음 질문을 결정한 후 기존 Lambda의 `suggest_answers`를 선택적으로 최대 1회 호출한다. 해석 호출과 합쳐 최대 2회가 될 수 있어 전체 요청 시간 예산을 나눠야 한다. 프론트 구현 편의를 위해 이 생성을 브라우저에서 호출하거나 모델 키를 클라이언트에 넣지 않는다. 전체 호출·근거 검증 계약은 API.md가 원본이다.
 

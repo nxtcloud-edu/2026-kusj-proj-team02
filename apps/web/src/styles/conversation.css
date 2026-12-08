@@ -30,8 +30,12 @@
 .chat-info p { margin-top: 10px; font-size: 14px; color: var(--muted); }
 .chat-info hr, .detail-content hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
 .offline-note { color: var(--muted); font-size: 12px; }
-.answer-options, .active-filters, .chip-options { display: flex; gap: 8px; flex-wrap: wrap; }
-.answer-options { justify-content: flex-end; margin-bottom: 8px; }
+.suggested-reply-block { display: flex; flex-direction: column; gap: 6px; max-width: 100%; margin-bottom: 8px; }
+.suggested-replies { display: flex; gap: 8px; max-width: 100%; overflow-x: auto; padding: 2px 2px 8px; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+.suggested-reply { flex: 0 0 auto; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--sky); color: var(--ink); font-size: 14px; line-height: 21px; white-space: nowrap; }
+.suggested-reply:hover { border-color: var(--blue); }
+.suggested-reply:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.active-filters, .chip-options { display: flex; gap: 8px; flex-wrap: wrap; }
 .chat-error { color: #a22f2f; padding: 10px; }
 .result-tools { display: flex; justify-content: space-between; align-items: center; margin: 16px 0; font-size: 14px; }
 .active-filters { margin-bottom: 8px; }
@@ -93,5 +97,3 @@
 .profile-review dt { color: var(--muted); }
 .profile-review dd { margin: 0; text-align: right; }
 .chat-response { white-space: pre-wrap; overflow-wrap: anywhere; }
-.manual-label { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 0; }
-.manual-label input { min-width: 0; }
