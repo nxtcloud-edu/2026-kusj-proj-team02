@@ -1,11 +1,15 @@
 import type {
   AiExplanationResponse,
+  ChatRequest,
+  ChatTurn,
   EvaluatedBenefit,
-  Profile,
-  RecommendResponse
+  Profile
 } from "../../domain/types";
 
-const config = window.CAMPUS_FIT_CONFIG ?? {};
+export class ApiError extends Error {
+  constructor(public status: number) { super(`API 요청 실패 (${status})`); }
+}
+
 
 function authorizationHeaders(): Record<string, string> {
   const token = sessionStorage.getItem("campusFitAccessToken");
@@ -13,9 +17,11 @@ function authorizationHeaders(): Record<string, string> {
 }
 
 async function postJson<T>(path: string, payload: unknown): Promise<T | null> {
+  const config = window.CAMPUS_FIT_CONFIG ?? {};
   if (!config.apiBaseUrl) return null;
   const response = await fetch(`${config.apiBaseUrl.replace(/\/$/, "")}${path}`, {
     method: "POST",
+    signal: AbortSignal.timeout(20000),
     headers: {
       "Content-Type": "application/json",
       ...authorizationHeaders()
@@ -23,12 +29,12 @@ async function postJson<T>(path: string, payload: unknown): Promise<T | null> {
     body: JSON.stringify(payload)
   });
 
-  if (!response.ok) throw new Error(`API 요청 실패 (${response.status})`);
+  if (!response.ok) throw new ApiError(response.status);
   return response.json() as Promise<T>;
 }
 
-export function requestRecommendations(profile: Profile, query = ""): Promise<RecommendResponse | null> {
-  return postJson<RecommendResponse>("/api/recommend", { profile, query });
+export function requestChat(request: ChatRequest): Promise<ChatTurn | null> {
+  return postJson<ChatTurn>("/api/chat", request);
 }
 
 export function requestAiExplanation(payload: {

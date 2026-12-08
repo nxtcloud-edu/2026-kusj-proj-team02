@@ -6,7 +6,7 @@
 |---|---|---|
 | EC2 | 필수 | FastAPI, 규칙 엔진, 크롤러, 벡터 검색 |
 | RDS | 필수 | PostgreSQL 16 + pgvector, private subnet |
-| Lambda | 필수 | EC2가 제공한 근거로 Bedrock 설명 호출 |
+| Lambda | 필수 | 제한된 자연어 해석·근거 선택. 실행·판정은 EC2가 통제 |
 | 자동 크롤링 | 필수 | 공식 URL allowlist, 변경 해시, 12시간 타이머 |
 | 벡터 DB | 필수 | 크롤링 원문의 자연어 검색에만 사용 |
 | 로그인 | 필수 | Cognito PKCE, 게스트 시연 병행 |
@@ -23,3 +23,5 @@
 ## 검증 원칙
 
 코드 존재와 실제 AWS 배포는 별개의 완료 조건이다. Terraform이 작성돼도 `validate/plan/apply`와 외부 URL 검증 전에는 인프라를 완료로 표시하지 않는다. 크롤러·pgvector·Cognito·Bedrock 역시 실제 RDS와 배포 환경을 통과하기 전까지 `REVIEW` 상태를 유지한다.
+
+2026-12-08 대화 전환은 기존 FastAPI·Lambda 안에서 처리한다. MCP 서버·AgentCore Gateway·범용 에이전트 프레임워크·대화 DB는 도입하지 않는다.

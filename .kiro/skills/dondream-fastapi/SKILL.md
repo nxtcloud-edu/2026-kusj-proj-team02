@@ -43,3 +43,7 @@ description: "돈드림의 FastAPI 요청·응답 모델, 라우터, Cognito 인
 4. `PYTHONPATH=services/api/src:services/crawler/src python -m unittest discover -s services/api/tests`와 관련 테스트를 실행한다.
 5. OpenAPI 예시와 프론트 fixture가 실제 응답과 일치하는지 확인한다.
 6. 실제 RDS·Cognito·Bedrock을 쓰지 못했으면 mock 통과와 라이브 미검증을 구분한다.
+
+## 자연어 대화 경계
+
+`/api/chat`은 조회 전용이다. 모델의 interpret_turn 요청을 domain/conversation.py로 검증한 뒤 services/conversation.py에서 허용 동작만 실행한다. 조건 변경은 발화 인용과 사용자 확인을 거친다. state/confirm은 인증 또는 저장 동의가 아니다. 신규 도구·DB 쓰기·임의 URL 호출을 프롬프트만으로 허용하지 않는다.

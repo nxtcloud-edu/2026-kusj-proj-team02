@@ -7,6 +7,9 @@ from .schemas import (
 )
 from ..services.ai_explanation import invoke_explainer
 from ..services.recommendations import conversation_step, recommend_benefits
+from ..domain.conversation import ChatRequest
+from ..services.conversation import chat
+from .schemas import ChatTurn
 
 router = APIRouter()
 READ_ERRORS = {
@@ -18,6 +21,15 @@ READ_ERRORS = {
 @router.get("/health", response_model=Health)
 def health() -> dict:
     return {"status": "ok", "service": "dondream-api"}
+
+
+@router.post("/api/chat", response_model=ChatTurn, response_model_exclude_none=True,
+             responses=READ_ERRORS, operation_id="chatTurn")
+def chat_turn(request: ChatRequest, _: str | None = Depends(optional_user)) -> dict:
+    try:
+        return chat(request)
+    except ConnectionError as exc:
+        raise HTTPException(status_code=503, detail="benefit database unavailable") from exc
 
 
 @router.post("/api/recommend", response_model=Recommendation, response_model_exclude_unset=True, responses=READ_ERRORS)

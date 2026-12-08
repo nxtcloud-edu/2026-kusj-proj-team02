@@ -65,3 +65,9 @@ ALG-01~07과 BE-MS-01이 반영된 백엔드 기준이다. [작업표](TASKS.md)
 ## 이전 검토 기록
 
 [ALG 구현 전 검토 원문](https://github.com/what-is-team-name/minse-tv/blob/55bdc0161482e699479dc56b522e95e89bf4067a/docs/PLAN_COMPLIANCE_REVIEW.md)은 당시 점수 부재, 중복 청크, 검색 장애 구분, 회귀 사례 부족을 기록한다. [ALG 구현 커밋](https://github.com/what-is-team-name/minse-tv/commit/0c67dde614f915a9ba10996ba3dc98452aa34264)과 [API 계약 커밋](https://github.com/what-is-team-name/minse-tv/commit/180a813ce7ab81395aa022632c8614881e853527)이 후속 변경이다.
+
+## 자연어 대화 후속 기준 · 2026-12-08
+
+ALG-01~07의 규칙·점수·검색 원칙은 유지한다. CHAT-01은 그 위에서 자연어 도구 요청을 검증한다. 원문 인용은 추출 근거 확인이며 의미 정확성 보장이 아니다. 확인 카드·범위 검증·허용 동작·서버 렌더링을 함께 사용한다. 모델이 반환한 상태/점수/URL/쓰기 명령은 스키마에 없다.
+
+회귀 검증은 `test_chat.py`, Lambda `conversation.test.mjs`, `AppPage.test.tsx`에서 조건 확인, 위조 도구·인용·범위, 0/false/unknown, 필터, 설명, 초기화·늦은 응답, 모델 장애 복구를 검사한다. 실제 Bedrock의 한국어 추출·도구 선택 정확도와 공격 발화 평가는 mock 검사와 별개다.

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { beginLogin, finishLoginFromCallback, isLoggedIn, logout } from "./cognito";
 
 export function useAuth() {
+  const [authError, setAuthError] = useState("");
   const [loggedIn, setLoggedIn] = useState(isLoggedIn);
 
   useEffect(() => {
@@ -10,7 +11,7 @@ export function useAuth() {
       .then(() => {
         if (active) setLoggedIn(isLoggedIn());
       })
-      .catch((error: unknown) => console.warn("Cognito 로그인 완료 처리에 실패했습니다.", error));
+      .catch(() => { if (active) setAuthError("로그인을 완료하지 못했어요. 다시 로그인하거나 게스트로 이용해주세요."); });
     return () => {
       active = false;
     };
@@ -21,10 +22,16 @@ export function useAuth() {
       logout();
       return;
     }
-    if (!await beginLogin()) {
-      window.alert("로컬 시연에서는 게스트 모드로 이용합니다. 배포 후 Cognito 로그인이 활성화됩니다.");
-    }
+    try {
+      if (!await beginLogin()) setAuthError("현재는 게스트로 이용할 수 있어요. 로그인 연결을 준비하고 있습니다.");
+    } catch { setAuthError("로그인 연결에 실패했어요. 다시 시도하거나 게스트로 이용해주세요."); }
   }, []);
 
-  return { loggedIn, handleAuth };
+  const continueAsGuest = () => {
+    sessionStorage.removeItem("campusFitAccessToken");
+    sessionStorage.removeItem("campusFitIdToken");
+    sessionStorage.removeItem("campusFitPkceVerifier");
+    setLoggedIn(false); setAuthError("");
+  };
+  return { loggedIn, handleAuth, authError, continueAsGuest };
 }

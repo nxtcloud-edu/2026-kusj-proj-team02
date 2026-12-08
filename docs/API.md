@@ -9,6 +9,37 @@
 - 인증: `Authorization: Bearer <Cognito access token>` 선택
 - 게스트 요청은 추천·AI 설명을 사용할 수 있지만 프로필을 저장하지 않는다.
 
+## `POST /api/chat` · 현재 웹의 대화 계약
+
+상태 없는 조회 API다. 요청 body에 사용자 ID·판정·URL·권한을 받지 않는다. 전체 대화 원문 대신 현재 발화와 확인된 조건만 전달한다.
+
+```json
+{"action":"message","message":"재학생이고 만 23세, 대한민국 국적이에요","state":{"profile":{},"query":"","sort":"recommended","filters":{}}}
+```
+
+- action: `message`(자연어 해석), `confirm`(화면에서 검토한 proposal 적용), `continue`(선택형으로 입력한 state에서 다음 단계).
+- message: 자연어 요청에서 필수, 공백 불가, 최대 1,000자. query는 300자 이하.
+- state: profile(부분 입력), query, sort, filters. 기본/추가 필드의 enum·범위는 단계 API와 동일하며 null은 미응답으로 취급한다. age는 정수 14~100, 모름을 지원하지 않는다. 기본 학적·국적은 unknown 가능.
+- 응답: `kind`, `state`, `message` 및 필요한 `question`, `proposal`, `recommendation`만 반환한다.
+
+| kind | 처리 |
+|---|---|
+| question | 기본 정보 또는 기존 규칙이 선정한 추가 질문. question.field/prompt/canSkip/benefitCount |
+| confirm | 기존 state 보존. proposal의 조건을 확인 카드에 표시하고 사용자가 확인하면 action=confirm으로 보냄 |
+| results | recommendation에 기존 결과·근거·정렬·필터 계약을 담음 |
+| message | 사용법·범위 밖 요청·대상 불명확 안내. 기존 조건 보존 |
+| fallback | 모델 장애·잘못된 도구/스키마/발화 인용. 기존 state와 현재 question 보존, 선택형 continue 또는 동일 발화 재시도 |
+
+confirm/continue는 인증·동의 증명이 아니다. 입력 조건에 따른 공개 혜택 조회만 수행하며 저장·삭제 API를 호출하지 않는다. 자연어 필터는 최신 결과를 새 응답으로 표시한다. 과거 응답의 필터·카드는 유지한다. 혜택 설명은 현재 규칙으로 재평가한 별도 응답이다.
+
+[재생 가능한 자연어 대화 fixture](../services/api/tests/fixtures/chat-contract.json)는 고정 모델 의도를 사용한 실제 HTTP 응답이며 API 테스트에서 게스트·로그인 사용자 모두 재생한다. 실제 모델 이해 품질의 증거는 아니다.
+
+### 서버 내부 모델 계약
+
+기존 Lambda에 task=interpret, message, state, question, 최소 catalog(id/name/category/provider), `TurnIntent` JSON schema를 전달한다. Bedrock은 `interpret_turn` 도구 1개만 요청할 수 있다. action은 recommend/explain/help/reset/out_of_scope, 조건 변경은 profile+quotes, 선택적으로 query/sort/filters/benefitId를 제안한다. 임의 도구명·추가 필드·잘못된 범위·발화에 없는 인용은 실행하지 않는다. 추출 조건은 사용자 확인까지 적용하지 않는다. 동작 결과는 서버가 직접 렌더링하므로 추가 생성 루프가 없다.
+
+오류: 401 인증 오류, 422 body 검증 오류, 503 카탈로그 장애. 모델 실패는 200 fallback이다. 모델은 15초, Lambda 호출은 연결 2초/읽기 18초 제한 및 자동 재시도 0회. 웹은 20초 제한을 유지한다. 전체 지연·동시성은 실 AWS에서 별도 실측한다.
+
 ## `GET /health`
 
 응답 `200`:
@@ -19,7 +50,7 @@
 
 ## `POST /api/recommend/step`
 
-대화용 조회 계약이다. 클라이언트는 현재 턴의 확인된 기본 정보와 누적 답변만 전달한다. 서버는 매 호출에서 현재 활성 공고 전체와 검토된 규칙을 읽는다. 서버 세션, 게스트 발화 저장, 로그인 프로필 자동 저장은 사용하지 않는다.
+결정론적 단계 조회 계약이다. 현재 웹은 `/api/chat`을 사용하고, 이 경로는 단계 계약 fixture·직접 조회에 유지한다. 클라이언트는 현재 턴의 확인된 기본 정보와 누적 답변만 전달한다. 서버는 매 호출에서 현재 활성 공고 전체와 검토된 규칙을 읽는다. 서버 세션, 게스트 발화 저장, 로그인 프로필 자동 저장은 사용하지 않는다.
 
 최초 요청 예시:
 

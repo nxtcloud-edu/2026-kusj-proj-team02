@@ -153,3 +153,14 @@ flowchart TD
 - Terraform: CI에서 fmt/init/validate
 
 실 AWS `plan/apply`, Cognito 로그인, Bedrock 호출, crawler 실수집은 계정 권한과 과금 리소스가 필요하므로 별도 라이브 검증 대상으로 유지한다.
+
+## 자연어 대화의 최소 배치
+
+- `services/api/src/dondream_api/domain/conversation.py`: 제한된 상태·요청·모델 의도 타입. AWS/DB/HTTP 의존성 없음.
+- `services/api/src/dondream_api/services/conversation.py`: 검증·조건 확인·동작 분기. 기존 recommendations를 호출한다.
+- `services/api/src/dondream_api/api/routes.py`, `schemas.py`: `/api/chat`와 공개 응답 계약.
+- `services/ai-explainer/src/conversation.mjs`: `interpret_turn` 정의/프롬프트와 단일 도구 응답 추출. 기존 Lambda 배포 사용.
+- `apps/web/src/pages/assessment/chatModel.ts`: 화면 라벨·선택지·명시적 오프라인 어댑터. 온라인 자연어 해석은 서버만 수행한다.
+- `AppPage.tsx`: 메시지·확인 카드·선택형 복구·탭 상태. 기존 ConversationResults/AccountView/Panel 재사용.
+
+별도 agent 런타임·MCP 서비스·범용 도구 레지스트리·shared 패키지는 만들지 않는다. API → services → domain/repositories 방향을 유지한다.

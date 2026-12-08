@@ -46,9 +46,9 @@ def rank_results(results: list[dict], query: str, today: date, sort="recommended
 
 
 def recommend_benefits(profile: dict, query: str, today: date | None = None, *,
-                      sort="recommended", filters=None) -> dict:
+                      sort="recommended", filters=None, catalog: list[dict] | None = None) -> dict:
     stamp = today or date.today()
-    results = [evaluate(item, profile, stamp) for item in load_catalog()]
+    results = [evaluate(item, profile, stamp) for item in (load_catalog() if catalog is None else catalog)]
     return rank_results(results, query, stamp, sort, filters)
 
 
@@ -64,9 +64,9 @@ QUESTIONS = {
 
 
 def conversation_step(profile: dict, query: str, today: date | None = None, *,
-                      sort="recommended", filters=None) -> dict:
+                      sort="recommended", filters=None, catalog: list[dict] | None = None) -> dict:
     stamp = today or date.today()
-    results = [evaluate(item, profile, stamp) for item in load_catalog()]
+    results = [evaluate(item, profile, stamp) for item in (load_catalog() if catalog is None else catalog)]
     needed = Counter()
     for item in results:
         if item["status"] == "ineligible":
