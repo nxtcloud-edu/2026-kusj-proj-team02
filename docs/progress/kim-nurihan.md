@@ -7,10 +7,10 @@
 
 ## 12월 8일 시작 작업
 
-- 배정 상태: REVIEW (PR #9 merged) · 김누리한(`HanTul`) · FE-NH-01 · 브랜치 `feat/fe-nh-01-result-cards` (`origin/main` f6ef06e 기준)
-- 작업: FE-NH-01 · 선구현 결과·필터·상세를 fixture/실 API와 대조하고 보완. AppPage 통합 담당
-- 브랜치: `feat/fe-nh-01-result-cards`
-- 검증: 세 상태·서류·마감·기관 링크를 확인하고 결과 UI 테스트 실행
+- 배정 상태: IN_PROGRESS (2026-12-08) · 김누리한(`HanTul`) · FE-NH-02 · 브랜치 `feat/fe-nh-02-filters` (`origin/main` 2b6eb8a 기준)
+- 작업: FE-NH-02 · 결과 메시지별 정렬·4개 필터·조합·건수·active chip·전체 초기화와 상태 보존 계약 대조·보완
+- 브랜치: `feat/fe-nh-02-filters`
+- 검증: filter/sort UI 테스트, 결과별 상태 복귀, Chromium 390/768/1440px
 - 시작 전: 김민세 선구현 브랜치 `feat/figma-frontend-preimplementation`의 main 통합 여부를 확인한다. 기존 화면 재구현 대신 검수·보완한다.
 - 시작: [팀 시작표](../TEAM.md#12월-8일-시작표)의 절차대로 최신 main에서 브랜치를 연 뒤 이 기록에 본인 이름·작업 ID·실제 브랜치를 남긴다.
 - 기준: [작업표](../TASKS.md), [개발 환경](../DEVELOPMENT.md), [API와 대화 예시](../API.md#프론트-인계용-대화-예시)
@@ -33,6 +33,16 @@
 - 현재 Git 상태: 브랜치 `feat/fe-nh-01-result-cards`, 커밋 `9c8f080`(작성자 `HanTul`)을 `origin/feat/fe-nh-01-result-cards`에 push함. `origin/main`(`f6ef06e`) 대비 충돌 없음(`git merge-tree`로 `feat/be-ms-03-bedrock-controls`·`feat/collab-02-team-start`와도 확인). PR 대상은 현재 개발 저장소인 `origin`(`what-is-team-name/minse-tv`)의 `main`으로 확정(사용자 확인, 2026-12-08; README의 `nxtcloud-edu/2026-kusj-proj-team02`는 이전 예정 기준 저장소). PR은 아직 열지 않음.
 - 인증: 이 서버 code-server의 `GIT_ASKPASS`가 `HanTul`(GitHub ID 150041766) 계정 자격을 제공해 HTTPS push가 동작함. 별도 SSH 키·토큰은 만들지 않았다. 커밋 정보는 이 저장소 로컬 설정(`user.name=HanTul`, `user.email=bluevenus02@gmail.com`)이며 전역 설정은 바꾸지 않았다.
 - 재개 지점: PR #9가 `main`에 병합되었고 CI verify·terraform이 통과했다. FE-NH-01은 `REVIEW`로 전환했으며, 다음 후보는 FE-NH-04다. 실 RDS·pgvector·Safari·스크린리더·실서버 화면 흐름은 후속 검증 범위다.
+
+### 2026-12-08 · FE-NH-02 진행 (작업 유형: 기능 검수·보완)
+
+- 목표·완료 조건: 서버 응답의 sort·filters를 화면에 반영하고, 결과 메시지별로 정렬 3개·필터 4개·조합·건수·active chip·전체 초기화를 제공한다. 필터 상태는 해당 응답 컴포넌트에만 남겨 다른 결과 메시지와 섞이지 않게 한다.
+- 계약·설계 대조: API 계약은 sort `recommended`/`deadline`/`verified`, filters `status`/`category`/`periodState`/`provider`의 AND 조합을 정의한다. 화면 필터는 그 응답의 UI 상태만 바꾸고 자연어 필터는 새 서버 응답을 만든다. 프로필·발화는 URL에 넣지 않는 설계를 유지했다.
+- 발견·보완: 기존 UI가 `response.sort`만 초기값으로 쓰고 `response.filters`를 무시해 서버가 적용한 조건의 chip·건수가 화면에 반영되지 않았다. `responseOptions`로 다섯 옵션을 초기화하고 활성 조건이 있을 때 결과 도구막대에 전체 초기화를 추가했다. 전체 초기화는 현재 응답의 로컬 옵션만 기본값으로 되돌린다.
+- 테스트 우선: `ConversationResults.filters.test.tsx` 3건을 추가했다. 수정 전 서버 category filter가 4건으로 보이고 전체 초기화 버튼이 없어 2건이 의도대로 실패했다. 수정 후 서버 filter/sort 반영, 네 필터와 정렬 조합, 독립적 전체 초기화, 세 정렬 선택지를 통과한다.
+- 검증(실행함): `npm run verify` exit 0(Web 28·Lambda 10), API 31(DB 통합 3 skip), crawler 2, `git diff --check` 통과. `~/tools/browser-check/check-filters.cjs`에서 최신 `/api/chat` 결과 계약을 모의해 production build를 Chromium 390/768/1440px에서 검수했다. 네 필터·마감 임박순 조합 1건, active chip 5개, 전체 초기화 4건, 가로 넘침·페이지 오류 0으로 33/33 통과.
+- 현재 Git: `feat/fe-nh-02-filters` 로컬 작업. 다른 팀원 브랜치를 이 브랜치에 병합하지 않았다. FE-NH-04 Draft PR #17과 같은 `ConversationResults` 파일을 다루므로 push·PR 직전에 main 대비 merge-tree로 충돌 여부를 확인한다.
+- 재개 지점: 변경을 커밋하고 원격 main과 충돌이 없으면 FE-NH-02 PR을 main 대상으로 연다. 이후 FE-NH-03을 시작한다.
 
 ### 12월 7일 승인 전 기록 (현재 배정을 대체하지 않는 과거 기록)
 
