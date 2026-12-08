@@ -164,3 +164,7 @@ flowchart TD
 - `AppPage.tsx`: 메시지·확인 카드·선택형 복구·탭 상태. 기존 ConversationResults/AccountView/Panel 재사용.
 
 별도 agent 런타임·MCP 서비스·범용 도구 레지스트리·shared 패키지는 만들지 않는다. API → services → domain/repositories 방향을 유지한다.
+
+### 예시 답변 배지의 변경 경계 (CHAT-04 예정)
+
+새 폴더·서비스를 만들지 않는다. 기존 Lambda의 suggest_answers → API services의 근거/후보 검증 → question.suggestedReplies → AppPage의 배지·입력 초안 상태로 연결한다. 질문 선정과 판정은 기존 서버 서비스에 유지한다. 현재 선택형 복구 UI는 별도 모드를 없애고 예시 선택/직접 입력으로 교체한다. 상세 계약은 [API.md](API.md)를 따른다.

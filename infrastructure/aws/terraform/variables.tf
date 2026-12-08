@@ -25,5 +25,5 @@ variable "bedrock_model_id" {
 }
 variable "github_repository" {
   type    = string
-  default = "what-is-team-name/minse-tv"
+  default = "nxtcloud-edu/2026-kusj-proj-team02"
 }
