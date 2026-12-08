@@ -45,7 +45,7 @@
 - 최신 원격 반영: CHAT-04가 AppPage·types·CSS를 바꾼 `origin/main` 44b2e70을 fetch해 로컬 `main`만 fast-forward했다. 이전 작업 브랜치에 main을 병합하지 않고, 코드 커밋 `cc2cb47`을 최신 기준의 새 `feat/fe-nh-04-ai-states`로 cherry-pick해 `d996676`으로 적용했다. 현재 새 예시 답변 UI와 AI 설명 상태 UI가 함께 존재한다.
 - 현재 검증: 최신 CHAT-04 기준에서 `npm run verify` exit 0(Web 27·Lambda 10), API 29(DB 통합 3 skip), crawler 2, `git diff --check` 통과.
 - 미검증·남은 위험: ① 실제 RDS·pgvector 카탈로그와 Lambda/Bedrock 성공·지연 ② Safari·실기기·스크린리더 ③ 실 배포 URL ④ 최신 CHAT-04 기준 전체 회귀 검증과 PR. 이 조건이 해소되기 전 FE-NH-04를 REVIEW/DONE으로 바꾸지 않는다.
-- 재개 지점: 최신 기준 전체 검증 후 PR을 생성하고 김민세 검토를 요청한다. 원격 점검은 작업 시작/단위 완료/push·PR 직전에 `~/tools/sync-check.sh`를 실행하고, 로컬 `main`만 fast-forward한다. 현재 브랜치에는 main을 병합하지 않는다.
+- 재개 지점: Draft PR #17(`https://github.com/what-is-team-name/minse-tv/pull/17`, base `main`)을 열었다. RDS 보안 그룹/VPC 경로와 AI Lambda 이름·권한이 준비되면 Draft를 해제하기 전에 실제 Lambda 성공·지연을 확인한다. 원격 점검은 작업 시작/단위 완료/push·PR 직전에 `~/tools/sync-check.sh`를 실행하고, 로컬 `main`만 fast-forward한다. 현재 브랜치에는 main을 병합하지 않는다.
 
 ### 12월 7일 승인 전 기록 (현재 배정을 대체하지 않는 과거 기록)
 
