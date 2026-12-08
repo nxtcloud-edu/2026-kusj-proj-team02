@@ -7,10 +7,10 @@
 
 ## 12월 8일 시작 작업
 
-- 배정 상태: REVIEW (PR #9 merged) · 김누리한(`HanTul`) · FE-NH-01 · 브랜치 `feat/fe-nh-01-result-cards` (`origin/main` f6ef06e 기준)
-- 작업: FE-NH-01 · 선구현 결과·필터·상세를 fixture/실 API와 대조하고 보완. AppPage 통합 담당
-- 브랜치: `feat/fe-nh-01-result-cards`
-- 검증: 세 상태·서류·마감·기관 링크를 확인하고 결과 UI 테스트 실행
+- 배정 상태: IN_PROGRESS (2026-12-08 재개) · 김누리한(`HanTul`) · FE-NH-04 · 브랜치 `feat/fe-nh-04-ai-states` (`origin/main` 44b2e70 기준)
+- 작업: FE-NH-04 · AI 설명 성공·로딩·실패·오프라인을 구분하고, 설명 오류에도 기존 판정·공식 링크를 보존하는지 검수·보완
+- 브랜치: `feat/fe-nh-04-ai-states`
+- 검증: AI 설명 상태 UI 테스트, Chromium 390/768/1440px, 제공 DB 읽기 전용 연결·실제 API 오류 경계 확인
 - 시작 전: 김민세 선구현 브랜치 `feat/figma-frontend-preimplementation`의 main 통합 여부를 확인한다. 기존 화면 재구현 대신 검수·보완한다.
 - 시작: [팀 시작표](../TEAM.md#12월-8일-시작표)의 절차대로 최신 main에서 브랜치를 연 뒤 이 기록에 본인 이름·작업 ID·실제 브랜치를 남긴다.
 - 기준: [작업표](../TASKS.md), [개발 환경](../DEVELOPMENT.md), [API와 대화 예시](../API.md#프론트-인계용-대화-예시)
@@ -31,8 +31,21 @@
 - 미검증: ① RDS·pgvector에 연결한 실제 API 응답(DB 서버 없음; fixture·서버 재생까지만) ② 실제 Safari·모바일 기기(Chromium에서만 확인; 포커스는 jsdom 테스트로 "클릭해도 포커스 없음" 조건 재현) ③ 스크린리더 ④ 서버 연결(`apiBaseUrl`) 모드의 화면 흐름(이번 브라우저 확인은 오프라인 시연 모드) ⑤ 768px 캡처의 육안 확인(자동 확인은 통과).
 - FE-NH-03 후보(이번 범위 밖): 근거의 수집일이 `2026-12-07T01:00:00Z` 원문 그대로 표시됨.
 - 현재 Git 상태: 브랜치 `feat/fe-nh-01-result-cards`, 커밋 `9c8f080`(작성자 `HanTul`)을 `origin/feat/fe-nh-01-result-cards`에 push함. `origin/main`(`f6ef06e`) 대비 충돌 없음(`git merge-tree`로 `feat/be-ms-03-bedrock-controls`·`feat/collab-02-team-start`와도 확인). PR 대상은 현재 개발 저장소인 `origin`(`what-is-team-name/minse-tv`)의 `main`으로 확정(사용자 확인, 2026-12-08; README의 `nxtcloud-edu/2026-kusj-proj-team02`는 이전 예정 기준 저장소). PR은 아직 열지 않음.
-- 인증: 이 서버 code-server의 `GIT_ASKPASS`가 `HanTul`(GitHub ID 150041766) 계정 자격을 제공해 HTTPS push가 동작함. 별도 SSH 키·토큰은 만들지 않았다. 커밋 정보는 이 저장소 로컬 설정(`user.name=HanTul`, `user.email=bluevenus02@gmail.com`)이며 전역 설정은 바꾸지 않았다.
+- 인증: 이 서버 code-server의 `GIT_ASKPASS`가 `HanTul`(GitHub ID 150041766) 계정 자격을 제공해 HTTPS push가 동작함. 별도 SSH 키·토큰은 만들지 않았다. 커밋 정보는 이 저장소 로컬 설정(`user.name=HanTul`, 이메일은 본인 GitHub 계정 이메일)이며 전역 설정은 바꾸지 않았다.
 - 재개 지점: PR #9가 `main`에 병합되었고 CI verify·terraform이 통과했다. FE-NH-01은 `REVIEW`로 전환했으며, 다음 후보는 FE-NH-04다. 실 RDS·pgvector·Safari·스크린리더·실서버 화면 흐름은 후속 검증 범위다.
+
+### 2026-12-08 · FE-NH-04 진행 (작업 유형: 기능 검수·보완)
+
+- 목표·완료 조건: AI 설명의 성공·로딩·Lambda 실패·DB 실패·오프라인을 구분한다. 설명 상태가 기존 결과의 판정, 카드, 공식 링크를 바꾸지 않으며, 390/768/1440px에서 가로 넘침·콘솔 오류 없이 동작하는지 확인한다.
+- 영향 경계: `ConversationResults.tsx`가 `/api/ai/explain` 계약을 소비한다. 상태·공식 URL은 서버 규칙 결과가 소유하며 AI 설명은 바꾸지 않는다. 공통 `Panel`, API 계약, DB 스키마는 수정하지 않았다.
+- 완료한 단위 1 · 테스트 우선: `ConversationResults.ai.test.tsx` 4건을 추가했다. 수정 전 로딩 안내·502·503·오프라인 구분 요구가 모두 실패하는 것을 확인한 뒤 구현했다. 현재는 로딩 중 중복 요청 차단·live status, 성공 후 카드 유지, Lambda 502의 규칙/링크 유지 안내와 재시도, DB 503의 별도 안내, 오프라인 요청 0건을 검증한다.
+- 완료한 단위 2 · UI 보완: `ExplanationState`로 idle/loading/success/offline/error를 명시한다. 502는 “쉬운 설명을 불러오지 못했어요”, 503은 “추천 데이터를 다시 확인할 수 없어요”로 구분한다. 실패·오프라인은 Figma 오류 상태처럼 정보 패널로 안내하되, 기존 카드·규칙 사유·기관 링크를 그대로 남긴다.
+- DB·실제 API 경계: 제공된 DB host는 사설 IP `172.31.0.133`으로 해석됐고 포트 5432 TCP와 읽기 전용 psycopg 연결이 timeout이었다. DB에 쓰기·마이그레이션은 하지 않았다. 임시 환경 변수로 로컬 FastAPI를 실행하면 `/health`는 200이고 `/api/recommend`·`/api/ai/explain`은 계약대로 503 `benefit database unavailable`을 반환했다. `http://127.0.0.1:4173` 검증 origin을 허용한 뒤 브라우저에서도 DB 503 상태를 확인했다. RDS 보안 그룹/VPC 경로가 열리고 Lambda 이름·권한이 준비되기 전까지 실 Lambda 성공·지연은 미검증이다.
+- 브라우저 검증: 저장소 밖 `~/tools/browser-check/check-ai-states.cjs`로 실제 production build와 Playwright Chromium을 사용했다. 390/768/1440px에서 계약 모의 200 성공·350ms 로딩·502 Lambda 실패·오프라인을 각각 확인하고, 390px에서 위 로컬 FastAPI DB 503까지 확인해 13/13 통과했다. 카드 수·판정 보존, 재시도 문구, 가로 넘침·콘솔 오류 0을 검사했다. 캡처는 `/tmp/nurihan-evidence/{390,768,1440}-ai-{success,502,offline}.png`, `390-ai-503-db.png`에 있다.
+- 최신 원격 반영: CHAT-04가 AppPage·types·CSS를 바꾼 `origin/main` 44b2e70을 fetch해 로컬 `main`만 fast-forward했다. 이전 작업 브랜치에 main을 병합하지 않고, 코드 커밋 `cc2cb47`을 최신 기준의 새 `feat/fe-nh-04-ai-states`로 cherry-pick해 `d996676`으로 적용했다. 현재 새 예시 답변 UI와 AI 설명 상태 UI가 함께 존재한다.
+- 현재 검증: 최신 CHAT-04 기준에서 `npm run verify` exit 0(Web 27·Lambda 10), API 29(DB 통합 3 skip), crawler 2, `git diff --check` 통과.
+- 미검증·남은 위험: ① 실제 RDS·pgvector 카탈로그와 Lambda/Bedrock 성공·지연 ② Safari·실기기·스크린리더 ③ 실 배포 URL ④ 최신 CHAT-04 기준 전체 회귀 검증과 PR. 이 조건이 해소되기 전 FE-NH-04를 REVIEW/DONE으로 바꾸지 않는다.
+- 재개 지점: 최신 기준 전체 검증 후 PR을 생성하고 김민세 검토를 요청한다. 원격 점검은 작업 시작/단위 완료/push·PR 직전에 `~/tools/sync-check.sh`를 실행하고, 로컬 `main`만 fast-forward한다. 현재 브랜치에는 main을 병합하지 않는다.
 
 ### 12월 7일 승인 전 기록 (현재 배정을 대체하지 않는 과거 기록)
 
