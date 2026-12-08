@@ -7,7 +7,7 @@
 
 ## 12월 8일 시작 작업
 
-- 배정 상태: IN_PROGRESS · 한이소 · BE-YS-03 · 2026-12-08 착수
+- 배정 상태: REVIEW · 한이소 · BE-YS-03 · 2026-12-08 착수
 - 작업: BE-YS-03 · 서버 규칙 엔진과 오프라인 판정의 경계를 같은 카탈로그·프로필·기준일로 비교하고 unknown·수동 심사·기간·hard rule 경계값을 고정한다.
 - 브랜치: `feat/be-ys-03-eligibility` (`origin/main` f6ef06e 기준)
 - 완료 조건: 서버·오프라인의 혜택별 `status`, `periodState`, `reasons`와 추가 질문의 `field`, `benefitCount`가 parity fixture에서 일치하고 API·웹·전체 검증 결과를 기록한다.
@@ -41,6 +41,6 @@
 - 서버와 오프라인 판정의 프로덕션 규칙에는 차이가 발견되지 않았다. parity fixture를 양쪽 테스트가 함께 사용하며 혜택별 `status`, `periodState`, `reasons`와 대화 단계 결과를 고정한다.
 - 검증 결과: 서버 관련 테스트 29건 중 26건 통과·PostgreSQL 통합 3건 skip, crawler 2건 통과, `npm run verify` 통과(Web 18건·Lambda 6건·build 포함), Web parity/typecheck 통과, `git diff --check` 통과.
 - 미검증: `TEST_DATABASE_URL`이 없어 실제 PostgreSQL/RDS의 활성 카탈로그와 snapshot 비교를 실행하지 못했다. 실 AWS·배포 환경은 이번 작업 범위가 아니다. 기준선은 `.venv`와 `npm ci`로 설치한 의존성에서 검증했다.
-- 현재 Git: `feat/be-ys-03-eligibility`, `origin/main` f6ef06e에서 시작. 변경은 아직 커밋·push하지 않았다.
-- 상태: `REVIEW`. PR 제출과 main 통합 전 팀 검토가 필요하다.
-- 다음 단계: 변경을 커밋하고 `feat/be-ys-03-eligibility`를 origin에 push한 뒤 main 대상 PR을 열어 검토를 요청한다.
+- 현재 Git: `feat/be-ys-03-eligibility`, 커밋 `5c17a20`을 origin에 push했다. PR [#11](https://github.com/what-is-team-name/minse-tv/pull/11)을 main 대상으로 열었다.
+- 상태: `REVIEW`. PR 제출 완료, main 통합 전 팀 검토가 필요하다.
+- 다음 단계: PR 리뷰 후 병합한다. `TEST_DATABASE_URL`이 제공되면 PostgreSQL/RDS catalog와 offline snapshot parity를 추가 확인한다.
