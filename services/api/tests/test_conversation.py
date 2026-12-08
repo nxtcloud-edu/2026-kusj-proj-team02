@@ -9,6 +9,7 @@ from dondream_api.main import create_app
 from dondream_api.services import recommendations as service
 
 CATALOG = Path(__file__).resolve().parents[3] / "apps/web/src/domain/benefits/catalog.json"
+PARITY_FIXTURE = Path(__file__).resolve().parents[3] / "apps/web/src/domain/eligibility/eligibility-parity.json"
 BASIC = {"age": 23, "studentStatus": "enrolled", "citizenship": "KR"}
 TODAY = date(2026, 12, 7)
 
@@ -59,3 +60,21 @@ class ConversationTests(unittest.TestCase):
             self.assertEqual(next(x for x in done["results"] if x["name"] == "K-패스")["status"], "ineligible")
             self.load.side_effect = RuntimeError("db down")
             self.assertEqual(post(BASIC).status_code, 503)
+
+    def test_server_matches_offline_question_parity_fixture(self):
+        fixture = json.loads(PARITY_FIXTURE.read_text(encoding="utf-8"))
+        for case in fixture["questionCases"]:
+            with self.subTest(case=case["name"]):
+                actual = service.conversation_step(
+                    case["profile"], "", date.fromisoformat(case["asOf"]), catalog=self.catalog,
+                )
+                expected = case["expected"]
+                self.assertEqual(actual["stage"], expected["stage"])
+                if expected["stage"] == "question":
+                    self.assertEqual(actual["question"]["field"], expected["field"])
+                    self.assertEqual(actual["question"]["benefitCount"], expected["benefitCount"])
+                    self.assertEqual(actual["question"]["canSkip"], expected["canSkip"])
+
+
+if __name__ == "__main__":
+    unittest.main()

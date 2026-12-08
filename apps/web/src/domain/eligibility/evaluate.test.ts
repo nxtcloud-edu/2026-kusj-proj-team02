@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { BENEFITS } from "../benefits/catalog";
 import { evaluateBenefit, evaluateBenefits, periodState } from "./evaluate";
-import type { Benefit, Profile } from "../types";
+import parityData from "./eligibility-parity.json";
+import type { Benefit, EligibilityReason, EligibilityStatus, PeriodState, Profile } from "../types";
 
 const today = new Date("2026-12-06T12:00:00+09:00");
 const profile: Profile = {
@@ -20,6 +21,22 @@ function benefitById(id: string): Benefit {
   if (!benefit) throw new Error(`${id} 혜택을 찾을 수 없습니다.`);
   return benefit;
 }
+
+type ParityExpected = {
+  status: EligibilityStatus;
+  periodState: PeriodState;
+  reasons?: EligibilityReason[];
+};
+type ParityFixture = {
+  resultCases: Array<{
+    name: string;
+    asOf: string;
+    profile: Profile;
+    expected: Record<string, ParityExpected>;
+  }>;
+};
+
+const parityFixture = parityData as ParityFixture;
 
 describe("자격 규칙 엔진", () => {
   test("시연 프로필은 K-패스 지원 가능이다", () => {
@@ -50,5 +67,20 @@ describe("자격 규칙 엔진", () => {
 
   test("상시 혜택은 신청 가능 기간이다", () => {
     expect(periodState({ type: "always", label: "상시" }, today)).toBe("open");
+  });
+
+  test("서버와 오프라인 판정은 같은 parity fixture에서 일치한다", () => {
+    for (const parityCase of parityFixture.resultCases) {
+      const asOf = new Date(`${parityCase.asOf}T12:00:00Z`);
+      for (const [benefitId, expected] of Object.entries(parityCase.expected)) {
+        const actual = evaluateBenefit(benefitById(benefitId), parityCase.profile, asOf);
+        const projection: ParityExpected = {
+          status: actual.status,
+          periodState: actual.periodState,
+          ...(expected.reasons ? { reasons: actual.reasons } : {})
+        };
+        expect(projection, `${parityCase.name} / ${benefitId}`).toEqual(expected);
+      }
+    }
   });
 });

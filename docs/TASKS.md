@@ -131,7 +131,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 |---|---:|---|---|---|---|
 | BE-YS-01 | 0 | 공식 출처별 crawler adapter 분리 | BLOCKED | DB-03 | 한국장학재단·복지로·K-패스별 본문 선택자, 공통 fallback, fixture 테스트 |
 | BE-YS-02 | 0 | 청크·임베딩 파이프라인 멱등성 구현 | BLOCKED | DB-03 | 변경 문서만 재임베딩, chunk 버전, 실패 재시도, 비용·건수 로그 |
-| BE-YS-03 | 0 | 자격 판정 엔진 단일 원본 구현 | READY | ALG-02 | unknown/manual/period/hard rule 처리와 경계값 테스트 |
+| BE-YS-03 | 0 | 자격 판정 엔진 단일 원본 구현 | REVIEW | ALG-02 | unknown/manual/period/hard rule 처리와 경계값 테스트 |
 | BE-YS-04 | 0 | 벡터 검색·추천 점수·필터 서비스 구현 | BLOCKED | ALG-03~05, DB-04 | 중복 없는 evidence, score breakdown, stable sort, 필터 조합 API |
 | BE-YS-05 | 1 | 크롤러·추천 관측성과 장애 격리 | BLOCKED | BE-YS-02, BE-YS-04 | crawl_runs, 로그, 검색 실패 시 규칙 결과 유지, 알람 기준·통합 테스트 |
 
