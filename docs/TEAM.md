@@ -29,6 +29,21 @@
 2. 각자 진행 기록에 **이름 · 작업 ID · 실제 브랜치**를 남기고 해당 작업을 IN_PROGRESS로 바꾼다. 첫 PR은 main을 대상으로 열고 변경 범위와 검증 결과를 적는다. 공통 계약 변경은 소비자와 김민세가 함께 검토한다.
 3. 김민세는 네 사람의 기록 또는 회의 중 직접 확인한 결과를 대조한다. 네 명 모두 자신의 작업과 브랜치를 확인하면 COLLAB-02를 DONE으로 바꾼다.
 
+### COLLAB-02 현재 착수 기준
+
+- 현재 기준 브랜치는 `main`의 `f6ef06e`이며 `origin/main`과 동일하다.
+- `apps/`와 `services/`의 선구현 코드는 현재 `main`에 이미 들어와 있다. 원격 `feat/figma-frontend-preimplementation`은 현재 `main`과 앱·서비스 코드가 같고, 이전 문서·디자인 팩을 가리키는 오래된 브랜치다. 이 브랜치를 다시 병합하지 않는다.
+- 기준선 검증은 `npm ci && npm run verify`, API 27건(통합 DB 3건 skip), crawler 2건으로 통과했다. `npm ci`에서 현재 Node 22.21.1과 jsdom 엔진 범위 차이 경고가 있었으므로 팀 환경은 지원 LTS를 사용한다.
+- 각 팀원은 최신 `main`에서 아래 명령으로 자신의 브랜치를 만들고, 실제 브랜치와 작업 ID를 progress 파일에 기록한다.
+
+```bash
+git fetch --prune origin
+git switch -c <작업표의-브랜치> origin/main
+git status --short --branch
+```
+
+- 김도영은 `FE-DY-01`, 김누리한은 `FE-NH-01`, 전민서는 `DB-01`, 한이소는 `BE-YS-03`을 시작한다. 김민세는 네 원격 브랜치와 네 progress 기록을 대조한 뒤에만 `COLLAB-02`를 `DONE`으로 바꾼다.
+
 ## 협업 경계
 
 - 김민세가 DES-05를 승인했다. 김도영·김누리한은 작업표의 READY 항목부터 시작한다. 김민세 선구현을 기반으로 담당 영역을 검수·보완한다.
