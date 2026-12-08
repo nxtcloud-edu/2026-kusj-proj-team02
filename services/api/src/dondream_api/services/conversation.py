@@ -1,6 +1,7 @@
 """Stateless conversation controller. Models propose; this code executes."""
 from collections import Counter
 import json
+import re
 import time
 
 from ..domain.conversation import ChatRequest, ChatState, TurnIntent
@@ -85,6 +86,29 @@ def _valid_answer_value(field: str, value, can_skip: bool) -> bool:
     return isinstance(value, str) and value in rule["values"]
 
 
+def _answer_value_matches_text(field: str, value, text: str) -> bool:
+    normalized = re.sub(r"\s+", "", text.casefold())
+    if value == "unknown":
+        return any(token in normalized for token in ("모르", "잘모르", "확인어려"))
+    if type(value) is int:
+        return str(value) in re.findall(r"(?<!\d)\d+(?!\d)", text)
+    if type(value) is bool:
+        negative = any(token in normalized for token in ("아니", "없", "않", "아니다"))
+        positive = any(token in normalized for token in ("예", "맞", "있", "참여", "거주"))
+        return negative is (not value) and (negative or positive)
+    tokens = {
+        "studentStatus": {
+            "enrolled": ("재학", "재학생"), "new": ("신입", "입학예정"),
+            "leave": ("휴학",), "graduated": ("졸업",),
+        },
+        "citizenship": {"KR": ("대한민국", "한국"), "other": ("기타", "외국")},
+        "housing": {
+            "withParents": ("부모", "같이"), "separateRent": ("별도", "월세"), "other": ("기타",),
+        },
+    }
+    return any(token in normalized for token in tokens.get(field, {}).get(value, ()))
+
+
 def _suggested_replies(question: dict, catalog: list[dict], deadline: float | None = None) -> list[dict]:
     if deadline is not None and deadline - time.monotonic() < MIN_SUGGESTION_BUDGET_SECONDS:
         return []
@@ -122,6 +146,8 @@ def _suggested_replies(question: dict, catalog: list[dict], deadline: float | No
         if any(not isinstance(item, str) or item not in basis_ids for item in candidate_basis):
             continue
         if not _valid_answer_value(question["field"], value, bool(question.get("canSkip"))):
+            continue
+        if not _answer_value_matches_text(question["field"], value, text):
             continue
         key = json.dumps(value, ensure_ascii=False, sort_keys=True)
         if key in seen:

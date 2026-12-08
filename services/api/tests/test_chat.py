@@ -55,6 +55,23 @@ class ChatTests(unittest.TestCase):
         self.assertGreaterEqual(self.model.call_args_list[1].kwargs["read_timeout"], 2)
         self.assertLessEqual(self.model.call_args_list[1].kwargs["read_timeout"], 15)
 
+    def test_suggestion_text_must_match_answer_value(self):
+        self.model.side_effect = [
+            {"intent": {"action": "recommend", "profile": BASIC,
+                        "quotes": {"studentStatus": "재학생", "age": "23세", "citizenship": "대한민국"}}},
+            {"suggestions": [
+                {"label": "4구간", "text": "11구간이에요.", "answerValue": 4,
+                 "basisIds": ["national-scholarship-1:rule:2"]},
+                {"label": "4구간", "text": "4구간이에요.", "answerValue": 4,
+                 "basisIds": ["national-scholarship-1:rule:2"]},
+            ]},
+        ]
+        proposal = self.post().json()
+        confirmed = self.post(action="confirm", state=proposal["proposal"]).json()
+        self.assertEqual(confirmed["question"]["suggestedReplies"], [{
+            "label": "4구간", "text": "4구간이에요."
+        }])
+
     def test_suggestion_failure_keeps_direct_input_available(self):
         self.model.side_effect = [
             {"intent": {"action": "recommend", "profile": BASIC,
