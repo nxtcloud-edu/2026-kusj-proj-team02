@@ -1,22 +1,24 @@
 # Team
 
-2026-12-09 김민세 단독 개발로 전환한다. 아래 팀 역할과 시작표는 기여 이력이며 현재 작업의 모든 책임자는 김민세다. 작업 선택은 TASKS.md의 현재 우선순위를 따른다. AWS 배포·AWS 호출 테스트는 유보한다.
+2026-12-09 사용자가 팀 협업 재개를 확인했다. 역할·경로는 아래 표와 `TASKS.md`를 따른다. 최신 원격 main은 `8d44c67`; 전민서의 DB PR #20과 컨테이너 migration 검증 기록 PR #23이 병합됐고 완료 브랜치들은 삭제됐다. Han의 BE-YS-01~05 재검증 기록이 main에 있으며, 새 복지로 본문 이슈 #22는 한이소에게 배정됐다. AWS 배포·AWS 호출 테스트는 유보한다.
 
-| member_id | 이름 | GitHub (저장소 권한) | 주 담당 | 담당 경로 | 현재 작업 |
+| member_id | 이름 | GitHub (저장소 권한) | 주 담당 | 담당 경로 | 마지막 기록 작업 |
 |---|---|---|---|---|---|
-| s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `services/api/src/dondream_api/{api,core,main.py}`, `services/ai-explainer/`, `infrastructure/` | HACK-01 해커톤 전환·실 AWS 인계 |
-| kim-doyoung | 김도영 | `dyoung1811` (write) | 프론트엔드 — 랜딩·입력·게스트 | `apps/web/src/pages/landing/`, `apps/web/src/pages/assessment/conversationModel.ts`, `apps/web/src/shared/ui/`, `apps/web/src/styles/` | FE-DY-01 공통 UI·대화 셸 |
-| jeon-minseo | 전민서 | `minseo204` (write) | 데이터베이스 구현 | `database/`, `services/api/src/dondream_api/{repositories,migrations.py}`, DB 통합 테스트 | DB 계약·마이그레이션 점검 |
-| kim-nurihan | 김누리한 | `HanTul` (write) | 프론트엔드 — 결과·정렬·필터 | `apps/web/src/pages/assessment/{AppPage,ConversationResults}.tsx`, `apps/web/src/domain/`, 결과 UI 테스트 | FE-NH-01 결과 목록·상태 카드 |
-| han-yiso | 한이소 | `nobletem` (admin) | 백엔드 — 추천·크롤링·검색 | `services/api/src/dondream_api/{domain,services}/`, `services/crawler/`, 추천 테스트 | BE-YS-03 자격 판정 경계 검증 |
+| s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `services/api/src/dondream_api/{api,core,main.py}`, `services/ai-explainer/`, `infrastructure/` | INT-04 DONE · 로컬, COLLAB-02 DONE, Draft PR #21 |
+| kim-doyoung | 김도영 | `dyoung1811` (write) | 프론트엔드 — 랜딩·입력·게스트 | `apps/web/src/pages/landing/`, `apps/web/src/pages/assessment/conversationModel.ts`, `apps/web/src/shared/ui/`, `apps/web/src/styles/` | FE-DY-01 공통 UI·대화 셸 통합 완료(기록상) |
+| jeon-minseo | 전민서 | `minseo204` (write) | 데이터베이스 구현 | `database/`, `services/api/src/dondream_api/{repositories,migrations.py}`, DB 통합 테스트 | DB-01 PR #20 병합; DB 완료 기록 재검증 |
+| kim-nurihan | 김누리한 | `HanTul` (write) | 프론트엔드 — 결과·정렬·필터 | `apps/web/src/pages/assessment/{AppPage,ConversationResults}.tsx`, `apps/web/src/domain/`, 결과 UI 테스트 | FE-NH-02/04 PR #17/#18 통합 완료(기록상) |
+| han-yiso | 한이소 | `nobletem` (admin) | 백엔드 — 추천·크롤링·검색 | `services/api/src/dondream_api/{domain,services}/`, `services/crawler/`, 추천 테스트 | BE-YS-01~05 로컬 재검증 완료; BE-YS-06 / Issue #22 READY |
 
 ## 프론트 선구현 진행 안내
 
-프론트 선구현과 대화 설계는 main f6ef06e에 통합되어 기준 저장소로 이전되었다. 이번 해커톤 전환은 feat/hackathon-mysql에서 작업한다. 프론트 담당은 기존 구현을 검수·보완하며 같은 화면을 새로 만들지 않는다. 계정·인증·프로필 저장은 제외하고 실 MySQL·Bedrock은 후속 배포에서 검증한다.
+이 단락은 최초 통합 당시의 작업 인계 기록이다. 프론트 선구현과 대화 설계는 이후 main에 통합됐고, MySQL·게스트 전환도 현재 main에 반영됐다. 현재 작업은 `TASKS.md`와 각 팀원의 최신 진행 기록으로 확인한다. 계정·인증·프로필 저장은 제외하고 실 MySQL·Bedrock 검증은 보류 중이다.
 
 ## 12월 8일 시작표
 
-각자 이름을 눌러 진행 기록을 열고, 첫 작업 하나로 시작한다. 공통 기준은 [작업표](TASKS.md), [승인된 Figma](https://www.figma.com/design/0Rn727TJHKxcOMELICz9gQ), [API 계약](API.md), [자연어 대화 fixture](../services/api/tests/fixtures/chat-contract.json)다.
+이 표는 최초 배정 이력이다. 당시 브랜치와 과제 상태를 현재 작업으로 간주하지 않는다. 최신 fetch에서 전민서의 `feat/db-01-migrations`는 PR #20 병합 후 삭제됐고, 남은 원격 작업 브랜치는 이 문서 변경 브랜치뿐이다.
+
+당시 각 팀원이 이름을 눌러 진행 기록을 열고 첫 작업을 시작하도록 안내한 절차다. 현재 작업 선택은 [작업표](TASKS.md), 화면 기준은 [승인된 Figma](https://www.figma.com/design/0Rn727TJHKxcOMELICz9gQ), API 기준은 [API 계약](API.md)과 [자연어 대화 fixture](../services/api/tests/fixtures/chat-contract.json)를 따른다.
 
 | 진행 기록 | 첫 작업 | 작업 브랜치 | 첫 결과물 |
 |---|---|---|---|

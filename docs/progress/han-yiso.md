@@ -2,10 +2,13 @@
 
 ## 담당
 
-- 백엔드: 공식 출처 크롤러, 청크·임베딩, 규칙 판정, pgvector 검색·추천순
+- 현재 기준: 공식 출처 크롤러, 청크·JSON 임베딩, 규칙 판정, MySQL API 코사인 검색·추천순
 - GitHub: `nobletem` (`admin` 권한 확인)
+- BE-YS-01~05: 2026-12-09 기준 `DONE · 로컬`로 재검증됨. 재검증은 코드·fixture·API 계약을 바꾸지 않았다.
+- 후속 BE-YS-06: 복지로 청년월세 본문 수집 복구, [GitHub Issue #22](https://github.com/what-is-team-name/minse-tv/issues/22), 상태 `READY`·담당 `nobletem`.
+- AWS/RDS/Bedrock 라이브 검증은 사용자 보류 지시를 따른다.
 
-## 12월 8일 시작 작업
+## 이전 착수 기록 · 2026-12-08
 
 - 배정 상태: REVIEW · 한이소 · BE-YS-03 · 2026-12-08 착수
 - 작업: BE-YS-03 · 서버 규칙 엔진과 오프라인 판정의 경계를 같은 카탈로그·프로필·기준일로 비교하고 unknown·수동 심사·기간·hard rule 경계값을 고정한다.
@@ -45,7 +48,7 @@
 - 상태: `REVIEW`. PR 제출 완료, main 통합 전 팀 검토가 필요하다.
 - 다음 단계: PR 리뷰 후 병합한다. `TEST_DATABASE_URL`이 제공되면 PostgreSQL/RDS catalog와 offline snapshot parity를 추가 확인한다.
 
-## 2026-12-09 · 단독 전환 후 담당 경계 재검증
+## 2026-12-09 · 단독 전환 시점의 담당 경계 재검증 (이력)
 
 - 작업 유형: 재개·조사. 현재 `docs/TASKS.md`의 단독 실행 규칙에 따라 한이소 명의 미완료 구현 작업은 없으며, BE-YS-01~05는 `DONE · 로컬`이다. AWS 라이브 검증은 사용자 지시에 따라 유보한다.
 - 기준 상태: `main`이 `origin/main`과 동일하고 작업 트리는 진행 기록 수정 전까지 깨끗했다. 코드·fixture·API 계약은 변경하지 않았다.
@@ -53,3 +56,9 @@
 - 검증 결과: `npm ci` 후 `npm run verify` 성공(Web 36건, Lambda 11건, lint/typecheck/구조·스킬·데이터 검사/build 포함). `.venv`에 API·crawler 의존성을 설치한 뒤 API `unittest discover` 37건 성공(통합 DB 4건 skip), crawler 6건 성공(MySQL 1건 skip). Python `compileall`과 `git diff --check`도 성공했다.
 - 미검증: `TEST_DATABASE_URL` 미설정으로 MySQL 통합 5건은 실행하지 못했다. 실제 RDS·Bedrock·AWS 배포와 공개 URL도 실행하지 않았다.
 - 재개 지점: 구현 작업을 중복 수행하지 않는다. 새 요구가 생기면 현재 단독 책임자인 김민세의 작업표에서 미완료 항목을 다시 선택한다.
+
+## 2026-12-09 · 팀 협업 재개 후 상태
+
+- 앞선 재검증은 당시 단독 실행 문서를 기준으로 한 기록이다. 이후 사용자가 팀 협업을 재개했다.
+- BE-YS-01~05의 로컬 완료·검증 결과는 유지한다. PR #20 검토에서 발견한 복지로 3자 본문 수집 문제는 별도 BE-YS-06 / Issue #22로 분리했고, 현재 READY 상태다.
+- Issue #22는 기존 문서 보존, 유효한 공식 본문 경로, `sources.json`과 `official_url` 일치, 검색 근거 회귀 검증을 완료 조건으로 한다. 실제 RDS나 AWS 호출은 필요하지 않다.
