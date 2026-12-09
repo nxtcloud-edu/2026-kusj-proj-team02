@@ -191,6 +191,7 @@ MySQL 전환, JSON 임베딩, 공식 URL allowlist 크롤러, 청크 해시와 `
 
 - PR #20은 `85ab9c2`로 병합됐다. 단일 DDL migration 규칙과 `source_documents.raw_text`의 `MEDIUMTEXT` 확장이 추가됐고, 해당 DB 수정의 제한 계정 MySQL 8.4.13 검증은 `docs/progress/jeon-minseo.md`에 기록됐다.
 - PR #23은 `8d44c67`로 병합됐다. API Dockerfile과 MySQL 8.4 컨테이너를 compose와 같은 변수·`db` 별칭으로 실행한 migration/health/recommend 확인 기록을 추가했다. `docker compose` CLI와 실제 RDS는 여전히 미검증이다.
+- 문서 상태 정합성 변경은 merge commit `0bf159c`의 PR #21로 병합됐다. PR #20·#21·#23의 완료 브랜치는 삭제됐다.
 - 검토 중 확인한 복지로 청년월세 3자 본문 수집 문제는 GitHub Issue #22 및 `BE-YS-06`으로 분리되어 한이소에게 READY로 배정됐다.
 - `docs/SCREEN_DESIGN_BRIEF.md`, `docs/TASKS.md`, `docs/TEAM.md`, Han의 현재 진행 요약을 갱신했다. 구현 전 prototype·승인 대기와 과거 협업 상태는 이력임을 표시했다. 보고서의 문서 상태 혼재 finding은 현재 기준 문서에 한해 정리했으며, 날짜가 붙은 과거 진행 기록은 당시 사실로 보존했다.
 - 팀 모드와 완료 기록은 `docs/TASKS.md`·`docs/TEAM.md`·팀원별 progress 파일을 기준으로 갱신한다. 나머지 UI/API/예시 답변·E2E 코드 finding은 개별 작업으로 배정하거나 수정하지 않았으며, 보고서의 스냅샷 기준 `NEEDS_CHANGES` 판정은 유지한다.
