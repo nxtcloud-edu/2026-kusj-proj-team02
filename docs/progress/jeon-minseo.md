@@ -51,8 +51,15 @@
 ### 미검증
 
 - 실제 RDS MySQL 8.4.11, TLS(DATABASE_SSL_CA) 연결
-- compose `api` 컨테이너 경로
+- `docker compose` CLI 자체(이 EC2에 compose 플러그인 없음). 같은 Dockerfile·환경 변수·네트워크 별칭 `db`로 `docker build`/`docker run` 재현은 통과(아래)
 - 크롤러 동시 실행 차단 자동 테스트(수동 확인만)
+
+### 2026-12-09 API 컨테이너 migration 경로
+
+- `infrastructure/docker/api.Dockerfile` 이미지 + `mysql:8.4` 컨테이너, compose.yaml과 같은 `DATABASE_URL=mysql://campusfit:...@db:3306/campusfit`·`DEMO_MODE=true`·`AWS_REGION=us-east-1`
+- `docker exec <api> python -m dondream_api.migrations` 2회 통과, ledger 001~003, 혜택 4건, `raw_text` = mediumtext
+- `GET /health` 200, `POST /api/recommend` 200: count 4, `source: rds-mysql`, `saved: false`, 4건 모두 officialUrl·verifiedAt 포함
+- 검증 컨테이너·네트워크·이미지 삭제
 
 ### 재개 지점
 
