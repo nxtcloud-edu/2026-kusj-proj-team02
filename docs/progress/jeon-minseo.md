@@ -2,31 +2,60 @@
 
 ## 담당
 
-- 데이터베이스: PostgreSQL 마이그레이션, 규칙·원문 스키마, pgvector 검색, 개인정보·백업
+- 데이터베이스: MySQL 마이그레이션, 규칙·원문 스키마, JSON 임베딩 검색, 백업 (해커톤 전환 후 MySQL 8.4 기준)
 - GitHub: `minseo204` (`write` 권한 확인)
 
-## 12월 8일 시작 작업
+## 2026-12-09 DB 완료 기록 재검증 (검토자)
 
-- 배정 상태: READY · 본인 착수 확인 대기
-- 작업: DB-01 · 빈 로컬 DB부터 마이그레이션 순서·버전·재실행·롤백 원칙 확정
-- 브랜치: `feat/db-01-migrations`
-- 검증: 초기 실행과 재실행 후 시드와 제약이 동일한지 기록
-- 시작: [팀 시작표](../TEAM.md#12월-8일-시작표)의 절차대로 최신 main에서 브랜치를 연 뒤 이 기록에 본인 이름·작업 ID·실제 브랜치를 남긴다.
-- 기준: [작업표](../TASKS.md), [개발 환경](../DEVELOPMENT.md), [API와 대화 예시](../API.md#프론트-인계용-대화-예시)
+- 배경: 최신 main(f66ab27)에서 DB-01/03/04/06은 김민세 단독 작업으로 `DONE · 로컬`이 됐다. 이전 PostgreSQL 기준 DB-01 작업은 폐기 대상이며 `git stash`(stash@{0}, stash@{1})에만 남아 있다.
+- 목표: 독립 MySQL 8.4에서 DB 완료 주장을 재현한다. 코드 변경 없음.
+- 환경: Docker `mysql:8.4`(8.4.13) 임시 컨테이너 `127.0.0.1:13306`, SUPER 없는 `dondream_check` 계정(DB 단위 DML·DDL 권한만), Python 3.12 venv `/tmp/dondream-verify-venv`. 검증 후 컨테이너 삭제.
 
-### 12월 7일 승인 전 기록
+### 결과
 
-- DB-01 마이그레이션 체계 확정
-- DB-03 원문 버전·크롤링 실행 멱등성 보강
+| 작업 | 확인 | 결과 |
+|---|---|---|
+| DB-01 | `python -m dondream_api.migrations` 연속 2회 | 통과. 2회차 후 schema_migrations·테이블·혜택 4건 동일, ledger checksum = 파일 SHA-256 |
+| DB-01 | 적용된 001 파일 변조 후 실행 | 통과. `applied migration changed: 001_init.sql`로 거부 |
+| DB-01 | 새 003 파일 추가 | 통과. 순서대로 1회만 적용, 재실행 skip |
+| DB-01 | 실패하는 003(DDL 후 오류) | **문제**. MySQL DDL 자동 커밋으로 테이블은 남고 ledger 미기록, `GET_LOCK` 해제됨. 재실행 시 `1050 Table already exists`로 막힘. 롤백 불가이며 수동 정리 필요 |
+| DB-02/04 | API unittest 37건 (TEST_DATABASE_URL 설정) | 통과, skip 0 |
+| DB-03 | crawler unittest 6건 | 통과, skip 0. 실패 롤백·재시도·run 상태 검증 포함 |
+| DB-03 | 다른 세션이 `dondream_crawler` 잠금 보유 중 `crawl()` | 통과. `crawler already running`, crawl_runs 기록 0 (자동 테스트에는 없음) |
+| DB-06 | `export-catalog.py --check` | 통과 |
+| DB-06 | mysqldump → 빈 DB 복원 → catalog check·migration 재실행 | 통과. 데이터 컬럼 MD5 일치. `updated_at`만 seed 재실행으로 갱신 |
+| DB-04 | 2,000 청크(1024차원) `semantic_search` 20회 | **차이**. median 3,508ms / max 3,684ms. 기록(224ms)과 다름. 분해: SQL 전송 1,982ms, JSON 파싱 948ms, 코사인 619ms. 2 vCPU EC2 개발 서버 측정이며 RDS 수치 아님 |
 
-#### 다음 단계
+### 미검증
 
-1. DB-02 규칙 제약
-2. DB-04 혜택별 pgvector 검색 쿼리와 EXPLAIN
-3. DB-05 로그인 프로필 최소 저장·삭제
-4. DB-06 시드·백업·복구·성능 점검
+- 실제 RDS MySQL 8.4.11, TLS(DATABASE_SSL_CA) 연결
+- compose `api` 컨테이너 경로(`docker compose ... exec api`)
 
-#### 막힌 점
+### 결정 결과
 
-- DB-02는 ALG-01 추천 규칙 계약 대기
-- DB-04는 ALG-03 검색·중복 제거 계약 대기
+1. 실패 migration 처리: 003부터 "한 파일 정확히 한 문장" 규칙(PR #20)
+2. 검색 지연: 실제 데이터 규모에서는 문제없어 BLOB 전환 보류(아래 실측)
+
+## 2026-12-09 후속: migration 규칙·raw_text 확장·검토 반영 (PR #20)
+
+- PR: https://github.com/what-is-team-name/minse-tv/pull/20 (리뷰어 s3min141), 브랜치 `feat/db-01-migrations`
+- 커밋
+  - 47aadc3: `statements()` 단일 문장 규칙, `test_migrations.py`, DEVELOPMENT.md 원칙·백업·수동 복구 절차
+  - dddf704: 검토 반영. 0문장·2문장 이상 모두 거부, 경계 테스트, `;`·블록 주석 제약과 002 자동 복구 특례 문서화, TASKS DB-04 지연 기록 정정·DB-02 `DONE · 로컬`·HACK-01 시점 표기
+  - e30d646: `003_source_raw_text_mediumtext.sql`. 62,000자 한국어 원문이 기존 TEXT에서 `1406 Data too long`으로 실패하던 것을 통합 테스트로 재현 후 수정
+- 검증(임시 MySQL 8.4.13, 제한 계정): 빈 DB·기존 DB migration 각 2회 통과, 두 DB 모두 `raw_text` = mediumtext. API 43건·crawler 6건 통과(skip 0), `export-catalog.py --check`, `npm run verify` exit 0, `git diff --check` 통과
+- 문장 2개 003 거부·문법 오류 단일 003 무흔적 실패·수정 후 재실행 적용 확인
+- 실페이지 측정(읽기 전용 GET, 크롤러 정제 그대로): 4출처 합계 26청크, 최장 27,553바이트. 검색 지연은 80청크 median 143ms, 상한 320청크 median 568ms
+- 발견: 복지로 청년월세 출처 본문이 `'복지로'` 3자로 수집됨 → [#22](https://github.com/what-is-team-name/minse-tv/issues/22), 담당 한이소(`nobletem`)
+
+### 미검증
+
+- 실제 RDS MySQL 8.4.11, TLS(DATABASE_SSL_CA) 연결
+- compose `api` 컨테이너 경로
+- 크롤러 동시 실행 차단 자동 테스트(수동 확인만)
+
+### 재개 지점
+
+- Git: `feat/db-01-migrations` HEAD = PR #20 최신 커밋, origin/main 139f895 병합 포함
+- 다음: PR #20 리뷰 반영·병합. #22 해결 후 실제 수집 데이터로 검색 지연 재측정
+- 재현: `docker run -d --name dondream-verify-mysql -p 127.0.0.1:13306:3306 -e MYSQL_ROOT_PASSWORD=verify-root-only -e MYSQL_DATABASE=campusfit_verify mysql:8.4` 후 [개발 환경](../DEVELOPMENT.md#mysql-통합-검증) 절차 실행

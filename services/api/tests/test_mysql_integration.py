@@ -37,6 +37,20 @@ class MySQLIntegrationTests(unittest.TestCase):
         self.assertEqual(len(benefits), 4)
         self.assertTrue(all(item["officialUrl"].startswith("https://") for item in benefits))
 
+    def test_long_korean_official_document_is_storable(self):
+        # 80 chunks of 900 chars can exceed TEXT's 65,535 bytes in UTF-8 Korean.
+        text = "가" * 62_000
+        with mysql.connection() as conn, conn.cursor() as cursor:
+            try:
+                cursor.execute("""INSERT INTO source_documents
+                    (id,benefit_id,source_url,title,content_hash,raw_text,http_status)
+                    SELECT %s,id,official_url,name,%s,%s,200 FROM benefit_programs WHERE slug='k-pass'""",
+                               (str(uuid4()), "long-" + str(uuid4())[:50], text))
+                cursor.execute("SELECT MAX(CHAR_LENGTH(raw_text)) AS n FROM source_documents")
+                self.assertEqual(cursor.fetchone()["n"], len(text))
+            finally:
+                conn.rollback()
+
     def test_invalid_catalog_updates_rejected(self):
         fields = {
             "slug": ["bad slug"],

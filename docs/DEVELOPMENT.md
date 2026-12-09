@@ -58,6 +58,10 @@ docker compose -f infrastructure/local/compose.yaml exec api python -m dondream_
 - schema 변경은 `database/migrations/`에 순번 파일로 추가한다.
 - 초기 공식 catalog는 `database/seeds/`에서 idempotent하게 유지한다.
 - 기존 migration 파일을 배포 후 수정하지 않고 새 migration을 추가한다.
+- MySQL은 DDL을 문장마다 즉시 커밋하므로 롤백 migration을 두지 않는다. 003부터 파일 하나에 정확히 한 문장만 둔다. 빈 파일·주석뿐인 파일도 거부한다. 여러 컬럼 변경은 `ALTER TABLE t ADD ..., ADD ...`처럼 한 문장으로 합친다. 실행기는 DB 연결 전에 위반 파일을 거부한다. 한 문장은 원자적이라 실패하면 아무것도 남지 않으므로 SQL을 고쳐 다시 실행한다.
+- 실행기는 `;`로 문장을 나눈다. 주석과 문자열 리터럴에 `;`를 쓰지 않고, 주석은 줄 단위 `--`만 쓴다(`/* */` 금지).
+- 잘못 적용된 변경은 새 migration으로 바로잡는다. RDS 적용 전 빈 로컬 MySQL에서 migration 2회 통과를 확인하고 RDS 스냅샷 또는 `mysqldump` 백업을 만든다.
+- 드문 예외로 DDL 커밋 직후 ledger 기록 전에 프로세스가 끊기면 재실행이 `already exists`로 멈춘다. 002는 실행기가 `benefit_contract` 제약 존재를 확인해 자동 복구한다. 003부터는 변경이 실제로 적용됐는지 `information_schema`로 확인한 뒤 해당 파일명과 SHA-256을 `schema_migrations`에 수동 기록하고 다시 실행한다.
 
 ## Crawler 개발
 
