@@ -44,3 +44,12 @@
 - 현재 Git: `feat/be-ys-03-eligibility`, 커밋 `5c17a20`을 origin에 push했다. PR [#11](https://github.com/what-is-team-name/minse-tv/pull/11)을 main 대상으로 열었다.
 - 상태: `REVIEW`. PR 제출 완료, main 통합 전 팀 검토가 필요하다.
 - 다음 단계: PR 리뷰 후 병합한다. `TEST_DATABASE_URL`이 제공되면 PostgreSQL/RDS catalog와 offline snapshot parity를 추가 확인한다.
+
+## 2026-12-09 · 단독 전환 후 담당 경계 재검증
+
+- 작업 유형: 재개·조사. 현재 `docs/TASKS.md`의 단독 실행 규칙에 따라 한이소 명의 미완료 구현 작업은 없으며, BE-YS-01~05는 `DONE · 로컬`이다. AWS 라이브 검증은 사용자 지시에 따라 유보한다.
+- 기준 상태: `main`이 `origin/main`과 동일하고 작업 트리는 진행 기록 수정 전까지 깨끗했다. 코드·fixture·API 계약은 변경하지 않았다.
+- 확인한 경계: `domain/eligibility.py`의 unknown/false/0·기간·manual check 판정, `services/recommendations.py`의 후보 질문·검색 장애·필터·추천 결과, `domain/ranking.py`의 상태 우선·점수·stable sort, crawler의 공식 출처 본문·청크 처리와 장애 격리 테스트.
+- 검증 결과: `npm ci` 후 `npm run verify` 성공(Web 36건, Lambda 11건, lint/typecheck/구조·스킬·데이터 검사/build 포함). `.venv`에 API·crawler 의존성을 설치한 뒤 API `unittest discover` 37건 성공(통합 DB 4건 skip), crawler 6건 성공(MySQL 1건 skip). Python `compileall`과 `git diff --check`도 성공했다.
+- 미검증: `TEST_DATABASE_URL` 미설정으로 MySQL 통합 5건은 실행하지 못했다. 실제 RDS·Bedrock·AWS 배포와 공개 URL도 실행하지 않았다.
+- 재개 지점: 구현 작업을 중복 수행하지 않는다. 새 요구가 생기면 현재 단독 책임자인 김민세의 작업표에서 미완료 항목을 다시 선택한다.
