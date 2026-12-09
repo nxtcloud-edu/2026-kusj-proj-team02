@@ -26,7 +26,7 @@
 .question-message h2, .conversation-results h2 { font-size: 18px; line-height: 27px; color: var(--navy); }
 .question-message > p { margin-top: 4px; }
 .chat-info { background: var(--sky); padding: 14px 18px; border-radius: 14px; margin-top: 20px; }
-.chat-info h3 { font-size: 19px; line-height: 28px; }
+.chat-info h3 { font-size: 19px; line-height: 28px; color: var(--navy); }
 .chat-info p { margin-top: 10px; font-size: 14px; color: var(--muted); }
 .chat-info hr, .detail-content hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
 .offline-note { color: var(--muted); font-size: 12px; }
