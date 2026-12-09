@@ -19,7 +19,7 @@ const required = [
   "database/seeds",
   "infrastructure/local/compose.yaml",
   "infrastructure/docker/api.Dockerfile",
-  "infrastructure/aws/terraform/main.tf",
+  "infrastructure/aws/README.md",
   "tooling/scripts"
 ];
 

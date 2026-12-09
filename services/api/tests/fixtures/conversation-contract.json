@@ -394,7 +394,7 @@
         "sort": "recommended",
         "filters": {},
         "searchStatus": "ok",
-        "source": "rds-pgvector",
+        "source": "rds-mysql",
         "saved": false,
         "stage": "results"
       }
@@ -492,7 +492,7 @@
           "category": "교통"
         },
         "searchStatus": "ok",
-        "source": "rds-pgvector",
+        "source": "rds-mysql",
         "saved": false,
         "stage": "results"
       }
@@ -523,7 +523,7 @@
           "category": "없는 분야"
         },
         "searchStatus": "ok",
-        "source": "rds-pgvector",
+        "source": "rds-mysql",
         "saved": false,
         "stage": "results"
       }

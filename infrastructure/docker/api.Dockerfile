@@ -15,4 +15,4 @@ COPY services/crawler/src/dondream_crawler ./src/dondream_crawler
 COPY database ./database
 
 EXPOSE 8000
-CMD ["sh", "-c", "python -m dondream_api.migrations && exec uvicorn dondream_api.main:app --host 0.0.0.0 --port 8000 --proxy-headers"]
+CMD ["uvicorn", "dondream_api.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from dondream_api.repositories.postgres import list_active_benefits
+from dondream_api.repositories.mysql import list_active_benefits
 
 SNAPSHOT = Path(__file__).resolve().parents[2] / "apps/web/src/domain/benefits/catalog.json"
 

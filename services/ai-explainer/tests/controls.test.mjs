@@ -51,7 +51,7 @@ test("keeps model input, output, and timeout budgets explicit", () => {
   assert.equal(CONVERSATION_MAX_INPUT_CHARS, 30_000);
   assert.equal(EXPLANATION_MAX_INPUT_CHARS, 20_000);
   assert.equal(SUGGESTION_MAX_INPUT_CHARS, 30_000);
-  assert.deepEqual(buildBedrockClientConfig(), { region: "ap-northeast-2", maxAttempts: 1 });
+  assert.deepEqual(buildBedrockClientConfig(), { region: "us-east-1", maxAttempts: 1 });
   assert.deepEqual(buildBedrockClientConfig("us-east-1"), { region: "us-east-1", maxAttempts: 1 });
 });
 
@@ -87,4 +87,11 @@ test("emits only bounded operational dimensions and no request payload", () => {
   assert.equal(event.LatencyMs, 0);
   assert.equal(JSON.stringify(event).includes("재학생"), false);
   assert.deepEqual(event._aws.CloudWatchMetrics[0].Metrics.map(metric => metric.Name), ["InvocationCount", "LatencyMs"]);
+});
+
+test('propagates a shorter server request budget to model cancellation', async () => {
+  const { requestTimeout } = await import('../src/index.mjs');
+  assert.equal(requestTimeout({ timeoutMs: 1800 }), 1800);
+  assert.equal(requestTimeout({ timeoutMs: 999999 }), 15000);
+  assert.equal(requestTimeout({ timeoutMs: -1 }), 15000);
 });

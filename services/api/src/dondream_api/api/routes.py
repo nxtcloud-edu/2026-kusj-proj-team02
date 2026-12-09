@@ -1,6 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 
-from .auth import optional_user
 from .schemas import (
     ConversationRequest, ConversationTurn, ErrorDetail, ExplainRequest, Explanation,
     Health, InvalidRequest, Recommendation, RecommendRequest,
@@ -13,7 +12,6 @@ from .schemas import ChatTurn
 
 router = APIRouter()
 READ_ERRORS = {
-    401: {"model": ErrorDetail, "description": "Invalid bearer token"},
     503: {"model": ErrorDetail, "description": "Benefit catalog unavailable"},
 }
 
@@ -25,7 +23,7 @@ def health() -> dict:
 
 @router.post("/api/chat", response_model=ChatTurn, response_model_exclude_none=True,
              responses=READ_ERRORS, operation_id="chatTurn")
-def chat_turn(request: ChatRequest, _: str | None = Depends(optional_user)) -> dict:
+def chat_turn(request: ChatRequest) -> dict:
     try:
         return chat(request)
     except ConnectionError as exc:
@@ -33,7 +31,7 @@ def chat_turn(request: ChatRequest, _: str | None = Depends(optional_user)) -> d
 
 
 @router.post("/api/recommend", response_model=Recommendation, response_model_exclude_unset=True, responses=READ_ERRORS)
-def recommend(request: RecommendRequest, _: str | None = Depends(optional_user)) -> dict:
+def recommend(request: RecommendRequest) -> dict:
     try:
         return recommend_benefits(request.profile.model_dump(), request.query,
                                   sort=request.sort, filters=request.filters.model_dump())
@@ -42,7 +40,7 @@ def recommend(request: RecommendRequest, _: str | None = Depends(optional_user))
 
 
 @router.post("/api/recommend/step", response_model=ConversationTurn, response_model_exclude_unset=True, responses=READ_ERRORS)
-def next_step(request: ConversationRequest, _: str | None = Depends(optional_user)) -> dict:
+def next_step(request: ConversationRequest) -> dict:
     try:
         return conversation_step(request.profile.model_dump(exclude_unset=True), request.query,
                                  sort=request.sort, filters=request.filters.model_dump())
@@ -56,7 +54,7 @@ def next_step(request: ConversationRequest, _: str | None = Depends(optional_use
     413: {"model": ErrorDetail, "description": "Explanation request too large"},
     502: {"model": ErrorDetail, "description": "Explanation provider unavailable"},
 })
-def explain(request: ExplainRequest, _: str | None = Depends(optional_user)) -> dict:
+def explain(request: ExplainRequest) -> dict:
     if len(str(request.model_dump())) > 20_000:
         raise HTTPException(status_code=413, detail="payload too large")
     try:

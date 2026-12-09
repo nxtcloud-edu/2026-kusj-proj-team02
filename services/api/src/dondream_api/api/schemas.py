@@ -98,7 +98,7 @@ class Recommendation(BaseModel):
     sort: Literal["recommended", "deadline", "verified"]
     filters: ResultFilters
     searchStatus: Literal["not_requested", "empty", "unavailable", "ok"]
-    source: Literal["rds-pgvector"]
+    source: Literal["rds-mysql"]
     saved: Literal[False]
 
 

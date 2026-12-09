@@ -1,6 +1,6 @@
 ---
 name: dondream-frontend
-description: "DES-05 승인 후 돈드림의 랜딩, 조건 입력, Cognito·게스트 UI, 추천 결과, 정렬·필터, 상세·근거와 AI 설명 화면을 React·TypeScript·Vite로 구현·리팩터링·검토할 때 사용한다. 반응형·상태·브라우저 시각 검증을 포함한다."
+description: "DES-05 승인 후 돈드림의 랜딩, 조건 입력, 게스트 UI, 추천 결과, 정렬·필터, 상세·근거와 AI 설명 화면을 React·TypeScript·Vite로 구현·리팩터링·검토할 때 사용한다. 반응형·상태·브라우저 시각 검증을 포함한다."
 ---
 
 # 돈드림 프론트엔드

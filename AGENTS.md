@@ -18,10 +18,10 @@
 
 ## 현재 Git 작업 모드
 
-- 12월 7일까지 김민세 단독 개발의 기본 브랜치는 `main`이다. 12월 8일 팀 병렬 작업부터 각자 최신 `main`에서 작업 브랜치를 만들고 PR로 통합한다.
-- 단독 모드의 일상 작업은 `main`에서 직접 구현·검증·커밋한다.
-- 팀원이 다시 참여하거나 병렬 작업, 장기 실험, 대규모 위험 변경이 필요할 때만 별도 브랜치와 PR 워크플로로 전환한다.
-- 직접 작업 모드에서도 기존 변경 보존, 검증 완료, 비밀정보 제외 원칙은 동일하게 적용한다.
+- 2026-12-09 사용자 지시: 김민세 단독 개발로 전환한다. 모든 담당 영역을 인수하며 기존 팀원의 이력·기여를 보존한다.
+- 원격 통합은 통합 브랜치에서 검증 후 PR로 main에 병합한다. 이후 단독 일상 작업은 최신 main에서 직접 구현·검증·커밋한다.
+- 완료 브랜치는 커밋이 main에 보존된 것을 확인한 뒤 삭제한다. force push는 하지 않는다.
+- 현재 범위는 구현과 로컬 검증이다. AWS 배포·AWS 호출 테스트는 사용자가 다시 요청할 때까지 수행하지 않는다.
 
 ## 구현 원칙
 
@@ -33,7 +33,7 @@
 - 자격 판정은 LLM의 자유 판단이 아니라 테스트 가능한 결정론적 규칙으로 구현한다.
 - 각 혜택 데이터에는 공식 출처 URL, 신청 URL, 확인일, 신청 기간 또는 상시 여부를 둔다.
 - 불확실한 조건은 `확인 필요`로 표시하고 임의 추정하지 않는다.
-- 게스트 입력은 서버에 저장하지 않는다. Cognito 로그인이 검증된 사용자의 프로필만 명시된 저장 흐름에서 RDS에 보관한다.
+- 게스트 입력은 서버에 저장하지 않는다. 해커톤에서는 로그인·프로필 영구 저장을 구현하지 않는다.
 - 클라이언트 코드에 API 키를 넣지 않는다.
 - 기존 구현과 무관한 추상화, 범용 플랫폼, 미래 확장용 계층을 만들지 않는다.
 - 기능·버그·리팩터링·조사·인프라·재개 중 작업 유형을 먼저 고르고 `.kiro/skills/dondream-execution`의 해당 플레이북을 적용한다.
@@ -44,11 +44,23 @@
 
 팀장 요구와 과목 배포 조건으로 다음은 승인된 필수 범위다.
 
-- S3·CloudFront 정적 프론트엔드
+- S3 소개·Amplify HTTPS 수동 배포 정적 프론트엔드
 - EC2 FastAPI·규칙 엔진·공식 출처 allowlist 크롤러
-- RDS PostgreSQL·pgvector
+- RDS MySQL·API 코사인 검색
 - Lambda를 통한 Amazon Bedrock 설명 호출
-- Cognito 로그인과 게스트 시연 모드
+- 로그인 없는 게스트 시연 모드
+
+### 해커톤 환경 제한 (2026-12-08 사용자 지시, 이전 승인보다 우선)
+
+- 기존 RDS `nxt-kusj-dl-3tier`: MySQL 8.4.11, db.t4g.micro, admin, MasterUserSecret 없음. 기존 인스턴스/데이터를 삭제·교체하지 않는다.
+- MySQL JSON 임베딩 + API 코사인 검색으로 기능을 유지한다. AWS 인증은 역할, DB 인증은 별도 비밀번호다.
+- 리전 us-east-1. Bedrock은 미국 리전, 생성 모델은 us 시작 추론 프로필. Titan 임베딩의 별도 모델 접근 권한은 실제 확인한다.
+- EC2 t3.nano~t3.medium, SafeInstanceProfile-{username}. Lambda는 SafeRole-{username}, 새 역할 생성 금지.
+- S3 버킷 이름은 실제 실습 username으로 시작한다. RDS는 실습 지침상 public access이며 3306 접근은 제한하고 TLS 검증한다.
+- 허용 서비스: EC2, Lambda, RDS, DynamoDB, S3, API Gateway, Amplify, SQS, SNS. 허용 목록 전체를 도입할 필요는 없다.
+- 금지: Cognito, Route 53, ACM, CodeDeploy/CodeBuild/GitHub Actions, Access Key 발급, ElastiCache/CloudFront, ELB/ASG/DB Cluster, private subnet/route table/VPC endpoint 생성, EKS/MSK, Grafana/Prometheus, fine tuning/provisioned throughput.
+- 배포는 수동. 기존 AWS 자원과 역할을 사용하며 과거 Terraform 생성 경로를 복구하지 않는다. 상세는 docs/DEPLOYMENT.md.
+- Cloud9을 사용한다면 t2.micro, t3.small, m5.large만 사용한다. 현재 구성에는 추가하지 않는다.
 
 다음은 별도 승인 없이 추가하지 않는다.
 

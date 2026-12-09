@@ -45,10 +45,10 @@ INSERT INTO benefit_programs (
   '2026년 신규 신청 접수는 종료되었습니다. 다음 공고가 게시되면 기준을 다시 확인해야 합니다.',
   'https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00004661', 'https://www.bokjiro.go.kr/', '2026-12-06'
 )
-ON CONFLICT (slug) DO UPDATE SET
-  provider = EXCLUDED.provider, category = EXCLUDED.category, benefit_text = EXCLUDED.benefit_text,
-  official_url = EXCLUDED.official_url, apply_url = EXCLUDED.apply_url,
-  name = EXCLUDED.name, summary = EXCLUDED.summary, application_period = EXCLUDED.application_period,
-  eligibility_rules = EXCLUDED.eligibility_rules, documents = EXCLUDED.documents,
-  manual_checks = EXCLUDED.manual_checks, source_note = EXCLUDED.source_note,
-  verified_at = EXCLUDED.verified_at, updated_at = now();
+ON DUPLICATE KEY UPDATE
+  provider = VALUES(provider), category = VALUES(category), benefit_text = VALUES(benefit_text),
+  official_url = VALUES(official_url), apply_url = VALUES(apply_url),
+  name = VALUES(name), summary = VALUES(summary), application_period = VALUES(application_period),
+  eligibility_rules = VALUES(eligibility_rules), documents = VALUES(documents),
+  manual_checks = VALUES(manual_checks), source_note = VALUES(source_note),
+  verified_at = VALUES(verified_at), updated_at = now();

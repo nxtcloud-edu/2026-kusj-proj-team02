@@ -49,10 +49,10 @@
 
 ### AWS·데이터·AI
 
-- S3·CloudFront 정적 프론트 배포
-- Cognito 로그인과 로그인 없는 시연 모드
+- S3 소개·Amplify HTTPS 수동 배포 정적 프론트 배포
+- 로그인 없는 게스트 대화·시연 모드
 - EC2 FastAPI·규칙 엔진·자동 크롤러
-- RDS PostgreSQL·pgvector 기반 공식 원문 검색
+- RDS MySQL·API 코사인 검색 기반 공식 원문 검색
 - Lambda를 통한 Amazon Bedrock 설명 호출
 - 공식 URL allowlist, 원문 변경 해시, 크롤링 실행 기록
 
@@ -60,9 +60,12 @@
 
 - 결과 공유 또는 인쇄
 - 즐겨찾기(브라우저 로컬 저장)
-- 커스텀 도메인
+
 
 ## 이번 발표에서 제외
+
+- 회원가입·로그인·프로필/찜 영구 저장, 커스텀 도메인
+- 금지된 AWS 서비스 및 자동 CI/CD (상세: DEPLOYMENT.md)
 
 - 결제, 알림, 이메일 발송
 - 관리자 CMS

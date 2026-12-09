@@ -4,15 +4,16 @@ from contextlib import nullcontext
 from pathlib import Path
 from unittest.mock import patch
 
-import psycopg
+import pymysql
+from uuid import uuid4
 import unittest
 
-from dondream_api.repositories import postgres
+from dondream_api.repositories import mysql
 from dondream_api.core.config import get_settings
 
 
 @unittest.skipUnless(os.getenv("TEST_DATABASE_URL"), "TEST_DATABASE_URL is not configured")
-class PostgresIntegrationTests(unittest.TestCase):
+class MySQLIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.previous_database_url = os.environ.get("DATABASE_URL")
@@ -28,7 +29,7 @@ class PostgresIntegrationTests(unittest.TestCase):
         get_settings.cache_clear()
 
     def test_bootstrapped_catalog_is_readable(self):
-        benefits = postgres.list_active_benefits()
+        benefits = mysql.list_active_benefits()
 
         fixture = Path(__file__).resolve().parents[3] / "apps/web/src/domain/benefits/catalog.json"
         expected = json.loads(fixture.read_text())
@@ -42,44 +43,57 @@ class PostgresIntegrationTests(unittest.TestCase):
             "official_url": ["http://unverified.example"],
             "application_period": ['{}', '{"type":"other"}', '{"type":"range","start":"2027-01-01","end":"2026-12-31"}'],
             "eligibility_rules": [json.dumps([{"field": field, "op": op, "value": value, "label": "검증"}])
-                                  for field, op, value in [("age", "between", [34, 19]), ("age", "gte", True),
+                                  for field, op, value in [("age", "gte", True),
                                                           ("ownsHome", "eq", 1), ("unknown", "eq", "abc"),
                                                           ("age", "oneOf", []), ("age", "bad", 2)]],
         }
-        with postgres.connection() as conn:
+        with mysql.connection() as conn, conn.cursor() as cursor:
             for column, values in fields.items():
                 for value in values:
-                    with self.subTest(column=column, value=value), self.assertRaises(psycopg.IntegrityError):
-                        with conn.transaction():
-                            conn.execute(f"UPDATE benefit_programs SET {column} = %s WHERE slug='k-pass'", (value,))
+                    with self.subTest(column=column, value=value), self.assertRaises(pymysql.MySQLError):
+                        cursor.execute(f"UPDATE benefit_programs SET {column} = %s WHERE slug='k-pass'", (value,))
+
+    def test_invalid_cross_field_values_cannot_reach_recommendations(self):
+        with mysql.connection() as conn, conn.cursor() as cursor:
+            for field, value in [
+                ('eligibility_rules', json.dumps([dict(field='age', op='between', value=[34,19], label='범위')])),
+                ('application_period', '{"type":"range","start":"2026-02-31","end":"2026-12-31"}'),
+            ]:
+                cursor.execute(f"UPDATE benefit_programs SET {field}=%s WHERE slug='k-pass'", (value,))
+                with self.assertRaises(ValueError):
+                    mysql.read_catalog(cursor)
+                conn.rollback()
 
     def test_search_uses_latest_official_unique_chunks(self):
         vector = [1.0] + [0.0] * 1023
         orthogonal = [0.0, 1.0] + [0.0] * 1022
-        with postgres.connection() as conn:
-            with conn.transaction(force_rollback=True):
+        with mysql.connection() as conn, conn.cursor() as cursor:
+            try:
                 def add(slug, suffix, year, entries, url=None):
-                    row = conn.execute("""INSERT INTO source_documents
-                        (benefit_id,source_url,title,content_hash,raw_text,fetched_at,http_status)
-                        SELECT id, COALESCE(%s,official_url), name, %s, '', %s::date, 200 FROM benefit_programs
-                        WHERE slug=%s RETURNING id""", (url, suffix, f"{year}-01-01", slug)).fetchone()
+                    document_id = str(uuid4())
+                    cursor.execute("""INSERT INTO source_documents
+                        (id,benefit_id,source_url,title,content_hash,raw_text,fetched_at,http_status)
+                        SELECT %s,id, COALESCE(%s,official_url), name, %s, '', %s, 200 FROM benefit_programs
+                        WHERE slug=%s""", (document_id, url, suffix, f"{year}-01-01", slug))
                     for i, (content, embedding) in enumerate(entries):
-                        conn.execute("""INSERT INTO document_chunks(document_id,chunk_index,content,embedding)
-                                     VALUES(%s,%s,%s,%s::vector)""", (row["id"], i, content, json.dumps(embedding)))
+                        cursor.execute("""INSERT INTO document_chunks(document_id,chunk_index,content,embedding)
+                                     VALUES(%s,%s,%s,%s)""", (document_id, i, content, json.dumps(embedding)))
                 add("k-pass", "old", 2020, [("obsolete", vector)])
                 add("k-pass", "new", 2026, [(text, vector) for text in ("A","A","B","C")] + [("weak", orthogonal)])
                 add("k-pass", "other-url", 2027, [("unofficial", vector)], "https://example.org")
                 add("national-work-study", "current", 2026, [("D", vector), ("weak", orthogonal)])
                 add("national-scholarship-1", "inactive", 2026, [("inactive", vector)])
-                conn.execute("UPDATE benefit_programs SET is_active=false WHERE slug='national-scholarship-1'")
-                with patch.object(postgres, "connection", return_value=nullcontext(conn)):
-                    hits = postgres.semantic_search(vector)
+                cursor.execute("UPDATE benefit_programs SET is_active=false WHERE slug='national-scholarship-1'")
+                with patch.object(mysql, "connection", return_value=nullcontext(conn)):
+                    hits = mysql.semantic_search(vector)
                     self.assertEqual(len(hits), 3)
                     self.assertEqual(len({hit["excerpt"] for hit in hits}), 3)
                     self.assertTrue({h["excerpt"] for h in hits} <= {"A", "B", "C", "D"})
                     self.assertTrue(all(h["score"] == 1 for h in hits))
                     with patch.object(get_settings(), "search_top_k", 1):
-                        self.assertEqual(postgres.semantic_search(vector), hits[:1])
+                        self.assertEqual(mysql.semantic_search(vector), hits[:1])
+            finally:
+                conn.rollback()
 
 
 if __name__ == "__main__":
