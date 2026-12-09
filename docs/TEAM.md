@@ -1,10 +1,10 @@
 # Team
 
-2026-12-09 사용자가 팀 협업 재개를 확인했다. 역할·경로는 아래 표와 `TASKS.md`를 따른다. 최신 원격 main은 `8d44c67`; 전민서의 DB PR #20과 컨테이너 migration 검증 기록 PR #23이 병합됐고 완료 브랜치들은 삭제됐다. Han의 BE-YS-01~05 재검증 기록이 main에 있으며, 새 복지로 본문 이슈 #22는 한이소에게 배정됐다. AWS 배포·AWS 호출 테스트는 유보한다.
+2026-12-09 사용자가 팀 협업 재개를 확인했다. 역할·경로는 아래 표와 `TASKS.md`를 따른다. 전민서의 DB PR #20, 컨테이너 migration 검증 기록 PR #23, 팀·설계 상태 정리 PR #21이 최신 main에 병합됐고 완료 브랜치는 삭제됐다. Han의 BE-YS-01~05 재검증 기록이 main에 있으며, 복지로 본문 이슈 #22는 한이소에게 배정된 READY 후속이다. AWS 배포·AWS 호출 테스트는 유보한다.
 
 | member_id | 이름 | GitHub (저장소 권한) | 주 담당 | 담당 경로 | 마지막 기록 작업 |
 |---|---|---|---|---|---|
-| s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `services/api/src/dondream_api/{api,core,main.py}`, `services/ai-explainer/`, `infrastructure/` | INT-04 DONE · 로컬, COLLAB-02 DONE, Draft PR #21 |
+| s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `services/api/src/dondream_api/{api,core,main.py}`, `services/ai-explainer/`, `infrastructure/` | INT-04·COLLAB-02 DONE · 로컬, PR #21 main 병합 |
 | kim-doyoung | 김도영 | `dyoung1811` (write) | 프론트엔드 — 랜딩·입력·게스트 | `apps/web/src/pages/landing/`, `apps/web/src/pages/assessment/conversationModel.ts`, `apps/web/src/shared/ui/`, `apps/web/src/styles/` | FE-DY-01 공통 UI·대화 셸 통합 완료(기록상) |
 | jeon-minseo | 전민서 | `minseo204` (write) | 데이터베이스 구현 | `database/`, `services/api/src/dondream_api/{repositories,migrations.py}`, DB 통합 테스트 | DB-01 PR #20 병합; DB 완료 기록 재검증 |
 | kim-nurihan | 김누리한 | `HanTul` (write) | 프론트엔드 — 결과·정렬·필터 | `apps/web/src/pages/assessment/{AppPage,ConversationResults}.tsx`, `apps/web/src/domain/`, 결과 UI 테스트 | FE-NH-02/04 PR #17/#18 통합 완료(기록상) |
@@ -16,7 +16,7 @@
 
 ## 12월 8일 시작표
 
-이 표는 최초 배정 이력이다. 당시 브랜치와 과제 상태를 현재 작업으로 간주하지 않는다. 최신 fetch에서 전민서의 `feat/db-01-migrations`는 PR #20 병합 후 삭제됐고, 남은 원격 작업 브랜치는 이 문서 변경 브랜치뿐이다.
+이 표는 최초 배정 이력이다. 당시 브랜치와 과제 상태를 현재 작업으로 간주하지 않는다. 전민서의 `feat/db-01-migrations`는 PR #20, 문서 작업 브랜치들은 PR #21·#23 병합 후 삭제됐으며, 현재 원격에는 작업 브랜치가 없다.
 
 당시 각 팀원이 이름을 눌러 진행 기록을 열고 첫 작업을 시작하도록 안내한 절차다. 현재 작업 선택은 [작업표](TASKS.md), 화면 기준은 [승인된 Figma](https://www.figma.com/design/0Rn727TJHKxcOMELICz9gQ), API 기준은 [API 계약](API.md)과 [자연어 대화 fixture](../services/api/tests/fixtures/chat-contract.json)를 따른다.
 
