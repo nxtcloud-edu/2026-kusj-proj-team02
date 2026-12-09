@@ -1,7 +1,7 @@
 import { useState, type MouseEvent } from 'react';
 import type { ConversationProfile, EvaluatedBenefit, RecommendResponse } from '../../domain/types';
 import { Panel } from '../../shared/ui/Panel';
-import { requestAiExplanation } from '../../shared/api/client';
+import { ApiError, requestAiExplanation } from '../../shared/api/client';
 import { completeProfile } from './conversationModel';
 
 const labels = { eligible: '지원 가능', needs_review: '확인 필요', ineligible: '지원 어려움' };
@@ -9,6 +9,15 @@ const scoreLabels: Record<string, string> = { rules: '조건 충족', deadline: 
 const periods = { open: '진행', upcoming: '예정', closed: '마감' };
 type Options = { category: string; status: string; periodState: string; provider: string; sort: string };
 const defaults: Options = { category: '', status: '', periodState: '', provider: '', sort: 'recommended' };
+type ExplanationState =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  | { kind: 'success'; text: string }
+  | { kind: 'offline' }
+  | { kind: 'error'; title: string; detail: string };
+const explanationFailure = (failure: unknown): ExplanationState => failure instanceof ApiError && failure.status === 503
+  ? { kind: 'error', title: '추천 데이터를 다시 확인할 수 없어요', detail: '마지막 추천 결과와 공식 링크는 유지돼요. 잠시 후 설명을 다시 시도해 주세요.' }
+  : { kind: 'error', title: '쉬운 설명을 불러오지 못했어요', detail: '기존 판정과 카드에 표시된 공식 링크는 유지돼요. 규칙 사유와 기관 안내를 계속 확인할 수 있어요.' };
 // 카드 요약에는 판정을 가장 잘 설명하는 이유를 쓴다: 탈락 사유 → 확인 필요 항목 → 혜택 설명.
 const summaryText = (item: EvaluatedBenefit) =>
   (item.reasons.find(reason => reason.tone === 'fail') ?? item.reasons.find(reason => reason.tone === 'pending'))?.text ?? item.benefit;
@@ -19,8 +28,7 @@ export function ConversationResults({ response, profile, query }: { response: Re
   const [draft, setDraft] = useState<Options>(() => ({ ...defaults, sort: response.sort ?? 'recommended' }));
   const [filtering, setFiltering] = useState(false);
   const [detail, setDetail] = useState<EvaluatedBenefit | null>(null);
-  const [explanation, setExplanation] = useState('');
-  const [explaining, setExplaining] = useState(false);
+  const [explanation, setExplanation] = useState<ExplanationState>({ kind: 'idle' });
   const results = response.results.filter(item => (Object.keys(defaults) as (keyof Options)[]).every(key => key === 'sort' || !options[key] || item[key] === options[key]));
   const weight = { eligible: 0, needs_review: 1, ineligible: 2 };
   results.sort((a, b) => {
@@ -38,12 +46,17 @@ export function ConversationResults({ response, profile, query }: { response: Re
     { key: 'sort', label: '정렬', values: [['recommended', '추천순'], ['deadline', '마감 임박순'], ['verified', '최근 확인순']] }
   ];
   async function explain() {
-    setExplaining(true);
+    setExplanation({ kind: 'loading' });
+    if (response.source === 'offline') {
+      setExplanation({ kind: 'offline' });
+      return;
+    }
     try {
-      const remote = response.source === 'offline' ? null : await requestAiExplanation({ profile: completeProfile(profile), query, results: response.results.slice(0, 10).map(({ id }) => ({ id })) });
-      setExplanation(remote?.explanation ?? '오프라인 설명: 각 혜택의 내 조건과 비교에서 규칙 판정 이유를 확인하세요. 최신 조건과 예외는 기관 원문에서 확인해야 해요.');
-    } catch { setExplanation('AI 설명에 연결하지 못했어요. 규칙 판정과 공식 링크는 계속 확인할 수 있어요.'); }
-    finally { setExplaining(false); }
+      const remote = await requestAiExplanation({ profile: completeProfile(profile), query, results: response.results.slice(0, 10).map(({ id }) => ({ id })) });
+      if (remote === null) setExplanation({ kind: 'offline' });
+      else if (remote.explanation?.trim()) setExplanation({ kind: 'success', text: remote.explanation.trim() });
+      else setExplanation(explanationFailure(new Error('empty explanation')));
+    } catch (failure) { setExplanation(explanationFailure(failure)); }
   }
   return <section className="conversation-results" aria-label="추천 결과">
     <h2>조건에 맞춰 혜택을 확인했어요</h2>
@@ -56,8 +69,11 @@ export function ConversationResults({ response, profile, query }: { response: Re
       <span className="card-meta"><span className={`status-label status-${item.status}`}>{labels[item.status]}</span><span>{item.periodState === 'closed' ? '접수 마감' : item.period.label}</span></span>
       <strong>{item.name}</strong><span className="chat-muted">{item.provider} · {item.category}</span><span>{summaryText(item)}</span>
     </button>)}
-    {response.results.length > 0 && <button className="chat-text-button" disabled={explaining} onClick={() => void explain()}>{explaining ? '설명 준비 중…' : '추천 이유 쉽게 보기'}</button>}
-    {explanation && <p className="chat-info" role="status">{explanation}</p>}
+    {response.results.length > 0 && <button className="chat-text-button" disabled={explanation.kind === 'loading'} onClick={() => void explain()}>{explanation.kind === 'loading' ? '설명 준비 중…' : explanation.kind === 'error' ? '설명 다시 시도' : '추천 이유 쉽게 보기'}</button>}
+    {explanation.kind === 'loading' && <p className="chat-muted" role="status">AI 설명을 준비하고 있어요. 판정과 공식 링크는 그대로 유지돼요.</p>}
+    {explanation.kind === 'success' && <section className="chat-info" role="status"><h3>추천 이유 쉽게 보기</h3><p>{explanation.text}</p></section>}
+    {explanation.kind === 'offline' && <section className="chat-info" role="status"><h3>오프라인 시연의 규칙 비교예요</h3><p>자연어 AI 설명은 연결되지 않았어요. 카드의 판정 이유와 기관 공식 링크를 확인해 주세요.</p></section>}
+    {explanation.kind === 'error' && <section className="chat-info" role="alert"><h3>{explanation.title}</h3><p>{explanation.detail}</p></section>}
     {filtering && <Panel title="이 답변의 필터·정렬" filter onClose={() => setFiltering(false)}>
       <div className="panel-scroll">{groups.map(group => <fieldset key={group.key}><legend>{group.label}<span>{group.values.find(([value]) => value === draft[group.key])?.[1] ?? '전체'}</span></legend><div className="chip-options">{(group.key === 'sort' ? group.values : [['', '전체'], ...group.values]).map(([value, label]) => <button key={value} className="chat-chip" aria-pressed={draft[group.key] === value} onClick={() => setDraft({ ...draft, [group.key]: value })}>{label}</button>)}</div></fieldset>)}</div>
       <footer><button className="chat-text-button" onClick={() => setDraft(defaults)}>초기화</button><button className="chat-primary" onClick={() => { setOptions(draft); setFiltering(false); }}>이 응답에 적용</button></footer>
