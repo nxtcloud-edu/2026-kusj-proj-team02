@@ -21,6 +21,8 @@ export function AppPage() {
   const sequence = useRef(0);
   const latest = turns.at(-1)?.response;
   const question = latest?.question;
+  const announcement = !latest ? '' : latest.kind === 'question' ? latest.question?.prompt ?? latest.message
+    : latest.recommendation ? `${latest.message} 결과 ${latest.recommendation.results.length}개` : latest.message;
   useEffect(() => { if (turns.length) end.current?.scrollIntoView({ block: 'end' }); }, [turns.length]);
 
   async function run(request: ChatRequest, answer: string, offline = offlineMode) {
@@ -79,6 +81,7 @@ export function AppPage() {
       {busy && <p role="status">요청과 필요한 조건을 확인하고 있어요…</p>}
       <div ref={end} />
     </div></main>
+    <p className="sr-only" role="status">{announcement}</p>
     <footer className="conversation-composer"><div className="composer-column">
       {error && <div id="chat-error" className="chat-error" role="alert">{error}{pending && <div><button className="chat-text-button" disabled={busy} onClick={() => void run(pending.request, pending.answer)}>다시 시도</button><button className="chat-text-button" disabled={busy} onClick={() => void run(pending.request, pending.answer, true)}>오프라인 예시</button></div>}</div>}
       {latest?.kind === 'fallback' && <button className="chat-text-button" disabled={busy} onClick={() => { const last = turns.at(-1)!; void run(last.request, last.answer); }}>자연어 이해 다시 시도</button>}
@@ -88,7 +91,7 @@ export function AppPage() {
           {question.suggestedReplies.map(reply => <button key={`${reply.label}-${reply.text}`} type="button" className="suggested-reply" disabled={busy} onClick={() => selectSuggestedReply(reply.text)}>{reply.label}</button>)}
         </div>
       </div>}
-      <form onSubmit={event => { event.preventDefault(); submit(); }}><input ref={composerInput} aria-label="대화 답변" aria-invalid={!!error} aria-describedby={error ? "chat-error" : undefined} placeholder={offlineMode ? EXAMPLE : '예: 만 23세 재학생인데 교통비 지원이 궁금해요'} value={input} maxLength={1000} disabled={busy} onChange={event => setInput(event.target.value)} /><button className="chat-primary" disabled={busy || !input.trim()} type="submit">보내기</button></form>
+      <form onSubmit={event => { event.preventDefault(); submit(); }}><input ref={composerInput} aria-label="대화 답변" aria-invalid={!!error} aria-describedby={error ? "chat-error" : undefined} placeholder={offlineMode ? EXAMPLE : '예: 만 23세 재학생인데 교통비 지원이 궁금해요'} value={input} maxLength={1000} readOnly={busy} onChange={event => setInput(event.target.value)} /><button className="chat-primary" disabled={busy || !input.trim()} type="submit">보내기</button></form>
     </div></footer>
   </div>;
 }
