@@ -150,7 +150,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 
 | ID | P | 작업 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|
-| BE-YS-01 | 0 | 공식 출처별 crawler adapter | DONE · 로컬 | DB-03 | 출처별 본문 선택자·공통 fallback·fixture 테스트 |
+| BE-YS-01 | 0 | 공식 출처별 crawler adapter | DONE · 로컬 | DB-03 | 출처별 본문 선택자·공통 fallback·fixture 테스트. 12-09 실페이지에서 복지로 본문 미수집 확인: [#22](https://github.com/what-is-team-name/minse-tv/issues/22) |
 | BE-YS-02 | 0 | 청크·임베딩 파이프라인 멱등성 | DONE · 로컬 | DB-03 | 변경분 재임베딩, 파이프라인 hash, 실패 롤백·재시도 검증 |
 | BE-YS-03 | 0 | 자격 판정 엔진 단일 원본 | DONE · 로컬 | ALG-02 | unknown/manual/period/hard rule 처리와 경계값 parity 테스트 |
 | BE-YS-04 | 0 | 벡터 검색·추천 점수·필터 서비스 | DONE · 로컬 | ALG-03~05, DB-04 | 중복 없는 evidence, score breakdown, 안정 정렬·필터 조합 API 검증 |
