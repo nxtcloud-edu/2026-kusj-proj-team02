@@ -69,7 +69,8 @@
           "field": "incomeBracket",
           "prompt": "학자금 지원구간은 몇 구간인가요?",
           "benefitCount": 2,
-          "canSkip": true
+          "canSkip": true,
+          "suggestedReplies": []
         }
       }
     },
@@ -410,7 +411,7 @@
           "sort": "recommended",
           "filters": {},
           "searchStatus": "not_requested",
-          "source": "rds-pgvector",
+          "source": "rds-mysql",
           "saved": false
         }
       }

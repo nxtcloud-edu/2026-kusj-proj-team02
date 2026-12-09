@@ -10,14 +10,14 @@ ALG-01~07과 BE-MS-01이 반영된 백엔드 기준이다. [작업표](TASKS.md)
 |---|---|---|
 | 기본 정보와 추가 질문 | 전체 활성 공고를 현재 답변으로 평가하고 탈락하지 않은 후보의 미응답 필드를 모은다. 영향받는 공고가 가장 많은 필드 하나를 묻는다. 명시적으로 건너뛴 필드는 다시 묻지 않는다. | [대화 서비스](../services/api/src/dondream_api/services/recommendations.py) · [대화 예시](../services/api/tests/fixtures/conversation-contract.json) |
 | 판정·추천순 | 규칙이 상태를 정하고, 점수는 같은 상태 안의 추천순을 정한다. | [판정](../services/api/src/dondream_api/domain/eligibility.py) · [점수](../services/api/src/dondream_api/domain/ranking.py) |
-| 공식 근거·AI | 현재 공식 URL의 최신 성공 문서에서 중복 청크를 제거한다. 서버가 판정을 다시 계산하고 Lambda가 규칙 사유를 조합한다. | [검색 SQL](../services/api/src/dondream_api/repositories/postgres.py) · [설명 출력](../services/ai-explainer/src/core.mjs) |
-| 회귀 검증 | 프로필·질의 22개에 기대 판정과 1순위를 지정하고, 대화 HTTP 계약과 DB·오프라인 스냅샷을 별도로 비교한다. | [기대 결과](../services/api/tests/fixtures/ranking.csv) · [HTTP 계약 테스트](../services/api/tests/test_api_contract.py) · [DB 테스트](../services/api/tests/test_postgres_integration.py) |
+| 공식 근거·AI | 현재 공식 URL의 최신 성공 문서에서 중복 청크를 제거한다. 서버가 판정을 다시 계산하고 Lambda가 규칙 사유를 조합한다. | [검색 SQL](../services/api/src/dondream_api/repositories/mysql.py) · [설명 출력](../services/ai-explainer/src/core.mjs) |
+| 회귀 검증 | 프로필·질의 22개에 기대 판정과 1순위를 지정하고, 대화 HTTP 계약과 DB·오프라인 스냅샷을 별도로 비교한다. | [기대 결과](../services/api/tests/fixtures/ranking.csv) · [HTTP 계약 테스트](../services/api/tests/test_api_contract.py) · [DB 테스트](../services/api/tests/test_mysql_integration.py) |
 
 ### 통합 단계에 남은 일
 
 - 프론트는 승인된 누적 대화·결과별 필터·상세 복귀를 실제 브라우저에서 연결하고 검증한다. 세 기기와 키보드 검수는 INT-03·04에서 기록한다.
 - BE-YS-03에서는 규칙·기준일을 고정해 서버와 웹의 경계 판정을 비교한다. DB-04에서는 검색 SQL 실행 계획과 지연시간을 실측한다. 운영 질의에서 임계값의 적합성은 아직 검증 대상이다.
-- 로그인 프로필 쓰기·삭제는 DB-05와 BE-MS-02, 실 AWS 경계와 접근 가능한 발표 URL은 배포·통합 작업에서 검증한다.
+- 로그인·프로필 쓰기/삭제는 해커톤 범위에서 제외한다. 실 MySQL RDS·Bedrock 경계와 발표 URL은 배포·통합 작업에서 검증한다.
 
 ## 알고리즘 설계와 구현
 
@@ -26,7 +26,7 @@ ALG-01~07과 BE-MS-01이 반영된 백엔드 기준이다. [작업표](TASKS.md)
 대화 경로의 후보는 활성 공고 전체다. 한 공고 안의 같은 필드와 공고 사이에 겹치는 질문을 병합한다. 질문 결정과 최종 반환의 경계는 [API 명세](API.md)를 따른다.
 
 - RDS에서 `is_active = true`이고 공식 URL과 기준일이 있는 혜택만 불러온다.
-- 검색어가 있으면 pgvector로 근거를 찾되 혜택 후보 자체를 삭제하지 않는다. 의미 검색 실패 시에도 규칙 추천은 유지한다.
+- 검색어가 있으면 API 코사인 검색로 근거를 찾되 혜택 후보 자체를 삭제하지 않는다. 의미 검색 실패 시에도 규칙 추천은 유지한다.
 
 ### 2. 자격 상태
 
@@ -74,4 +74,4 @@ ALG-01~07의 규칙·점수·검색 원칙은 유지한다. CHAT-01은 그 위�
 
 ## 예시 답변 선택 설계 · 2026-12-08
 
-별도 선택형 화면/모드를 추가하지 않는다. 기존 Lambda에서 현재 질문과 공식 자료에 근거한 예시 답변을 생성하고 서버가 검증한다. 웹은 반환된 배지만 표시하며 선택→초안 수정/전송→조건 확인을 따른다. 새 서비스·DB 없이 구현하되, 다음 질문 확정 후 생성 호출이 추가될 수 있으므로 전체 시간 예산과 실패 격리를 검증한다. 상세 계약은 [API.md](API.md), 구현 작업은 CHAT-04이며 현재 완료된 기능이 아니다.
+별도 선택형 화면/모드를 추가하지 않는다. 기존 Lambda의 `suggest_answers`에서 현재 질문과 검토된 규칙·공식 자료를 바탕으로 후보를 생성하고 서버가 검증한다. 웹은 반환된 배지만 표시하며 선택→초안 수정/전송→조건 확인을 따른다. 새 서비스·DB 없이 구현했고, 자연어 해석과 예시 생성의 전체 시간 예산·실패 격리를 테스트한다. 상세 계약은 [API.md](API.md), 구현 작업은 CHAT-04다. 실제 모델 품질·지연·비용은 CHAT-02에서 검증한다.

@@ -1,18 +1,18 @@
 # Team
 
-12월 8일 팀 병렬 작업부터 최신 `main`을 기준으로 개인 작업 브랜치와 PR을 사용한다. 아래 표는 작업 소유권이다.
+2026-12-09 김민세 단독 개발로 전환한다. 아래 팀 역할과 시작표는 기여 이력이며 현재 작업의 모든 책임자는 김민세다. 작업 선택은 TASKS.md의 현재 우선순위를 따른다. AWS 배포·AWS 호출 테스트는 유보한다.
 
 | member_id | 이름 | GitHub (저장소 권한) | 주 담당 | 담당 경로 | 현재 작업 |
 |---|---|---|---|---|---|
-| s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `services/api/src/dondream_api/{api,core,main.py}`, `services/ai-explainer/`, `infrastructure/` | COLLAB-02 착수 확인·선구현 PR 통합 |
-| kim-doyoung | 김도영 | `dyoung1811` (write) | 프론트엔드 — 랜딩·입력·인증 | `apps/web/src/pages/landing/`, `apps/web/src/pages/assessment/conversationModel.ts`, `apps/web/src/shared/{ui,auth}/`, `apps/web/src/styles/` | FE-DY-01 공통 UI·대화 셸 |
+| s3min141 | 김민세 | `s3min141` (admin) | 설계·PM + 백엔드 | `docs/`, `services/api/src/dondream_api/{api,core,main.py}`, `services/ai-explainer/`, `infrastructure/` | HACK-01 해커톤 전환·실 AWS 인계 |
+| kim-doyoung | 김도영 | `dyoung1811` (write) | 프론트엔드 — 랜딩·입력·게스트 | `apps/web/src/pages/landing/`, `apps/web/src/pages/assessment/conversationModel.ts`, `apps/web/src/shared/ui/`, `apps/web/src/styles/` | FE-DY-01 공통 UI·대화 셸 |
 | jeon-minseo | 전민서 | `minseo204` (write) | 데이터베이스 구현 | `database/`, `services/api/src/dondream_api/{repositories,migrations.py}`, DB 통합 테스트 | DB 계약·마이그레이션 점검 |
 | kim-nurihan | 김누리한 | `HanTul` (write) | 프론트엔드 — 결과·정렬·필터 | `apps/web/src/pages/assessment/{AppPage,ConversationResults}.tsx`, `apps/web/src/domain/`, 결과 UI 테스트 | FE-NH-01 결과 목록·상태 카드 |
 | han-yiso | 한이소 | `nobletem` (admin) | 백엔드 — 추천·크롤링·검색 | `services/api/src/dondream_api/{domain,services}/`, `services/crawler/`, 추천 테스트 | BE-YS-03 자격 판정 경계 검증 |
 
 ## 프론트 선구현 진행 안내
 
-김민세가 `feat/figma-frontend-preimplementation`에서 Figma 대화·결과·필터·상세·계정 UI와 간결한 소개 페이지를 선구현했다. 로컬 검증은 완료했으며 아직 main 통합 전이다. 먼저 PR로 main에 통합한 뒤 아래 브랜치를 만든다. 프론트 두 명의 첫 작업은 기존 구현의 검수·보완이며, 같은 화면을 새로 만들지 않는다. 실 인증·프로필 저장·Bedrock은 각 후속 계약에서 검증한다.
+프론트 선구현과 대화 설계는 main f6ef06e에 통합되어 기준 저장소로 이전되었다. 이번 해커톤 전환은 feat/hackathon-mysql에서 작업한다. 프론트 담당은 기존 구현을 검수·보완하며 같은 화면을 새로 만들지 않는다. 계정·인증·프로필 저장은 제외하고 실 MySQL·Bedrock은 후속 배포에서 검증한다.
 
 ## 12월 8일 시작표
 
@@ -34,7 +34,7 @@
 - 김민세가 DES-05를 승인했다. 김도영·김누리한은 작업표의 READY 항목부터 시작한다. 김민세 선구현을 기반으로 담당 영역을 검수·보완한다.
 - 김민세는 API 요청·응답과 오류 계약을 소유하고, 한이소는 그 계약 안에서 추천·크롤링 서비스를 구현한다.
 - 전민서는 DB 스키마와 쿼리 성능을 소유한다. 테이블·인덱스 변경은 한이소와 영향 검토 후 진행한다.
-- `apps/web/src/pages/assessment/AppPage.tsx` 통합 책임자는 김누리한이며, 김도영은 conversationModel·인증 모듈과 공통 컴포넌트를 별도 파일로 제공한다.
+- `apps/web/src/pages/assessment/AppPage.tsx` 통합 책임자는 김누리한이며, 김도영은 chatModel·게스트 입력과 공통 컴포넌트를 별도 파일로 제공한다.
 - 공통 계약 변경은 관련 담당자와 김민세의 검토 후 병합한다.
 
 ## 인수인계 계약
@@ -42,7 +42,7 @@
 | 제공자 → 소비자 | 계약 |
 |---|---|
 | 김민세 → 프론트 2명 | 승인된 화면 명세, 디자인 토큰, API/OpenAPI 계약 |
-| 전민서 → 한이소 | 마이그레이션, pgvector 검색 SQL, 트랜잭션·제약 조건 |
+| 전민서 → 한이소 | 마이그레이션, MySQL 청크 조회·코사인 검색 계약, 트랜잭션·제약 조건 |
 | 한이소 → 김민세·프론트 | `status`, `recommendationScore`, `scoreBreakdown`, `evidence`가 포함된 추천 응답 |
 | 김도영 → 김누리한 | 폼에서 정규화된 프로필·검색어와 공통 UI 컴포넌트 |
 | 김누리한 → 김민세 | 정렬·필터 상태와 결과/근거/AI 설명 화면의 통합 빌드 |
@@ -61,3 +61,7 @@
 ### 예시 답변 인계 · 최신 승인
 
 CHAT-03은 설계/Figma 동기화이며 런타임 변경을 뜻하지 않는다. CHAT-04에서 김민세가 API/Lambda의 근거 기반 예시 생성·검증을 연결하고, 김도영은 입력창 위 가로 스크롤 배지의 선택→초안 수정→전송/접근성을 검수한다. 고정 선택지 모드 대신 모델 응답을 렌더링하며, 김누리한은 기존 결과/상세 상태 보존을 검수한다. 공통 계약은 API.md의 예시 답변 생성 절이다.
+
+### 해커톤 전환 인계 · 2026-12-08
+
+김민세 요청으로 공통 DB/source 계약과 배포·게스트 화면을 함께 전환했다. 전민서는 MySQL migration·JSON 청크·제약과 실 RDS를 확인하고, 한이소는 API 코사인 순위/근거 동등성과 실제 지연을 확인한다. 프론트 담당은 account/profile/save-consent 제외 및 게스트 새 대화·미저장 안내를 검수한다. 김민세는 기존 역할·US Bedrock·수동 HTTPS 배포를 검증한다. 과거 progress의 PostgreSQL/Cognito/Actions 계획은 이력이며 현재 실행 지시가 아니다.

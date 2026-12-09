@@ -14,11 +14,10 @@ class Settings(BaseSettings):
     urgency_days: int = Field(default=60, ge=1)
     freshness_days: int = Field(default=365, ge=1)
     database_url: str = ""
-    database_secret_arn: str = ""
-    aws_region: str = "ap-northeast-2"
+    database_ssl_ca: str = ""
+    aws_region: str = "us-east-1"
     ai_lambda_name: str = ""
     bedrock_embedding_model_id: str = "amazon.titan-embed-text-v2:0"
-    cognito_user_pool_id: str = ""
     allowed_origins: str = "http://localhost:4173"
     demo_mode: bool = True
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

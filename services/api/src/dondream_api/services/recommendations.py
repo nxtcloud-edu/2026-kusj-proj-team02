@@ -4,13 +4,13 @@ from datetime import date
 from ..core.config import get_settings
 from ..domain.ranking import score_result, sort_key
 from ..domain.eligibility import evaluate
-from ..repositories import postgres
+from ..repositories import mysql
 from .embeddings import embed_query
 
 
 def load_catalog() -> list[dict]:
     try:
-        return postgres.list_active_benefits()
+        return mysql.list_active_benefits()
     except Exception as exc:
         raise ConnectionError("benefit database unavailable") from exc
 
@@ -21,7 +21,7 @@ def rank_results(results: list[dict], query: str, today: date, sort="recommended
     search_status = "not_requested"
     if query:
         try:
-            evidence = postgres.semantic_search(embed_query(query))
+            evidence = mysql.semantic_search(embed_query(query))
             search_status = "ok" if evidence else "empty"
         except Exception:
             search_status = "unavailable"
@@ -41,7 +41,7 @@ def rank_results(results: list[dict], query: str, today: date, sort="recommended
     return {
         "results": ranked, "evidence": [hit for hit in evidence if hit["benefitSlug"] in visible],
         "totalCount": len(results), "count": len(ranked), "sort": sort, "filters": filters,
-        "searchStatus": search_status, "source": "rds-pgvector", "saved": False,
+        "searchStatus": search_status, "source": "rds-mysql", "saved": False,
     }
 
 

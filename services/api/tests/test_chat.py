@@ -6,7 +6,6 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from dondream_api.main import create_app
-from dondream_api.api.auth import optional_user
 from dondream_api.services import conversation, recommendations
 
 CATALOG = Path(__file__).resolve().parents[3] / "apps/web/src/domain/benefits/catalog.json"
@@ -15,8 +14,7 @@ BASIC = {"studentStatus": "enrolled", "age": 23, "citizenship": "KR"}
 
 class ChatTests(unittest.TestCase):
     def setUp(self):
-        self.enterContext(patch.object(recommendations.postgres, "list_active_benefits", return_value=json.loads(CATALOG.read_text())))
-        self.save = self.enterContext(patch.object(recommendations.postgres, "save_profile"))
+        self.enterContext(patch.object(recommendations.mysql, "list_active_benefits", return_value=json.loads(CATALOG.read_text())))
         self.model = self.enterContext(patch.object(conversation, "invoke_explainer"))
         self.client = TestClient(create_app())
 
@@ -32,8 +30,55 @@ class ChatTests(unittest.TestCase):
         self.assertEqual(proposal["proposal"]["profile"], BASIC)
         confirmed = self.post(action="confirm", state=proposal["proposal"]).json()
         self.assertEqual(confirmed["question"]["field"], "incomeBracket")
-        self.assertEqual(self.model.call_count, 1)
-        self.save.assert_not_called()
+        self.assertEqual(self.model.call_count, 2)
+
+    def test_suggested_replies_are_validated_and_do_not_apply_conditions(self):
+        self.model.side_effect = [
+            {"intent": {"action": "recommend", "profile": BASIC,
+                        "quotes": {"studentStatus": "재학생", "age": "23세", "citizenship": "대한민국"}}},
+            {"suggestions": [
+                {"label": "4구간", "text": "학자금 지원구간은 4구간이에요.", "answerValue": 4,
+                 "basisIds": ["national-scholarship-1:rule:2"]},
+                {"label": "0구간", "text": "0구간이에요.", "answerValue": 0, "basisIds": []},
+                {"label": "모름", "text": "잘 모르겠어요.", "answerValue": "unknown", "basisIds": []},
+                {"label": "4구간", "text": "같은 답이에요.", "answerValue": 4, "basisIds": []},
+            ]},
+        ]
+        proposal = self.post().json()
+        confirmed = self.post(action="confirm", state=proposal["proposal"]).json()
+        self.assertEqual([item["label"] for item in confirmed["question"]["suggestedReplies"]], ["4구간", "모름"])
+        self.assertEqual(confirmed["state"]["profile"], BASIC)
+        self.assertEqual(self.model.call_count, 2)
+        self.assertGreaterEqual(self.model.call_args_list[1].kwargs["read_timeout"], 2)
+        self.assertLessEqual(self.model.call_args_list[1].kwargs["read_timeout"], 15)
+
+    def test_suggestion_text_must_match_answer_value(self):
+        self.model.side_effect = [
+            {"intent": {"action": "recommend", "profile": BASIC,
+                        "quotes": {"studentStatus": "재학생", "age": "23세", "citizenship": "대한민국"}}},
+            {"suggestions": [
+                {"label": "4구간", "text": "11구간이에요.", "answerValue": 4,
+                 "basisIds": ["national-scholarship-1:rule:2"]},
+                {"label": "4구간", "text": "4구간이에요.", "answerValue": 4,
+                 "basisIds": ["national-scholarship-1:rule:2"]},
+            ]},
+        ]
+        proposal = self.post().json()
+        confirmed = self.post(action="confirm", state=proposal["proposal"]).json()
+        self.assertEqual(confirmed["question"]["suggestedReplies"], [{
+            "label": "4구간", "text": "4구간이에요."
+        }])
+
+    def test_suggestion_failure_keeps_direct_input_available(self):
+        self.model.side_effect = [
+            {"intent": {"action": "recommend", "profile": BASIC,
+                        "quotes": {"studentStatus": "재학생", "age": "23세", "citizenship": "대한민국"}}},
+            {"suggestions": [{"label": "범위 밖", "text": "11구간", "answerValue": 11, "basisIds": ["not-allowed"]}]},
+        ]
+        proposal = self.post().json()
+        confirmed = self.post(action="confirm", state=proposal["proposal"]).json()
+        self.assertEqual(confirmed["question"]["suggestedReplies"], [])
+        self.assertEqual(confirmed["question"]["field"], "incomeBracket")
 
     def test_untrusted_model_cannot_dispatch_tools_or_invent_facts(self):
         for intent in [
@@ -47,7 +92,6 @@ class ChatTests(unittest.TestCase):
                 result = self.post().json()
                 self.assertEqual(result["kind"], "fallback")
                 self.assertEqual(result["state"]["profile"], {})
-        self.save.assert_not_called()
 
     def test_model_failure_preserves_state_and_manual_continue_needs_no_model(self):
         self.model.side_effect = TimeoutError("private input must not escape")
@@ -85,7 +129,7 @@ class ChatTests(unittest.TestCase):
         for body in [{"message": ""}, {"message": "a" * 1001}, {"message": "hi", "state": {"profile": {"age": True}}},
                      {"message": "hi", "userId": "other"}]:
             self.assertEqual(self.client.post("/api/chat", json=body).status_code, 422)
-        with patch.object(recommendations.postgres, "list_active_benefits", side_effect=RuntimeError()):
+        with patch.object(recommendations.mysql, "list_active_benefits", side_effect=RuntimeError()):
             self.assertEqual(self.post().status_code, 503)
 
     def test_reset_is_a_proposal_and_ambiguous_benefit_is_clarified(self):
@@ -98,15 +142,13 @@ class ChatTests(unittest.TestCase):
         self.model.return_value = {"intent": {"action": "explain"}}
         self.assertEqual(self.post(state=state).json()["kind"], "message")
 
-    def test_public_fixture_replays_for_guest_and_member_without_saving(self):
+    def test_public_fixture_replays_for_guest_without_saving(self):
         fixture = json.loads((Path(__file__).parent / "fixtures/chat-contract.json").read_text())
         self.model.return_value = {"intent": fixture["intent"]}
         with patch.object(recommendations, "date") as clock:
             clock.today.return_value = date.fromisoformat(fixture["asOf"])
-            for user in (None, "member"):
-                self.client.app.dependency_overrides[optional_user] = lambda: user
+            for _ in range(1):
                 for turn in fixture["turns"]:
                     response = self.client.post("/api/chat", json=turn["request"])
                     self.assertEqual(response.status_code, 200)
                     self.assertEqual(response.json(), turn["response"])
-        self.save.assert_not_called()

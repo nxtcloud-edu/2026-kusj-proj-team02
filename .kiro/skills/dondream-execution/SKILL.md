@@ -46,7 +46,7 @@ description: "돈드림 저장소의 비단순 작업을 조사·설계·구현�
 
 1. 변경과 가장 가까운 단위·계약·회귀 테스트
 2. 영향을 받는 소비자 또는 경계의 통합 검사
-3. 저장소의 `npm run verify`와 해당 Python·Terraform 검사
+3. 저장소의 `npm run verify`와 해당 Python·MySQL 검사
 4. 사용자가 실제로 쓰는 화면·API·CLI의 동작 확인
 5. 권한이 있는 경우에만 AWS 등 라이브 경계 확인
 

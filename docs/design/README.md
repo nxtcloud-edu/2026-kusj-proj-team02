@@ -1,5 +1,14 @@
 # Figma 없이 구현하는 돈드림 UI 가이드
 
+## 해커톤 변경 기준 · 2026-12-08
+
+**현재 구현은 게스트 전용이다.** Figma 원본 39개 PNG는 변경 전 참조 이미지로 보존한다. 모든 폭에서 `내 계정` 버튼을 제거하고 account/profile/save-consent 화면을 구현하지 않는다. 기존 이미지에 보이는 로그인·저장 UI보다 이 지침이 우선한다. 원격 Figma 파일 자체는 이번 작업에서 수정하지 않았다.
+
+실제 변경 후 화면: [모바일 시작](images/hackathon/390-start.png), [모바일 추천](images/hackathon/390-results.png), [노트북 시작](images/hackathon/1440-start.png), [노트북 추천](images/hackathon/1440-results.png). 이 4개는 실제 로컬 앱의 오프라인 검증 캡처이며 Figma export나 Bedrock 실동작 증거가 아니다. 질문 예시 배지는 서버에서 생성·검증하고 웹이 가로 스크롤로 렌더링한다. 선택하면 입력 초안만 채워진다.
+
+유지: 대화 입력·조건 확인·예시 답변 배지 설계·후속 질문·수정·결과·필터·상세·공식 신청 링크. 변경: 계정/인증 만료/저장 동의/회원 상태 없음, 게스트 미저장 안내와 새 대화만 제공. MySQL 전환과 배포 서비스 이름은 사용자 화면에 노출하지 않는다.
+
+
 이 폴더를 읽으면 Figma 계정·플러그인 없이 구현할 수 있다. 2026-12-08에 승인된 Figma에서 직접 내보낸 PNG 39개(약 1.5 MiB), 전체 69프레임 목록, 상호작용·반응형·구현 경계를 보관한다. 이미지 재현을 위해 Figma를 다시 호출할 필요는 없다.
 
 **읽는 순서:** 이 문서 → [로컬 이미지 갤러리](gallery.html) → [화면 명세](../SCREEN_DESIGN_BRIEF.md) → [API 계약](../API.md) → 기존 코드. 갤러리는 파일을 직접 열어도 작동하며 외부 스크립트·폰트·서버가 필요 없다. 에이전트는 아래 PNG 경로를 이미지 뷰어로 열면 된다.
@@ -23,7 +32,7 @@
 
 ## 하나의 화면과 상태
 
-서비스의 실제 경로는 소개 `/`와 대화 `/app/`다. 프레임 69개를 라우트 69개로 구현하지 않는다. 질문·확인·결과·오류는 같은 대화 안의 상태이며 계정·상세·필터는 기존 패널을 재사용한다. 신규 대표 상태는 질문, 공통 확인, 해석 실패, 오프라인 안내의 네 종류다. 별도 선택형 모드·설문 마법사를 만들지 않는다.
+서비스의 실제 경로는 소개 `/`와 대화 `/app/`다. 프레임 69개를 라우트 69개로 구현하지 않는다. 질문·확인·결과·오류는 같은 대화 안의 상태이며 상세·필터는 기존 패널을 재사용한다. 신규 대표 상태는 질문, 공통 확인, 해석 실패, 오프라인 안내의 네 종류다. 별도 선택형 모드·설문 마법사를 만들지 않는다.
 
 ```text
 자유 발화
@@ -70,7 +79,7 @@
 | 원문 검색 장애 | 규칙 판정·공식 안내 | 검색을 사용할 수 없음 표시 |
 | 설명 실패 | 판정·규칙 이유·공식 링크 | 기존 이유로 확인 가능 |
 | 오프라인 | 예시임을 분명히 표시 | 실시간 공고·실시간 모델 생성으로 오해하지 않게 함 |
-| 계정 저장 | 로그인과 저장 동의 구분 | 현재 저장은 준비 중·버튼 비활성 |
+| 계정·저장 | 해커톤 제외 | 버튼·패널을 제공하지 않음 |
 
 모든 0건·실패가 독립 스크린샷을 갖는 것은 아니다. 이 표와 SCREEN_DESIGN_BRIEF가 누락 상태의 구현 계약이다. 게스트 대화는 탭 메모리만 사용하고 서버에 저장하지 않는다. 학교·자산·관심 분야 등 현재 수집하지 않는 필드를 저장 안내에 추가하지 않는다.
 
@@ -115,11 +124,11 @@
 | 결과별 필터·설명·상세 | [ConversationResults.tsx](../../apps/web/src/pages/assessment/ConversationResults.tsx) |
 | 대화 상태 보조 함수 | [conversationModel.ts](../../apps/web/src/pages/assessment/conversationModel.ts) |
 | API 클라이언트·타입 | [client.ts](../../apps/web/src/shared/api/client.ts), [types.ts](../../apps/web/src/domain/types.ts) |
-| 공통 dialog·계정 | [Panel.tsx](../../apps/web/src/shared/ui/Panel.tsx), [AccountView.tsx](../../apps/web/src/shared/auth/AccountView.tsx) |
+| 공통 dialog | [Panel.tsx](../../apps/web/src/shared/ui/Panel.tsx), 계정 패널 제외 |
 | 서버 질문·허용 실행 | [conversation.py](../../services/api/src/dondream_api/services/conversation.py) |
 | 기존 Lambda | [services/ai-explainer](../../services/ai-explainer/) |
 
-CHAT-01의 대화·확인·추천은 구현돼 있다. **모델 생성 예시와 배지 렌더링은 CHAT-04 구현 예정**이다. 기존 `.answer-options`의 고정 선택지/줄바꿈 레이아웃을 그대로 복사하지 말고 새 배지 흐름으로 교체한다. 기존 React 19·TypeScript·Vite, API/Lambda 경계를 유지한다. 별도 에이전트 서버·상태 화면 라우터·DB 테이블은 필요 없다.
+CHAT-01의 대화·확인·추천과 CHAT-04의 모델 생성 예시·배지 렌더링이 구현돼 있다. 기존 `.answer-options`의 고정 선택지/줄바꿈 레이아웃을 그대로 복사하지 말고 서버가 검증한 배지 흐름을 유지한다. 기존 React 19·TypeScript·Vite, API/Lambda 경계를 유지한다. 별도 에이전트 서버·상태 화면 라우터·DB 테이블은 필요 없다.
 
 서버는 다음 질문을 결정한 후 기존 Lambda의 `suggest_answers`를 선택적으로 최대 1회 호출한다. 해석 호출과 합쳐 최대 2회가 될 수 있어 전체 요청 시간 예산을 나눠야 한다. 프론트 구현 편의를 위해 이 생성을 브라우저에서 호출하거나 모델 키를 클라이언트에 넣지 않는다. 전체 호출·근거 검증 계약은 API.md가 원본이다.
 
@@ -144,10 +153,10 @@ CHAT-01의 대화·확인·추천은 구현돼 있다. **모델 생성 예시와
 
 | 화면 | 크기 | 로컬 이미지 | Figma 노드 |
 |---|---|---|---|
-| 로그인·게스트 | 390×844 | [images/390/account.png](images/390/account.png) | `73:329` |
-| 프로필 | 390×844 | [images/390/profile.png](images/390/profile.png) | `73:564` |
+| [폐기 참조] 로그인·게스트 | 390×844 | [images/390/account.png](images/390/account.png) | `73:329` |
+| [폐기 참조] 프로필 | 390×844 | [images/390/profile.png](images/390/profile.png) | `73:564` |
 | API 오류 | 390×844 | [images/390/api-error.png](images/390/api-error.png) | `73:602` |
-| 저장 동의·준비 중 | 390×844 | [images/390/save-consent.png](images/390/save-consent.png) | `90:632` |
+| [폐기 참조] 저장 동의·준비 중 | 390×844 | [images/390/save-consent.png](images/390/save-consent.png) | `90:632` |
 | 원문 검색 장애 | 390×844 | [images/390/search-error.png](images/390/search-error.png) | `90:728` |
 | 데이터 조회 장애 | 390×844 | [images/390/data-error.png](images/390/data-error.png) | `90:749` |
 | 설명 실패 | 390×844 | [images/390/explanation-error.png](images/390/explanation-error.png) | `90:770` |

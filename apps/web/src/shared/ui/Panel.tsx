@@ -6,6 +6,7 @@ export function Panel({ title, onClose, children, filter = false, full = false }
     const opener = document.activeElement as HTMLElement | null;
     const dialog = ref.current;
     dialog?.showModal();
+    dialog?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     return () => { dialog?.close(); opener?.focus({ preventScroll: true }); };
   }, []);
   return <dialog ref={ref} className={`conversation-panel ${filter ? 'filter-panel' : ''} ${full ? 'full-panel' : ''}`} aria-label={title} onCancel={event => { event.preventDefault(); onClose(); }}>
