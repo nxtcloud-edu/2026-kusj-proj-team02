@@ -1,3 +1,5 @@
+import { EXPLANATION_MAX_INPUT_CHARS, EXPLANATION_MAX_OUTPUT_TOKENS } from "./limits.mjs";
+
 const STATUS_LABELS = { eligible: "지원 가능", needs_review: "확인 필요", ineligible: "지원 어려움" };
 const PERIOD_LABELS = { open: "접수 중", closed: "접수 종료", upcoming: "접수 예정" };
 
@@ -5,7 +7,7 @@ export function validatePayload(payload) {
   if (!Array.isArray(payload?.results) || !payload.results.length || payload.results.length > 10) {
     throw new Error("results must contain 1-10 items");
   }
-  if (JSON.stringify(payload).length > 20_000) throw new Error("payload too large");
+  if (JSON.stringify(payload).length > EXPLANATION_MAX_INPUT_CHARS) throw new Error("payload too large");
   return payload;
 }
 

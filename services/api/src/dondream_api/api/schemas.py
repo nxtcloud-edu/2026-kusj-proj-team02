@@ -145,11 +145,17 @@ class InvalidRequest(BaseModel):
     detail: list[InvalidField]
 
 
+class SuggestedReply(BaseModel):
+    label: str = Field(min_length=1, max_length=32)
+    text: str = Field(min_length=1, max_length=120)
+
+
 class ChatQuestion(BaseModel):
     field: Literal["studentStatus", "age", "citizenship", "incomeBracket", "gradeScore", "housing", "ownsHome", "participatingRegion"]
     prompt: str
     benefitCount: int = Field(ge=0)
     canSkip: bool
+    suggestedReplies: list[SuggestedReply] = Field(default_factory=list, max_length=5)
 
 
 class ChatTurn(BaseModel):
