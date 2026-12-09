@@ -7,7 +7,7 @@
 | 순서 | 범위 | 현재 상태 | 완료 증거 |
 |---|---|---|---|
 | 1 | 원격 main·PR17/18·FE-DY-01·기록 브랜치 통합 | DONE | PR #17/#18·대상 PR #1·본 저장소 동기화 PR #19 병합. MySQL 전환 포함과 완료 브랜치 정리 확인 |
-| 2 | DB-01/03/04/06, BE-YS-01/02/05 | DONE · 로컬 | MySQL migration·수집 격리/allowlist·백업 복구·2,000 청크 검색 실측 완료 |
+| 2 | DB-01/03/04/06, BE-YS-01/02/05 | DONE · 로컬 | MySQL migration·수집 격리/allowlist·백업 복구·검색 실측 완료. 검색 지연은 12-09 320청크 상한 재측정으로 정정(DB-04) |
 | 3 | CHAT-04, BE-MS-02/03, BE-YS-03/04 | DONE · 로컬 | 근거/값 검증·호출 시간 예산·규칙/점수·실제 API와 모델 대역 검증 완료 |
 | 4 | FE-DY-01~05, FE-NH-01~05, INT-01~03/07 | DONE · 로컬 | API+MySQL+모델 대역, 390/768/1440px, 키보드·오류·오프라인 E2E 완료 |
 | 5 | INT-04 모바일·노트북·접근성 최종 검수 | DONE · 로컬 | 390/768/1440px 키보드 핵심 흐름·axe 자동 검사 통과. 수동 스크린리더는 미검증 위험으로 기록 |
@@ -20,7 +20,7 @@
 
 | ID | 작업 | 담당 | 상태 | 완료 조건 |
 |---|---|---|---|---|
-| HACK-01 | MySQL·게스트·제한 서비스 전환 | 김민세 | DONE | 로컬 MySQL 8.4.13.1 제한 계정 migration 2회·API 30·crawler 3 통과, npm verify·390/1440px 확인. 실제 RDS 8.4.11/AWS는 INT-05 별도 |
+| HACK-01 | MySQL·게스트·제한 서비스 전환 | 김민세 | DONE | 12-08 시점 로컬 MySQL 8.4.13.1 제한 계정 migration 2회·API 30·crawler 3 통과, npm verify·390/1440px 확인. 실제 RDS 8.4.11/AWS는 INT-05 별도 |
 
 
 상태: `TODO`, `READY`, `IN_PROGRESS`, `BLOCKED`, `REVIEW`, `DONE`. `DONE · 로컬`은 코드와 로컬 검증 완료를 뜻하며 AWS 운영 검증을 포함하지 않는다.
@@ -127,10 +127,10 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 
 | ID | P | 작업 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|
-| DB-01 | 0 | MySQL 마이그레이션 체계 확정 | DONE · 로컬 | 없음 | 순서·재실행·schema version·체크섬을 독립 MySQL 8.4에서 검증 |
-| DB-02 | 0 | 혜택·규칙 스키마 제약 보강 | DONE | ALG-01 | rule JSON 검증, URL·날짜·상태·slug 제약과 잘못된 데이터 거부 테스트 |
+| DB-01 | 0 | MySQL 마이그레이션 체계 확정 | DONE · 로컬 | 없음 | 순서·재실행·schema version·체크섬을 독립 MySQL 8.4에서 검증. 003부터 한 파일 한 문장 규칙(PR #20) |
+| DB-02 | 0 | 혜택·규칙 스키마 제약 보강 | DONE · 로컬 | ALG-01 | rule JSON 검증, URL·날짜·상태·slug 제약과 잘못된 데이터 거부 테스트 |
 | DB-03 | 0 | 원문 버전·크롤링 실행 멱등성 보강 | DONE · 로컬 | DB-01 | URL·파이프라인 버전 hash, 실행 상태·실패 격리·동시 실행 방지와 재수집 테스트 |
-| DB-04 | 0 | MySQL JSON 청크·API 코사인 검색 실측 | DONE · 로컬 | DB-01, ALG-03 | 검색 계약 유지, 2,000개 청크 로컬 지연 측정 |
+| DB-04 | 0 | MySQL JSON 청크·API 코사인 검색 실측 | DONE · 로컬 | DB-01, ALG-03 | 검색 계약 유지. 12-09 재측정(2 vCPU EC2·MySQL 8.4.13, 20회): 실제 공식 4출처 26청크 규모 이하는 80청크 median 143ms, 상한 320청크(4×80) median 568ms. 이전 2,000청크 224ms 기록은 다른 장비 측정이며 같은 서버에서는 3,508ms. RDS 지연은 미검증 |
 | DB-05 | - | 회원 프로필·찜 저장 | 제외 | 해커톤 제한 | 로그인/회원 저장 구현하지 않음 |
 | DB-06 | 1 | 시드·백업·복구·성능 점검 | DONE · 로컬 | DB-02, DB-04 | 시드 일치, mysqldump 복구 재현, 발표 규모 검색 성능 측정 |
 
@@ -152,7 +152,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 
 | ID | P | 작업 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|
-| BE-YS-01 | 0 | 공식 출처별 crawler adapter | DONE · 로컬 | DB-03 | 출처별 본문 선택자·공통 fallback·fixture 테스트 |
+| BE-YS-01 | 0 | 공식 출처별 crawler adapter | DONE · 로컬 | DB-03 | 출처별 본문 선택자·공통 fallback·fixture 테스트. 12-09 실페이지에서 복지로 본문 미수집 확인: [#22](https://github.com/what-is-team-name/minse-tv/issues/22) |
 | BE-YS-02 | 0 | 청크·임베딩 파이프라인 멱등성 | DONE · 로컬 | DB-03 | 변경분 재임베딩, 파이프라인 hash, 실패 롤백·재시도 검증 |
 | BE-YS-03 | 0 | 자격 판정 엔진 단일 원본 | DONE · 로컬 | ALG-02 | unknown/manual/period/hard rule 처리와 경계값 parity 테스트 |
 | BE-YS-04 | 0 | 벡터 검색·추천 점수·필터 서비스 | DONE · 로컬 | ALG-03~05, DB-04 | 중복 없는 evidence, score breakdown, 안정 정렬·필터 조합 API 검증 |
