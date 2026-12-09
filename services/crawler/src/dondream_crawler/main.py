@@ -1,15 +1,17 @@
 import hashlib
 import json
 import logging
+import math
 import os
 from pathlib import Path
 import boto3
+from botocore.config import Config
 import httpx
 import pymysql
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, unquote, urljoin
 from uuid import uuid4
 
-from .content import chunks, clean_html
+from .content import chunks, clean_html, PIPELINE_VERSION
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 LOGGER = logging.getLogger("campus-fit-crawler")
@@ -31,27 +33,53 @@ def connect_database():
         ssl_verify_cert=bool(ca), ssl_verify_identity=bool(ca))
 
 
+def fetch_page(url: str, allowed_hosts: set[str]):
+    for _ in range(4):
+        parsed = urlsplit(url)
+        if parsed.scheme != 'https' or parsed.hostname not in allowed_hosts or parsed.username or parsed.port not in (None, 443):
+            raise ValueError('source or redirect outside official HTTPS allowlist')
+        response = httpx.get(url, headers={'User-Agent': USER_AGENT}, follow_redirects=False, timeout=15)
+        if response.status_code in (301, 302, 303, 307, 308):
+            url = urljoin(url, response.headers['location'])
+            continue
+        response.raise_for_status()
+        if len(response.text) > 2_000_000:
+            raise ValueError('official page exceeds size budget')
+        return response
+    raise ValueError('too many official redirects')
+
+
 def embedding(client, model_id: str, text: str) -> list[float]:
     response = client.invoke_model(modelId=model_id, body=json.dumps({"inputText": text, "dimensions": 1024, "normalize": True}))
-    return json.loads(response["body"].read())["embedding"]
+    vector = json.loads(response["body"].read())["embedding"]
+    if not isinstance(vector, list) or len(vector) != 1024 or any(type(x) not in (float, int) or not math.isfinite(x) for x in vector) or not math.hypot(*vector):
+        raise ValueError('invalid embedding')
+    return vector
 
 
 def crawl() -> None:
     model_id = os.getenv("BEDROCK_EMBEDDING_MODEL_ID", "amazon.titan-embed-text-v2:0")
     region = os.getenv("AWS_REGION", "us-east-1")
-    bedrock = boto3.client("bedrock-runtime", region_name=region)
+    bedrock = boto3.client("bedrock-runtime", region_name=region, config=Config(connect_timeout=2, read_timeout=10, retries={"total_max_attempts": 1}))
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     with connect_database() as conn, conn.cursor() as cursor:
+        cursor.execute("SELECT GET_LOCK('dondream_crawler',0)")
+        if cursor.fetchone()[0] != 1:
+            raise RuntimeError('crawler already running')
+        cursor.execute("UPDATE crawl_runs SET status='failed', finished_at=NOW(), details=JSON_OBJECT('reason','interrupted') WHERE status='running'")
         run_id = str(uuid4())
         cursor.execute("INSERT INTO crawl_runs (id, status) VALUES (%s, 'running')", (run_id,))
         conn.commit()
-        changed = errors = 0
+        changed = errors = embedded = 0
+        allowed_hosts = {urlsplit(source['url']).hostname for source in catalog}
         for source in catalog:
             try:
-                response = httpx.get(source["url"], headers={"User-Agent": USER_AGENT}, follow_redirects=True, timeout=25)
-                response.raise_for_status()
-                text = clean_html(response.text)
-                digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+                response = fetch_page(source['url'], allowed_hosts)
+                text = clean_html(response.text, source['url'])
+                if not text.strip():
+                    raise ValueError('empty official document')
+                sections = chunks(text)
+                digest = hashlib.sha256((PIPELINE_VERSION + ':' + model_id + ':1024:' + text).encode('utf-8')).hexdigest()
                 cursor.execute("SELECT id FROM benefit_programs WHERE slug = %s", (source["benefit_slug"],))
                 benefit_id = cursor.fetchone()[0]
                 cursor.execute("SELECT id FROM source_documents WHERE source_url=%s AND content_hash=%s", (source["url"], digest))
@@ -67,8 +95,9 @@ def crawl() -> None:
                        VALUES (%s, %s, %s, %s, %s, %s, %s)""",
                     (document_id, benefit_id, source["url"], source["title"], digest, text, response.status_code),
                 )
-                for index, content in enumerate(chunks(text)):
+                for index, content in enumerate(sections):
                     vector = embedding(bedrock, model_id, content)
+                    embedded += 1
                     cursor.execute(
                         "INSERT INTO document_chunks (document_id, chunk_index, content, embedding) VALUES (%s, %s, %s, %s)",
                         (document_id, index, content, json.dumps(vector)),
@@ -82,8 +111,8 @@ def crawl() -> None:
                 LOGGER.error("crawl failed: %s", source["url"])
         status = "succeeded" if errors == 0 else "partial" if changed else "failed"
         cursor.execute(
-            "UPDATE crawl_runs SET finished_at = now(), status = %s, discovered_count = %s, changed_count = %s, error_count = %s WHERE id = %s",
-            (status, len(catalog), changed, errors, run_id),
+            "UPDATE crawl_runs SET finished_at = now(), status = %s, discovered_count = %s, changed_count = %s, error_count = %s, details = %s WHERE id = %s",
+            (status, len(catalog), changed, errors, json.dumps({"pipeline": PIPELINE_VERSION, "model": model_id, "embeddedChunks": embedded}), run_id),
         )
         conn.commit()
 

@@ -6,7 +6,7 @@ AGENTS.md와 docs/MVP_SCOPE.md, docs/TASKS.md를 먼저 읽고 본인 진행 기
 - React 19·TypeScript·Vite, EC2 FastAPI, 기존 RDS MySQL 8.4.11, Lambda Bedrock.
 - MySQL JSON 임베딩 + API 코사인 검색. 검색/AI가 자격 상태나 공식 URL을 결정하지 않는다.
 - 로그인·회원 저장 제외. 게스트 상태는 탭 메모리와 요청에만 존재한다.
-- 공식 자료를 근거로 모델이 제시하는 예시 답변 배지는 최신 승인 설계이며 CHAT-04에서 구현한다. 별도 선택형 모드를 최종 UX에 추가하지 않는다.
+- 공식 자료를 근거로 모델이 제시하는 예시 답변 배지는 API·Lambda·Web에 구현했다. 사용자가 선택해 입력을 보완한 뒤 직접 수정·전송하며, 별도 선택형 모드는 없다. 실제 Bedrock 품질은 AWS 검증 전까지 미확인이다.
 - S3 소개, Amplify 수동 HTTPS 정적 배포, API Gateway→EC2. 모두 us-east-1, Bedrock은 미국 리전/US 프로필.
 - AWS 역할은 기존 SafeInstanceProfile/SafeRole만 사용한다. DB 비밀번호는 보호 환경 파일. Access Key 발급 금지.
 - 금지 서비스·인프라 자동화 전체 목록은 AGENTS.md, 수동 배포 절차는 docs/DEPLOYMENT.md를 따른다.

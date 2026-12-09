@@ -56,6 +56,11 @@ export function buildBedrockClientConfig(region) {
   return { region: region || "us-east-1", maxAttempts: 1 };
 }
 
+export function requestTimeout(payload) {
+  return Number.isInteger(payload?.timeoutMs) && payload.timeoutMs > 0
+    ? Math.min(BEDROCK_TIMEOUT_MS, payload.timeoutMs) : BEDROCK_TIMEOUT_MS;
+}
+
 function emitMetric(operation, outcome, durationMs) {
   console.log(JSON.stringify(buildMetricEvent({ operation, outcome, durationMs })));
 }
@@ -71,11 +76,12 @@ export async function handler(event) {
     const client = new BedrockRuntimeClient(buildBedrockClientConfig(process.env.AWS_REGION));
     const response = await client.send(new ConverseCommand(
       buildBedrockRequest(operation, payload, process.env.BEDROCK_MODEL_ID),
-    ), { abortSignal: AbortSignal.timeout(BEDROCK_TIMEOUT_MS) });
+    ), { abortSignal: AbortSignal.timeout(requestTimeout(payload)) });
+    const result = operation === "interpret" ? extractIntent(response)
+      : operation === "suggest_answers" ? extractSuggestedReplies(response)
+        : { explanation: renderExplanation(payload, extractText(response)), model: process.env.BEDROCK_MODEL_ID };
     outcome = "success";
-    if (operation === "interpret") return extractIntent(response);
-    if (operation === "suggest_answers") return extractSuggestedReplies(response);
-    return { explanation: renderExplanation(payload, extractText(response)), model: process.env.BEDROCK_MODEL_ID };
+    return result;
   } catch (error) {
     // Never log request contents, user conditions, model output, or provider details.
     console.error(JSON.stringify({ name: error?.name || "Error" }));

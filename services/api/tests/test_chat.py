@@ -80,6 +80,7 @@ class ChatTests(unittest.TestCase):
         self.assertEqual(confirmed["question"]["suggestedReplies"], [])
         self.assertEqual(confirmed["question"]["field"], "incomeBracket")
 
+    def test_untrusted_model_cannot_dispatch_tools_or_invent_facts(self):
         for intent in [
             {"action": "save_profile"}, {"action": "recommend", "status": "eligible"},
             {"action": "recommend", "profile": {"age": 101}, "quotes": {"age": "23세"}},
@@ -141,7 +142,7 @@ class ChatTests(unittest.TestCase):
         self.model.return_value = {"intent": {"action": "explain"}}
         self.assertEqual(self.post(state=state).json()["kind"], "message")
 
-    def test_public_fixture_replays_for_guest_and_member_without_saving(self):
+    def test_public_fixture_replays_for_guest_without_saving(self):
         fixture = json.loads((Path(__file__).parent / "fixtures/chat-contract.json").read_text())
         self.model.return_value = {"intent": fixture["intent"]}
         with patch.object(recommendations, "date") as clock:

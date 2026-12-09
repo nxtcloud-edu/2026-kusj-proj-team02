@@ -4,7 +4,7 @@
 
 **현재 구현은 게스트 전용이다.** Figma 원본 39개 PNG는 변경 전 참조 이미지로 보존한다. 모든 폭에서 `내 계정` 버튼을 제거하고 account/profile/save-consent 화면을 구현하지 않는다. 기존 이미지에 보이는 로그인·저장 UI보다 이 지침이 우선한다. 원격 Figma 파일 자체는 이번 작업에서 수정하지 않았다.
 
-실제 변경 후 화면: [모바일 시작](images/hackathon/390-start.png), [모바일 추천](images/hackathon/390-results.png), [노트북 시작](images/hackathon/1440-start.png), [노트북 추천](images/hackathon/1440-results.png). 이 4개는 실제 로컬 앱의 오프라인 검증 캡처이며 Figma export나 Bedrock 실동작 증거가 아니다. 화면의 기존 선택형 입력은 CHAT-04에서 아래 승인된 예시 배지 UX로 대체할 예정이다.
+실제 변경 후 화면: [모바일 시작](images/hackathon/390-start.png), [모바일 추천](images/hackathon/390-results.png), [노트북 시작](images/hackathon/1440-start.png), [노트북 추천](images/hackathon/1440-results.png). 이 4개는 실제 로컬 앱의 오프라인 검증 캡처이며 Figma export나 Bedrock 실동작 증거가 아니다. 질문 예시 배지는 서버에서 생성·검증하고 웹이 가로 스크롤로 렌더링한다. 선택하면 입력 초안만 채워진다.
 
 유지: 대화 입력·조건 확인·예시 답변 배지 설계·후속 질문·수정·결과·필터·상세·공식 신청 링크. 변경: 계정/인증 만료/저장 동의/회원 상태 없음, 게스트 미저장 안내와 새 대화만 제공. MySQL 전환과 배포 서비스 이름은 사용자 화면에 노출하지 않는다.
 

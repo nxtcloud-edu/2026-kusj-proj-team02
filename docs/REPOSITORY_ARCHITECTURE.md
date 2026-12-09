@@ -43,4 +43,4 @@ npm run verify, Python 단위/HTTP 계약, MySQL 통합(카탈로그 동등성·
 
 `AppPage.tsx → /api/chat → services/conversation.py → recommendations.py`가 실행 경로다. 자연어 의도는 기존 Lambda를 통해 받고 서버에서 허용 목록·스키마·인용·카탈로그를 검증한다. 상태는 탭 메모리에만 있다. 별도 MCP 서버는 만들지 않는다.
 
-모델 생성 `suggestedReplies` 배지 설계는 유지한다. 구현 상태는 CHAT-04이며 이번 DB/해커톤 전환 완료와 혼동하지 않는다. 기존 구조화 continue 입력은 이 후속 작업에서 최신 승인 UX로 대체한다.
+모델 생성 `suggestedReplies` 배지는 CHAT-04에서 API·Lambda·웹에 구현했다. 입력창 위에 렌더링하며 선택 시 입력 초안만 채우고 수정·전송·조건 확인을 거친다. 기존 별도 선택형 UI는 제거했다. 실제 Bedrock 호출 품질은 AWS 검증 전까지 미확인이다.

@@ -93,13 +93,13 @@ npm run test:lambda
 
 - `/api/chat` → `services/conversation.py` → 기존 추천 서비스. Bedrock 호출만 기존 Lambda에 둔다.
 - `npm run test:lambda`와 API `test_chat.py`는 외부 모델 없이 잘못된 도구/조건과 확인 경계를 검증한다.
-- 모델 없이 API의 action=continue/confirm으로 선택형 흐름을 확인할 수 있다. 모델 호출 실패는 fallback이며 DB 503과 다르다.
+- 모델 없이 API의 action=continue/confirm으로 현재 질문의 입력·확인 흐름을 검증할 수 있다. 별도 선택형 UI는 없다. 모델 호출 실패는 fallback이며 DB 503과 다르다.
 - `apiBaseUrl` 미설정은 명시적 오프라인 시연이다. 자연어 이해 성공으로 간주하지 않는다.
 - 게스트 원문·조건·토큰을 로그에 남기지 않는다. 새 env/서버/MCP 의존성은 없다.
 
 ### 예시 답변 설계와 구현 구분
 
-현재 continue 기반 구조화 입력은 CHAT-01 구현 이력이다. 최신 설계는 모델이 반환한 question.suggestedReplies를 배지로 선택해 입력 초안을 채운 뒤 message로 전송한다. CHAT-04에서 생성 실패/해석 실패를 구분하고, API 계약·클라이언트·Lambda fixture를 함께 갱신한다. 현재 테스트 통과는 새 배지 기능의 구현 증거가 아니다.
+현재 구현은 모델이 반환한 `question.suggestedReplies`를 배지로 표시하고, 선택하면 수정 가능한 입력 초안을 채운 뒤 `message`로 전송한다. 서버는 근거·허용 값·질문 문맥을 검증하며 조건을 즉시 적용하지 않는다. 생성 실패와 해석 실패는 구분한다. 로컬 API·Lambda 대역·브라우저 흐름은 검증했고, 실제 Bedrock 품질·지연·비용은 미검증이다.
 
 ## MySQL 통합 검증
 

@@ -32,7 +32,7 @@ export function offlineChat(request: ChatRequest): ChatTurn {
       const step = offlineStep(state.profile);
       if (step.stage === 'question') {
         const value = parseAnswer(step.question.field, request.message ?? '');
-        if (value === undefined) return { kind: 'question', state, message: '오프라인 시연에서는 아래 선택 또는 숫자로 답해주세요.', question: step.question };
+        if (value === undefined) return { kind: 'question', state, message: '오프라인 시연에서는 숫자, 예·아니오 또는 모름으로 답해주세요.', question: step.question };
         state.profile = { ...state.profile, [step.question.field]: value };
       } else state.query = request.message ?? '';
     }

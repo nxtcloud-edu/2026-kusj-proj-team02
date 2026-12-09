@@ -88,3 +88,10 @@ test("emits only bounded operational dimensions and no request payload", () => {
   assert.equal(JSON.stringify(event).includes("재학생"), false);
   assert.deepEqual(event._aws.CloudWatchMetrics[0].Metrics.map(metric => metric.Name), ["InvocationCount", "LatencyMs"]);
 });
+
+test('propagates a shorter server request budget to model cancellation', async () => {
+  const { requestTimeout } = await import('../src/index.mjs');
+  assert.equal(requestTimeout({ timeoutMs: 1800 }), 1800);
+  assert.equal(requestTimeout({ timeoutMs: 999999 }), 15000);
+  assert.equal(requestTimeout({ timeoutMs: -1 }), 15000);
+});

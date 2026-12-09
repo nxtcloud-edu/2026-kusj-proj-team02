@@ -2,6 +2,7 @@ import { useState, type MouseEvent } from 'react';
 import type { ConversationProfile, EvaluatedBenefit, RecommendResponse } from '../../domain/types';
 import { Panel } from '../../shared/ui/Panel';
 import { ApiError, requestAiExplanation } from '../../shared/api/client';
+import { compareBenefits } from '../../domain/benefits/sort';
 import { completeProfile } from './conversationModel';
 
 const labels = { eligible: '지원 가능', needs_review: '확인 필요', ineligible: '지원 어려움' };
@@ -38,14 +39,7 @@ export function ConversationResults({ response, profile, query }: { response: Re
   const [detail, setDetail] = useState<EvaluatedBenefit | null>(null);
   const [explanation, setExplanation] = useState<ExplanationState>({ kind: 'idle' });
   const results = response.results.filter(item => (Object.keys(defaults) as (keyof Options)[]).every(key => key === 'sort' || !options[key] || item[key] === options[key]));
-  const weight = { eligible: 0, needs_review: 1, ineligible: 2 };
-  results.sort((a, b) => {
-    const status = weight[a.status] - weight[b.status];
-    if (status) return status;
-    if (options.sort === 'verified') return b.verifiedAt.localeCompare(a.verifiedAt);
-    if (options.sort === 'deadline') return (a.period.type === 'range' && a.periodState !== 'closed' ? a.period.end : '9999').localeCompare(b.period.type === 'range' && b.periodState !== 'closed' ? b.period.end : '9999');
-    return (b.recommendationScore ?? 0) - (a.recommendationScore ?? 0);
-  });
+  results.sort((a, b) => compareBenefits(a, b, options.sort));
   const groups: { key: keyof Options; label: string; values: [string, string][] }[] = [
     { key: 'category', label: '분야', values: [...new Set(response.results.map(i => i.category))].map(v => [v, v]) },
     { key: 'status', label: '지원 가능 여부', values: Object.entries(labels) },

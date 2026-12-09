@@ -89,9 +89,9 @@ def _valid_answer_value(field: str, value, can_skip: bool) -> bool:
 def _answer_value_matches_text(field: str, value, text: str) -> bool:
     normalized = re.sub(r"\s+", "", text.casefold())
     if value == "unknown":
-        return any(token in normalized for token in ("모르", "잘모르", "확인어려"))
+        return any(token in normalized for token in ("모르", "모름", "건너", "확인어려"))
     if type(value) is int:
-        return str(value) in re.findall(r"(?<!\d)\d+(?!\d)", text)
+        return set(re.findall(r"(?<!\d)\d+(?!\d)", text)) == {str(value)}
     if type(value) is bool:
         negative = any(token in normalized for token in ("아니", "없", "않", "아니다"))
         positive = any(token in normalized for token in ("예", "맞", "있", "참여", "거주"))
@@ -106,6 +106,8 @@ def _answer_value_matches_text(field: str, value, text: str) -> bool:
             "withParents": ("부모", "같이"), "separateRent": ("별도", "월세"), "other": ("기타",),
         },
     }
+    if any(token in normalized for token in ('아니', '않', '없', '모르')):
+        return False
     return any(token in normalized for token in tokens.get(field, {}).get(value, ()))
 
 
@@ -118,7 +120,7 @@ def _suggested_replies(question: dict, catalog: list[dict], deadline: float | No
         if remaining < MIN_SUGGESTION_BUDGET_SECONDS:
             return []
         response = invoke_explainer({"task": "suggest_answers", **context},
-                                    read_timeout=max(1.0, min(15.0, remaining - 0.1)))
+                                    read_timeout=max(1.0, min(10.0, remaining - 1.1)))
     except Exception:
         return []
     raw = response.get("suggestions", []) if isinstance(response, dict) else []
@@ -131,8 +133,8 @@ def _suggested_replies(question: dict, catalog: list[dict], deadline: float | No
     }
     replies = []
     seen = set()
-    for candidate in raw:
-        if not isinstance(candidate, dict):
+    for candidate in raw[:20]:
+        if not isinstance(candidate, dict) or set(candidate) - {"label", "text", "answerValue", "basisIds"}:
             continue
         label = candidate.get("label")
         text = candidate.get("text")
@@ -143,11 +145,15 @@ def _suggested_replies(question: dict, catalog: list[dict], deadline: float | No
         label, text = label.strip(), text.strip()
         if not 1 <= len(label) <= 32 or not 1 <= len(text) <= 120:
             continue
+        if re.search(r'https?://|www\.|지원\s*가능|자격\s*충족|신청\s*완료|평균', label + text):
+            continue
+        if value != 'unknown' and not candidate_basis:
+            continue
         if any(not isinstance(item, str) or item not in basis_ids for item in candidate_basis):
             continue
         if not _valid_answer_value(question["field"], value, bool(question.get("canSkip"))):
             continue
-        if not _answer_value_matches_text(question["field"], value, text):
+        if not _answer_value_matches_text(question["field"], value, text) or not _answer_value_matches_text(question["field"], value, label):
             continue
         key = json.dumps(value, ensure_ascii=False, sort_keys=True)
         if key in seen:
@@ -164,7 +170,10 @@ def _question_with_replies(question: dict, catalog: list[dict], deadline: float 
 
 
 def _model_timeout(deadline: float) -> float:
-    return max(1.0, min(15.0, deadline - time.monotonic() - 0.1))
+    remaining = deadline - time.monotonic() - 1.1
+    if remaining < 1:
+        raise TimeoutError('request budget exhausted')
+    return min(10.0, remaining)
 
 
 def advance(state: ChatState, catalog: list[dict] | None = None, deadline: float | None = None) -> dict:
@@ -211,7 +220,7 @@ def chat(request: ChatRequest) -> dict:
             raise ValueError("ungrounded profile patch")
     except Exception:
         # Never show model text, provider exceptions, or raw payloads to the user/logs.
-        return output(state, "fallback", "자연어 이해를 사용할 수 없어요. 선택형 입력으로 계속하거나 다시 시도해 주세요.", question=question)
+        return output(state, "fallback", "자연어 이해를 사용할 수 없어요. 입력은 유지했어요. 다시 시도하거나 오프라인 예시로 체험해 주세요.", question=question)
 
     if intent.action == "out_of_scope":
         return output(state, "message", HELP)
