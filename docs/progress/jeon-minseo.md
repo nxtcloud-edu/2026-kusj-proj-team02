@@ -57,5 +57,18 @@
 ### 재개 지점
 
 - Git: `feat/db-01-migrations` HEAD = PR #20 최신 커밋, origin/main 139f895 병합 포함
-- 다음: PR #20 리뷰 반영·병합. #22 해결 후 실제 수집 데이터로 검색 지연 재측정
+- 다음(기록 당시): PR #20 검토·병합, #22 해결 후 실제 수집 데이터로 검색 지연 재측정
 - 재현: `docker run -d --name dondream-verify-mysql -p 127.0.0.1:13306:3306 -e MYSQL_ROOT_PASSWORD=verify-root-only -e MYSQL_DATABASE=campusfit_verify mysql:8.4` 후 [개발 환경](../DEVELOPMENT.md#mysql-통합-검증) 절차 실행
+
+### 김민세 검토 후속 · 2026-12-09
+
+- PR #20은 최종 head `42b8a0d`까지 검토 후 merge commit `85ab9c2`로 `what-is-team-name/minse-tv/main`에 병합됐다. 완료 브랜치는 삭제됐다.
+- 검토 환경에서 `npm run verify` 통과(Web 36, Lambda 11), API 43건 중 DB 통합 5건 skip, crawler 6건 중 MySQL 통합 1건 skip, Python `compileall` 통과. Docker가 없어 통합 테스트는 이 환경에서 재현하지 못했다.
+- PR 제출자의 제한 계정 MySQL 8.4.13 결과(API 43·crawler 6, skip 0, migration 재실행 및 `raw_text` MEDIUMTEXT 확인)는 PR 설명과 이 기록의 위 테스트 결과에 남아 있다.
+- PR #20에서 새로 발견한 복지로 본문 수집 문제는 [Issue #22](https://github.com/what-is-team-name/minse-tv/issues/22)로 분리되어 한이소에게 배정됐다. DB-01/03/04/06의 DB 변경은 병합 완료다.
+
+### API 컨테이너 검증 기록 보완 · PR #23
+
+- 김민세는 원격 PR #23의 문서 변경을 검토했다. 병합 commit `8d44c67`에서 `infrastructure/docker/api.Dockerfile` 이미지와 MySQL 8.4 컨테이너를 compose와 같은 환경 변수 및 `db` 네트워크 별칭으로 실행한 결과가 기록됐다.
+- 기록된 검증: migration 연속 2회, `GET /health` 200, `POST /api/recommend` 200. `docker compose` CLI와 실제 RDS는 미검증으로 명시되어 있다.
+- PR #23은 코드 변경 없이 진행 기록만 보완했고 main 병합 및 원격 브랜치 삭제를 확인했다.

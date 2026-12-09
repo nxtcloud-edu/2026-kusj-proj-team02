@@ -185,6 +185,17 @@ MySQL 전환, JSON 임베딩, 공식 URL allowlist 크롤러, 청크 해시와 `
 
 이 조치 후에도 `BE-MS-04/05`, `CHAT-02`, `INT-05`, `INT-06`은 사용자 지시가 풀릴 때까지 `AWS 미검증/BLOCKED`로 남겨야 한다. AWS 유보 상태에서 이 항목들을 완료로 바꾸거나 공개 URL·QR 완료를 주장하면 안 된다.
 
+## 후속 상태 · 2026-12-09
+
+이 보고서는 검토 기준 커밋 `29c28e6`의 스냅샷이며, 이후 변경을 소급해 판정하지 않는다.
+
+- PR #20은 `85ab9c2`로 병합됐다. 단일 DDL migration 규칙과 `source_documents.raw_text`의 `MEDIUMTEXT` 확장이 추가됐고, 해당 DB 수정의 제한 계정 MySQL 8.4.13 검증은 `docs/progress/jeon-minseo.md`에 기록됐다.
+- PR #23은 `8d44c67`로 병합됐다. API Dockerfile과 MySQL 8.4 컨테이너를 compose와 같은 변수·`db` 별칭으로 실행한 migration/health/recommend 확인 기록을 추가했다. `docker compose` CLI와 실제 RDS는 여전히 미검증이다.
+- 검토 중 확인한 복지로 청년월세 3자 본문 수집 문제는 GitHub Issue #22 및 `BE-YS-06`으로 분리되어 한이소에게 READY로 배정됐다.
+- `docs/SCREEN_DESIGN_BRIEF.md`, `docs/TASKS.md`, `docs/TEAM.md`, Han의 현재 진행 요약을 갱신했다. 구현 전 prototype·승인 대기와 과거 협업 상태는 이력임을 표시했다. 보고서의 문서 상태 혼재 finding은 현재 기준 문서에 한해 정리했으며, 날짜가 붙은 과거 진행 기록은 당시 사실로 보존했다.
+- 팀 모드와 완료 기록은 `docs/TASKS.md`·`docs/TEAM.md`·팀원별 progress 파일을 기준으로 갱신한다. 나머지 UI/API/예시 답변·E2E 코드 finding은 개별 작업으로 배정하거나 수정하지 않았으며, 보고서의 스냅샷 기준 `NEEDS_CHANGES` 판정은 유지한다.
+- 이 세션에서 `npm run verify`와 API/crawler 테스트를 다시 실행했지만 Docker가 없어 MySQL 통합 검사는 일부 skip됐다. AWS/RDS/Bedrock 라이브 검증은 하지 않았다.
+
 <details>
 <summary>검토 대상 파일 맵</summary>
 
