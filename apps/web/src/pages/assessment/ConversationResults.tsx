@@ -18,14 +18,22 @@ type ExplanationState =
 const explanationFailure = (failure: unknown): ExplanationState => failure instanceof ApiError && failure.status === 503
   ? { kind: 'error', title: '추천 데이터를 다시 확인할 수 없어요', detail: '마지막 추천 결과와 공식 링크는 유지돼요. 잠시 후 설명을 다시 시도해 주세요.' }
   : { kind: 'error', title: '쉬운 설명을 불러오지 못했어요', detail: '기존 판정과 카드에 표시된 공식 링크는 유지돼요. 규칙 사유와 기관 안내를 계속 확인할 수 있어요.' };
+const responseOptions = (response: RecommendResponse): Options => ({
+  category: response.filters?.category ?? '',
+  status: response.filters?.status ?? '',
+  periodState: response.filters?.periodState ?? '',
+  provider: response.filters?.provider ?? '',
+  sort: response.sort ?? 'recommended'
+});
+const hasActiveOptions = (options: Options) => (Object.keys(defaults) as (keyof Options)[]).some(key => options[key] !== defaults[key]);
 // 카드 요약에는 판정을 가장 잘 설명하는 이유를 쓴다: 탈락 사유 → 확인 필요 항목 → 혜택 설명.
 const summaryText = (item: EvaluatedBenefit) =>
   (item.reasons.find(reason => reason.tone === 'fail') ?? item.reasons.find(reason => reason.tone === 'pending'))?.text ?? item.benefit;
 // 클릭해도 버튼에 포커스를 주지 않는 브라우저에서도 패널을 닫을 때 같은 버튼으로 돌아오게 한다.
 const focusThen = (open: () => void) => (event: MouseEvent<HTMLButtonElement>) => { event.currentTarget.focus(); open(); };
 export function ConversationResults({ response, profile, query }: { response: RecommendResponse; profile: ConversationProfile; query: string }) {
-  const [options, setOptions] = useState<Options>(() => ({ ...defaults, sort: response.sort ?? 'recommended' }));
-  const [draft, setDraft] = useState<Options>(() => ({ ...defaults, sort: response.sort ?? 'recommended' }));
+  const [options, setOptions] = useState<Options>(() => responseOptions(response));
+  const [draft, setDraft] = useState<Options>(() => responseOptions(response));
   const [filtering, setFiltering] = useState(false);
   const [detail, setDetail] = useState<EvaluatedBenefit | null>(null);
   const [explanation, setExplanation] = useState<ExplanationState>({ kind: 'idle' });
@@ -62,9 +70,9 @@ export function ConversationResults({ response, profile, query }: { response: Re
     <h2>조건에 맞춰 혜택을 확인했어요</h2>
     <p className="chat-muted">최종 자격과 신청 기간은 기관의 공식 안내에서 확인하세요.</p>{response.searchStatus === 'unavailable' && <p className="chat-info" role="status">공식 원문 검색을 사용할 수 없어 규칙 결과를 표시해요.</p>}{response.searchStatus === 'empty' && <p className="chat-muted">검색어와 일치하는 공식 원문을 찾지 못했어요. 등록된 조건으로 비교한 결과예요.</p>}
     {response.filters && Object.values(response.filters).some(Boolean) && <p className="chat-muted">대화에서 요청한 조건으로 좁힌 목록이에요. 전체를 다시 보려면 “필터를 모두 해제해 줘”라고 입력하세요.</p>}
-    <div className="result-tools"><span aria-live="polite">{results.length}개 / 전체 {response.totalCount ?? response.results.length}개</span><button className="chat-secondary" onClick={focusThen(() => { setDraft(options); setFiltering(true); })}>필터·정렬</button></div>
+    <div className="result-tools"><span aria-live="polite">{results.length}개 / 전체 {response.totalCount ?? response.results.length}개</span><div className="result-actions">{hasActiveOptions(options) && <button className="chat-text-button" onClick={() => setOptions({ ...defaults })}>전체 초기화</button>}<button className="chat-secondary" onClick={focusThen(() => { setDraft(options); setFiltering(true); })}>필터·정렬</button></div></div>
     <div className="active-filters">{groups.map(group => options[group.key] && options[group.key] !== 'recommended' && <button key={group.key} className="chat-chip" onClick={() => setOptions({ ...options, [group.key]: defaults[group.key] })}>{group.values.find(([value]) => value === options[group.key])?.[1]} ×</button>)}</div>
-    {results.length === 0 && <div className="chat-info"><h3>조건에 맞는 결과가 없어요</h3><button className="chat-text-button" onClick={() => setOptions(defaults)}>필터 전체 초기화</button></div>}
+    {results.length === 0 && <div className="chat-info"><h3>조건에 맞는 결과가 없어요</h3><button className="chat-text-button" onClick={() => setOptions({ ...defaults })}>필터 전체 초기화</button></div>}
     {results.map(item => <button className="conversation-card" key={item.id} onClick={focusThen(() => setDetail(item))}>
       <span className="card-meta"><span className={`status-label status-${item.status}`}>{labels[item.status]}</span><span>{item.periodState === 'closed' ? '접수 마감' : item.period.label}</span></span>
       <strong>{item.name}</strong><span className="chat-muted">{item.provider} · {item.category}</span><span>{summaryText(item)}</span>
