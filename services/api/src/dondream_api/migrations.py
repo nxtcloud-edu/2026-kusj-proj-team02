@@ -16,11 +16,11 @@ MULTI_STATEMENT_BASELINE = {"001_init.sql"}
 
 
 def statements(name: str, sql: str) -> list[str]:
-    # Project SQL has no procedures or semicolons in literals.
+    # Splits on ';', so comments and literals must not contain ';' (see DEVELOPMENT.md).
     parts = [s for s in sql.split(';') if s.strip() and not all(
         line.strip().startswith('--') or not line.strip() for line in s.splitlines())]
-    if len(parts) > 1 and name not in MULTI_STATEMENT_BASELINE:
-        raise RuntimeError(f"{name}: a migration must contain one DDL statement")
+    if len(parts) != 1 and name not in MULTI_STATEMENT_BASELINE:
+        raise RuntimeError(f"{name}: a migration must contain exactly one statement, found {len(parts)}")
     return parts
 
 
