@@ -47,6 +47,23 @@ class ContractTests(unittest.TestCase):
             res = self.client.post(path, json=body)
             self.assertEqual((res.status_code, res.json()), (503, {"detail": "benefit database unavailable"}))
 
+    def test_direct_profile_endpoints_reject_coercion_invalid_enums_and_extra_fields(self):
+        profile = FIXTURE["turns"][3]["request"]["profile"]
+        endpoints = [
+            ("/api/recommend", {"profile": profile}),
+            ("/api/ai/explain", {"profile": profile, "results": [{"id": "k-pass"}]}),
+        ]
+        invalid_profiles = [
+            {**profile, "age": "23"},
+            {**profile, "studentStatus": "auditor"},
+            {**profile, "incomeBracket": True},
+            {**profile, "unexpected": "value"},
+        ]
+        for endpoint, body in endpoints:
+            for invalid in invalid_profiles:
+                with self.subTest(endpoint=endpoint, profile=invalid):
+                    self.assertEqual(self.client.post(endpoint, json={**body, "profile": invalid}).status_code, 422)
+
     def test_openapi_describes_turns_and_scoped_evidence(self):
         schema = self.client.get("/openapi.json").json()
         step = schema["paths"]["/api/recommend/step"]["post"]["responses"]

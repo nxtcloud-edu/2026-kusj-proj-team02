@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const out = process.env.EVIDENCE_DIR || '/tmp/dondream-solo-evidence';
 fs.mkdirSync(out,{recursive:true});
 (async () => {
- const browser = await chromium.launch({channel:'chrome',headless:true});
+ const browser = await chromium.launch({headless:true});
  try {
   for (const width of [390,768,1440]) {
    const context = await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
@@ -33,6 +33,8 @@ fs.mkdirSync(out,{recursive:true});
     await page.getByRole('button',{name:'확인하고 적용',exact:true}).click();
    }
    await page.getByRole('heading',{name:'조건에 맞춰 혜택을 확인했어요'}).waitFor();
+   const history=page.locator('.conversation-history');
+   assert.ok(await history.evaluate(element=>element.scrollHeight-element.clientHeight-element.scrollTop<=80));
    let section=page.getByRole('region',{name:'추천 결과'}).last();
    await section.getByRole('button',{name:/지원 가능.*K-패스/}).click();
    const dialog=page.getByRole('dialog',{name:'혜택 상세'});
@@ -44,8 +46,11 @@ fs.mkdirSync(out,{recursive:true});
    const filters=page.getByRole('dialog');await filters.getByRole('button',{name:'교통',exact:true}).click();
    await filters.getByRole('button',{name:'이 응답에 적용'}).click();
    assert.equal(await section.locator('.conversation-card').count(),1);
+   await history.evaluate(element=>{element.scrollTop=0;element.dispatchEvent(new Event('scroll'));});
+   const priorScroll=await history.evaluate(element=>element.scrollTop);
    await input.fill('필터 해제');await page.getByRole('button',{name:'보내기',exact:true}).click();
    await page.getByRole('region',{name:'추천 결과'}).nth(1).waitFor();
+   assert.equal(await history.evaluate(element=>element.scrollTop),priorScroll);
    assert.equal(await page.getByRole('region',{name:'추천 결과'}).first().locator('.conversation-card').count(),1);
    section=page.getByRole('region',{name:'추천 결과'}).last();
    assert.equal(await section.locator('.conversation-card').count(),4);
@@ -54,6 +59,7 @@ fs.mkdirSync(out,{recursive:true});
    const accessibility=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
    assert.deepEqual(accessibility.violations.map(v=>({id:v.id,nodes:v.nodes.length})),[]);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await section.evaluate(element=>element.scrollIntoView({block:'start'}));
    await page.screenshot({path:`${out}/${width}-results.png`,fullPage:true});
    await input.fill('장애');await page.getByRole('button',{name:'보내기',exact:true}).click();
    await page.getByRole('button',{name:'자연어 이해 다시 시도'}).waitFor();
@@ -64,7 +70,7 @@ fs.mkdirSync(out,{recursive:true});
    for(const text of ['4','88','예']){await input.fill(text);await page.getByRole('button',{name:'보내기',exact:true}).click();}
    await page.getByRole('heading',{name:'조건에 맞춰 혜택을 확인했어요'}).waitFor();
    assert.equal(calls,offlineCalls);assert.deepEqual(errors,[]);
-   console.log(JSON.stringify({width,api:'real-local-mysql',model:'double',awsCalls:0,axeViolations:0,errors,flows:'badge/edit/confirm/evidence/filter/2-messages/explanation/failure/offline'}));
+   console.log(JSON.stringify({width,api:'real-local-mysql',model:'double',awsCalls:0,axeViolations:0,errors,flows:'badge/edit/confirm/evidence/filter/2-messages/scroll/explanation/failure/offline'}));
    await context.close();
   }
  } finally {await browser.close();}

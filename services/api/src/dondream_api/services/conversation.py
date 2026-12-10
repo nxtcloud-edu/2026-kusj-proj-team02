@@ -5,6 +5,7 @@ import re
 import time
 
 from ..domain.conversation import ChatRequest, ChatState, TurnIntent
+from ..repositories import mysql
 from .ai_explanation import invoke_explainer
 from .recommendations import conversation_step, load_catalog, recommend_benefits
 
@@ -62,6 +63,11 @@ def _question_context(question: dict, catalog: list[dict]) -> dict:
                 "sourceNote": benefit.get("sourceNote", ""),
                 "rules": rules,
             })
+    try:
+        official_sources = mysql.official_context([benefit["id"] for benefit in related])
+    except Exception:
+        # Suggestions are optional; a source-read failure must not block the deterministic question.
+        official_sources = []
     return {
         "question": {
             "field": field,
@@ -70,6 +76,7 @@ def _question_context(question: dict, catalog: list[dict]) -> dict:
         },
         "allowedValues": _allowed_values(question),
         "catalog": related,
+        "officialSources": official_sources,
     }
 
 
@@ -131,6 +138,7 @@ def _suggested_replies(question: dict, catalog: list[dict], deadline: float | No
         for benefit in context["catalog"]
         for rule in benefit["rules"]
     }
+    basis_ids.update(source["chunkId"] for source in context["officialSources"] if source.get("chunkId"))
     replies = []
     seen = set()
     for candidate in raw[:20]:

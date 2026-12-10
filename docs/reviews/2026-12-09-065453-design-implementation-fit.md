@@ -197,6 +197,23 @@ MySQL 전환, JSON 임베딩, 공식 URL allowlist 크롤러, 청크 해시와 `
 - 팀 모드와 완료 기록은 `docs/TASKS.md`·`docs/TEAM.md`·팀원별 progress 파일을 기준으로 갱신한다. 나머지 UI/API/예시 답변·E2E 코드 finding은 개별 작업으로 배정하거나 수정하지 않았으며, 보고서의 스냅샷 기준 `NEEDS_CHANGES` 판정은 유지한다.
 - 이 세션에서 `npm run verify`와 API/crawler 테스트를 다시 실행했지만 Docker가 없어 MySQL 통합 검사는 일부 skip됐다. AWS/RDS/Bedrock 라이브 검증은 하지 않았다.
 
+## 후속 코드 변경·검증 · 2026-12-10
+
+위 `NEEDS_CHANGES`는 검토 당시 `29c28e6` 스냅샷 판정이다. 후속 로컬 보완 상태는 다음과 같다.
+
+| finding | 후속 상태 | 구현·검증 증거 |
+|---|---|---|
+| 1. 예시 답변에 공식 청크 누락 | 해결 · 로컬 | MySQL이 현재 카탈로그 URL과 일치하는 최신 성공 문서의 청크(혜택당 최대 2개·650자)를 반환한다. API가 원문 ID·본문을 Lambda에 전달하고 chunk/rule 근거 ID를 검증한다. `test_chat.py`, `test_mysql_integration.py`, Lambda `conversation.test.mjs` |
+| 2. 503과 연결 오류가 같은 문구 | 해결 · 로컬 | `AppPage`에서 DB 503과 fetch/network 실패를 따로 안내한다. `AppPage.test.tsx` |
+| 3. 결과 카드 정보 부족 | 해결 · 로컬 | 필터 적용 건의 세 상태별 숫자, 기관 확인일, 기간 상태에 맞는 신청/원문 링크를 제공한다. `ConversationResults.test.tsx` |
+| 4. 직접 추천·설명 profile 검증 완화 | 해결 · 로컬 | enum·정수 범위·strict JSON 타입·추가 필드 금지를 적용했다. 양 endpoint의 잘못된 payload 422 검증 |
+| 5. 설명 prompt의 `searchStatus` 누락 | 해결 · 로컬 | `not_requested/empty/unavailable/ok`를 명시적인 한국어 상태로 모델 prompt에 포함한다. Lambda core 테스트 |
+| 6. Playwright/axe 재현 불가 | 해결 · 로컬 | exact dev dependency, Chromium 설치 단계, `test:e2e:local`과 local API 실행법을 `package.json`·`package-lock.json`·`docs/DEVELOPMENT.md`에 추가 |
+| 7. 기준 문서의 오래된 상태 표현 | 해결 | 12월 9일 PR #21/#24와 후속 TASKS/progress 갱신에서 현재 기준과 역사 기록을 구분했다. 날짜별 과거 기여 기록은 보존한다 |
+| 8. 대화 스크롤 위치 불확실 | 해결 · 로컬 | 하단을 따라갈 때만 자동 이동하고, 과거 위치에서는 응답을 추가해도 보존한다. 새 대화는 다시 추적한다. 컴포넌트 및 3폭 브라우저 E2E |
+
+빈 규칙 혜택이 임의로 지원 가능이 되지 않도록 `test_eligibility.py`에 직접 회귀 검사를 추가했다. 최종 로컬 검증은 Node 25.8.2 `npm ci` 후 `npm run verify`(웹 39, Lambda 12), MySQL 8.4.13.1 API 46개, crawler 10개, catalog snapshot check, Python compileall을 통과했다. `npm run test:e2e:local`은 실제 임시 MySQL/API·결정론적 모델 대역으로 390/768/1440px에서 통과했고 axe 위반 0, 브라우저 오류 0, AWS 호출 0이었다. 사용자가 유보한 RDS·Bedrock·AWS 배포, 수동 스크린리더 검증은 여전히 미검증이다.
+
 <details>
 <summary>검토 대상 파일 맵</summary>
 

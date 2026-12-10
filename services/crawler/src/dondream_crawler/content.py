@@ -8,7 +8,8 @@ ROOTS = {
     'www.bokjiro.go.kr': ('#contents', '#content', 'main', '[role="main"]'),
     'main.kotsa.or.kr': ('#contents', '.contents', 'main', '[role="main"]'),
 }
-PIPELINE_VERSION = 'official-text-v2-chunk900-overlap120'
+PIPELINE_VERSION = 'official-text-v3-chunk900-overlap120-min200'
+MIN_OFFICIAL_DOCUMENT_CHARS = 200
 
 
 def clean_html(html: str, url: str = '') -> str:
@@ -23,7 +24,21 @@ def clean_html(html: str, url: str = '') -> str:
 def chunks(text: str, size: int = 900, overlap: int = 120) -> list[str]:
     if size <= 0 or overlap < 0 or overlap >= size:
         raise ValueError('size must be positive and overlap must be between 0 and size')
-    result = [text[start:start + size] for start in range(0, len(text), size - overlap)]
+    result = []
+    start = 0
+    while start < len(text):
+        end = min(start + size, len(text))
+        result.append(text[start:end])
+        if end == len(text):
+            break
+        start += size - overlap
     if len(result) > 80:
         raise ValueError('official document exceeds the 80-chunk budget')
     return result
+
+
+def require_official_document_text(text: str) -> str:
+    normalized = text.strip()
+    if len(normalized) < MIN_OFFICIAL_DOCUMENT_CHARS:
+        raise ValueError('official document is too short')
+    return normalized

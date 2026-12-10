@@ -109,6 +109,36 @@ class MySQLIntegrationTests(unittest.TestCase):
             finally:
                 conn.rollback()
 
+    def test_official_context_uses_latest_source_matching_catalog_url(self):
+        with mysql.connection() as conn, conn.cursor() as cursor:
+            try:
+                cursor.execute("SELECT id, official_url FROM benefit_programs WHERE slug='k-pass'")
+                benefit = cursor.fetchone()
+                official_url = benefit["official_url"]
+
+                def add_document(source_url, fetched_at, suffix, contents):
+                    document_id = str(uuid4())
+                    cursor.execute("""INSERT INTO source_documents
+                        (id,benefit_id,source_url,title,content_hash,raw_text,fetched_at,http_status)
+                        VALUES(%s,%s,%s,%s,%s,%s,%s,200)""",
+                        (document_id, benefit["id"], source_url, suffix, uuid4().hex, " ".join(contents), fetched_at))
+                    for index, content in enumerate(contents):
+                        cursor.execute("""INSERT INTO document_chunks(document_id,chunk_index,content,embedding)
+                                     VALUES(%s,%s,%s,NULL)""", (document_id, index, content))
+
+                add_document(official_url, "2098-01-01", "old official", ["old chunk"])
+                add_document(official_url, "2099-01-01", "latest official", ["current one", "current two", "ignored third"])
+                add_document("https://unofficial.example/k-pass", "2100-01-01", "newer unofficial", ["unofficial chunk"])
+                with patch.object(mysql, "connection", return_value=nullcontext(conn)):
+                    sources = mysql.official_context(["k-pass", "unknown-benefit"])
+
+                self.assertEqual([source["excerpt"] for source in sources], ["current one", "current two"])
+                self.assertTrue(all(source["sourceUrl"] == official_url for source in sources))
+                self.assertTrue(all(source["benefitSlug"] == "k-pass" for source in sources))
+                self.assertTrue(all(source["fetchedAt"] == "2099-01-01T00:00:00" for source in sources))
+            finally:
+                conn.rollback()
+
 
 if __name__ == "__main__":
     unittest.main()

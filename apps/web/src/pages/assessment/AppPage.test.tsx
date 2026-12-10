@@ -7,7 +7,7 @@ function answer(value: string) {
   fireEvent.click(screen.getByRole('button', { name: '보내기' }));
 }
 describe('돈드림 대화 흐름', () => {
-  afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
   beforeEach(() => {
     window.CAMPUS_FIT_CONFIG = {};
     sessionStorage.clear();
@@ -67,6 +67,8 @@ describe('돈드림 대화 흐름', () => {
     render(<AppPage />);
     fireEvent.click(screen.getByRole('button', { name: '재학생 · 만 23세 · 대한민국 국적' }));
     await screen.findByRole('alert');
+    expect(screen.getByRole('alert')).toHaveTextContent('혜택 데이터를 불러오지 못했어요');
+    expect(screen.getByRole('alert')).not.toHaveTextContent('네트워크');
     fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
     await screen.findByRole('heading', { name: '서버가 지정한 질문' });
     expect(fetcher.mock.calls[0][1].body).toBe(fetcher.mock.calls[1][1].body);
@@ -77,6 +79,47 @@ describe('돈드림 대화 흐름', () => {
     resolve({ ok: true, json: async () => ({ kind: 'results', state, message: '', recommendation: { results: [] } }) });
     await waitFor(() => expect(screen.queryByRole('heading', { name: '서버가 지정한 질문' })).not.toBeInTheDocument());
     expect(screen.queryByRole('heading', { name: '조건에 맞춰 혜택을 확인했어요' })).not.toBeInTheDocument();
+  });
+
+  test('과거 대화를 읽을 때는 새 응답 뒤에도 스크롤 위치를 보존한다', async () => {
+    window.CAMPUS_FIT_CONFIG = { apiBaseUrl: 'https://api.example.test' };
+    const state = { profile: {}, query: '', sort: 'recommended', filters: {} };
+    const response = (prompt: string) => ({ ok: true, json: async () => ({ kind: 'question', state, message: '', question: {
+      field: 'studentStatus', prompt, benefitCount: 1, canSkip: false,
+    } }) });
+    const fetcher = vi.fn().mockResolvedValueOnce(response('첫 질문'))
+      .mockResolvedValueOnce(response('두 번째 질문')).mockResolvedValueOnce(response('세 번째 질문'));
+    vi.stubGlobal('fetch', fetcher);
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    render(<AppPage />);
+    answer('첫 답변');
+    await screen.findByRole('heading', { name: '첫 질문' });
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+
+    const history = document.querySelector('.conversation-history')!;
+    Object.defineProperty(history, 'scrollHeight', { configurable: true, value: 1200 });
+    Object.defineProperty(history, 'clientHeight', { configurable: true, value: 600 });
+    Object.defineProperty(history, 'scrollTop', { configurable: true, writable: true, value: 0 });
+    fireEvent.scroll(history);
+    answer('두 번째 답변');
+    await screen.findByRole('heading', { name: '두 번째 질문' });
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+
+    (history as HTMLElement).scrollTop = 590;
+    fireEvent.scroll(history);
+    answer('세 번째 답변');
+    await screen.findByRole('heading', { name: '세 번째 질문' });
+    expect(scrollIntoView).toHaveBeenCalledTimes(2);
+  });
+
+  test('네트워크 오류는 데이터베이스 503과 별도 안내를 유지한다', async () => {
+    window.CAMPUS_FIT_CONFIG = { apiBaseUrl: 'https://api.example.test' };
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')));
+    render(<AppPage />);
+    answer('재학생 · 만 23세 · 대한민국 국적');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('추천 서버에 연결할 수 없어요');
+    expect(alert).not.toHaveTextContent('혜택 데이터를 불러오지 못했어요');
   });
 
   test('자유 입력을 서버로 보내고 확인 전에는 추출 조건을 적용하지 않는다', async () => {

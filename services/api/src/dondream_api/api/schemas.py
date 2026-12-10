@@ -6,12 +6,14 @@ from ..domain.conversation import ChatState, ResultFilters
 
 
 class Profile(BaseModel):
-    studentStatus: str
+    model_config = {"extra": "forbid", "strict": True}
+
+    studentStatus: Literal["enrolled", "new", "leave", "graduated", "unknown"]
     age: int = Field(ge=14, le=100)
-    citizenship: str
-    incomeBracket: int | Literal["unknown"] = "unknown"
-    gradeScore: int | Literal["unknown"] = "unknown"
-    housing: str = "unknown"
+    citizenship: Literal["KR", "other", "unknown"]
+    incomeBracket: Annotated[int, Field(ge=1, le=10)] | Literal["unknown"] = "unknown"
+    gradeScore: Annotated[int, Field(ge=0, le=100)] | Literal["unknown"] = "unknown"
+    housing: Literal["withParents", "separateRent", "other", "unknown"] = "unknown"
     ownsHome: bool | Literal["unknown"] = "unknown"
     participatingRegion: bool | Literal["unknown"] = "unknown"
 

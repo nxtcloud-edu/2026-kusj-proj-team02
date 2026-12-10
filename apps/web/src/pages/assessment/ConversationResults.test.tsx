@@ -30,6 +30,19 @@ describe('추천 결과 카드와 상세', () => {
     expect(names).toHaveLength(response.results.length);
     response.results.forEach((item, index) => expect(names[index]).toBe(card(item)));
     expect(screen.getByText('4개 / 전체 4개')).toBeInTheDocument();
+    expect(screen.getByText('지원 가능 1 · 확인 필요 2 · 지원 어려움 1')).toBeInTheDocument();
+  });
+
+  test('각 카드에서 기관 확인일과 신청 상태에 맞는 공식 링크를 제공한다', () => {
+    renderResults();
+    const open = find('k-pass');
+    const openRow = card(open).closest('article')!;
+    expect(within(card(open)).getByText(`기관 확인일 ${open.verifiedAt}`)).toBeInTheDocument();
+    expect(within(openRow).getByRole('link', { name: '공식 신청 안내' })).toHaveAttribute('href', open.applyUrl);
+
+    const closed = find('youth-rent-2026');
+    const closedRow = card(closed).closest('article')!;
+    expect(within(closedRow).getByRole('link', { name: '기관 원문 보기' })).toHaveAttribute('href', closed.officialUrl);
   });
 
   test('카드 요약은 실제 탈락·확인 사유를 보여준다', () => {

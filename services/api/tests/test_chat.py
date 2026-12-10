@@ -33,24 +33,34 @@ class ChatTests(unittest.TestCase):
         self.assertEqual(self.model.call_count, 2)
 
     def test_suggested_replies_are_validated_and_do_not_apply_conditions(self):
+        source = {
+            "benefitSlug": "national-scholarship-1",
+            "chunkId": "00000000-0000-4000-8000-000000000001",
+            "title": "국가장학금 신청 안내",
+            "sourceUrl": "https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_04_01",
+            "excerpt": "학자금 지원구간 1~10구간을 기준으로 심사합니다.",
+            "fetchedAt": "2026-12-08T12:00:00",
+        }
         self.model.side_effect = [
             {"intent": {"action": "recommend", "profile": BASIC,
                         "quotes": {"studentStatus": "재학생", "age": "23세", "citizenship": "대한민국"}}},
             {"suggestions": [
                 {"label": "4구간", "text": "학자금 지원구간은 4구간이에요.", "answerValue": 4,
-                 "basisIds": ["national-scholarship-1:rule:2"]},
+                 "basisIds": ["national-scholarship-1:rule:2", source["chunkId"]]},
                 {"label": "0구간", "text": "0구간이에요.", "answerValue": 0, "basisIds": []},
                 {"label": "모름", "text": "잘 모르겠어요.", "answerValue": "unknown", "basisIds": []},
                 {"label": "4구간", "text": "같은 답이에요.", "answerValue": 4, "basisIds": []},
             ]},
         ]
-        proposal = self.post().json()
-        confirmed = self.post(action="confirm", state=proposal["proposal"]).json()
+        with patch("dondream_api.repositories.mysql.official_context", return_value=[source]):
+            proposal = self.post().json()
+            confirmed = self.post(action="confirm", state=proposal["proposal"]).json()
         self.assertEqual([item["label"] for item in confirmed["question"]["suggestedReplies"]], ["4구간", "모름"])
         self.assertEqual(confirmed["state"]["profile"], BASIC)
         self.assertEqual(self.model.call_count, 2)
         self.assertGreaterEqual(self.model.call_args_list[1].kwargs["read_timeout"], 2)
         self.assertLessEqual(self.model.call_args_list[1].kwargs["read_timeout"], 15)
+        self.assertEqual(self.model.call_args_list[1].args[0]["officialSources"], [source])
 
     def test_suggestion_text_must_match_answer_value(self):
         self.model.side_effect = [

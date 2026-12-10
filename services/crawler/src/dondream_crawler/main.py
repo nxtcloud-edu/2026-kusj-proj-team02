@@ -11,7 +11,7 @@ import pymysql
 from urllib.parse import urlsplit, unquote, urljoin
 from uuid import uuid4
 
-from .content import chunks, clean_html, PIPELINE_VERSION
+from .content import chunks, clean_html, require_official_document_text, PIPELINE_VERSION
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 LOGGER = logging.getLogger("campus-fit-crawler")
@@ -75,9 +75,7 @@ def crawl() -> None:
         for source in catalog:
             try:
                 response = fetch_page(source['url'], allowed_hosts)
-                text = clean_html(response.text, source['url'])
-                if not text.strip():
-                    raise ValueError('empty official document')
+                text = require_official_document_text(clean_html(response.text, source['url']))
                 sections = chunks(text)
                 digest = hashlib.sha256((PIPELINE_VERSION + ':' + model_id + ':1024:' + text).encode('utf-8')).hexdigest()
                 cursor.execute("SELECT id FROM benefit_programs WHERE slug = %s", (source["benefit_slug"],))

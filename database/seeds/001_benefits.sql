@@ -43,7 +43,7 @@ INSERT INTO benefit_programs (
   '["임대차계약서","최근 월세 이체 증빙","가족관계증명서","소득·재산 신고 관련 서류"]',
   '["원가구·청년가구 소득과 재산 기준은 복지로 모의계산 또는 담당기관 확인이 필요합니다."]',
   '2026년 신규 신청 접수는 종료되었습니다. 다음 공고가 게시되면 기준을 다시 확인해야 합니다.',
-  'https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00004661', 'https://www.bokjiro.go.kr/', '2026-12-06'
+  'https://blog.bokjiro.go.kr/m/1828', 'https://www.bokjiro.go.kr/', '2026-12-06'
 )
 ON DUPLICATE KEY UPDATE
   provider = VALUES(provider), category = VALUES(category), benefit_text = VALUES(benefit_text),
