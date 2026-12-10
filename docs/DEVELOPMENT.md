@@ -121,3 +121,22 @@ export PYTHONPATH=services/api/src:services/crawler/src
 ```
 
 MySQL 8.4, utf8mb4를 사용한다. DB_URL은 mysql 스킴, 원격은 DATABASE_SSL_CA 필수. DB 통합 테스트가 skip되면 검증 완료로 기록하지 않는다. schema_migrations의 체크섬으로 적용 이력을 관리하며 DDL의 자동 커밋에 유의한다. crawler 출처별 실패는 롤백한다. Docker가 없는 환경은 독립 로컬 MySQL 8.4 인스턴스를 사용해도 된다. 정확한 RDS 8.4.11 검증은 별도다.
+
+## 로컬 브라우저 E2E
+
+브라우저 검증 도구는 루트 `package.json`에 고정되어 있다. MySQL 통합 검증을 먼저 마친 뒤 실행한다.
+
+```bash
+npm ci
+npx playwright install chromium
+npm run build
+```
+
+별도 터미널에서 로컬 MySQL만 바라보는 API와 빌드 미리보기를 실행한다.
+
+```bash
+DATABASE_URL='mysql://campusfit:local-only-password@127.0.0.1:3306/campusfit' PYTHONPATH=services/api/src .venv/bin/python tooling/local-api.py
+npm run preview --workspace @dondream/web -- --host 127.0.0.1 --port 4173
+```
+
+저장소 루트에서 `npm run test:e2e:local`을 실행하면 390/768/1440px의 질문·예시 배지·추천·상세·필터·오류·오프라인 흐름과 axe 접근성 검사를 수행한다. `tooling/local-api.py`는 loopback DB 외의 주소를 거부하고 AWS SDK 호출을 차단하며 모델·임베딩을 결정론적 대역으로 처리한다. E2E는 `npm run verify`에 포함되지 않으므로 실행 결과를 별도로 기록한다.

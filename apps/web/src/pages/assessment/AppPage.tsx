@@ -16,14 +16,28 @@ export function AppPage() {
   const [pending, setPending] = useState<{ request: ChatRequest; answer: string } | null>(null);
   const [offlineMode, setOfflineMode] = useState(!window.CAMPUS_FIT_CONFIG?.apiBaseUrl);
 
+  const history = useRef<HTMLElement>(null);
   const end = useRef<HTMLDivElement>(null);
+  const followLatest = useRef(true);
   const composerInput = useRef<HTMLInputElement>(null);
   const sequence = useRef(0);
   const latest = turns.at(-1)?.response;
   const question = latest?.question;
   const announcement = !latest ? '' : latest.kind === 'question' ? latest.question?.prompt ?? latest.message
     : latest.recommendation ? `${latest.message} 결과 ${latest.recommendation.results.length}개` : latest.message;
-  useEffect(() => { if (turns.length) end.current?.scrollIntoView({ block: 'end' }); }, [turns.length]);
+  useEffect(() => {
+    const element = history.current;
+    if (!element) return;
+    const updateFollowMode = () => {
+      followLatest.current = element.scrollHeight - element.scrollTop - element.clientHeight <= 80;
+    };
+    element.addEventListener('scroll', updateFollowMode, { passive: true });
+    updateFollowMode();
+    return () => element.removeEventListener('scroll', updateFollowMode);
+  }, []);
+  useEffect(() => {
+    if (turns.length && followLatest.current) end.current?.scrollIntoView({ block: 'end' });
+  }, [turns.length]);
 
   async function run(request: ChatRequest, answer: string, offline = offlineMode) {
     const version = ++sequence.current;
@@ -39,7 +53,9 @@ export function AppPage() {
     } catch (failure) {
       if (version !== sequence.current) return;
       setError(failure instanceof ApiError && failure.status === 422 ? '입력한 조건을 확인하고 다시 보내주세요.'
-          : '추천 서버에 연결할 수 없어요. 입력한 답은 유지됩니다. 다시 시도하거나 오프라인 예시로 이어가세요.');
+          : failure instanceof ApiError && failure.status === 503
+            ? '혜택 데이터를 불러오지 못했어요. 입력한 답은 유지됩니다. 잠시 후 다시 시도해 주세요.'
+            : '추천 서버에 연결할 수 없어요. 입력한 답은 유지됩니다. 다시 시도하거나 오프라인 예시로 이어가세요.');
     } finally { if (version === sequence.current) setBusy(false); }
   }
   function submit(answer = input) {
@@ -55,13 +71,13 @@ export function AppPage() {
     setTurns(turns.slice(0, index)); setPending(null); setError(''); setBusy(false);
   }
   function reset() {
-    sequence.current++; setTurns([]); setState(emptyChat()); setInput(''); setError(''); setPending(null);
+    sequence.current++; followLatest.current = true; setTurns([]); setState(emptyChat()); setInput(''); setError(''); setPending(null);
     setBusy(false); setOfflineMode(!window.CAMPUS_FIT_CONFIG?.apiBaseUrl);
   }
   return <div className="conversation-app">
     <a className="skip-link" href="#conversation">본문으로 바로가기</a>
     <header className="conversation-header"><a href="/" className="conversation-brand">돈드림</a><nav aria-label="대화 도구"><button className="chat-text-button" onClick={reset}>새 대화</button></nav></header>
-    <main id="conversation" className="conversation-history"><div className="message-column">
+    <main id="conversation" className="conversation-history" ref={history}><div className="message-column">
       <h1>찾고 싶은 혜택을<br />편하게 알려주세요</h1><p className="chat-muted">필요한 조건을 함께 확인하고, 추천 이유와 공식 신청 경로를 안내해 드려요. 게스트 대화는 저장하지 않아요.</p>
       {offlineMode && <p className="offline-note">오프라인 시연 · 숫자, 예·아니오 또는 모름으로 답해주세요. 자연어 AI는 연결되지 않았어요.</p>}
       {!turns.length && <button className="chat-secondary example-answer" disabled={busy} onClick={() => submit(EXAMPLE)}>{EXAMPLE}</button>}

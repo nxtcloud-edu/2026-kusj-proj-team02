@@ -40,6 +40,8 @@ export function ConversationResults({ response, profile, query }: { response: Re
   const [explanation, setExplanation] = useState<ExplanationState>({ kind: 'idle' });
   const results = response.results.filter(item => (Object.keys(defaults) as (keyof Options)[]).every(key => key === 'sort' || !options[key] || item[key] === options[key]));
   results.sort((a, b) => compareBenefits(a, b, options.sort));
+  const statusCounts = results.reduce((counts, item) => ({ ...counts, [item.status]: counts[item.status] + 1 }),
+    { eligible: 0, needs_review: 0, ineligible: 0 });
   const groups: { key: keyof Options; label: string; values: [string, string][] }[] = [
     { key: 'category', label: '분야', values: [...new Set(response.results.map(i => i.category))].map(v => [v, v]) },
     { key: 'status', label: '지원 가능 여부', values: Object.entries(labels) },
@@ -65,12 +67,19 @@ export function ConversationResults({ response, profile, query }: { response: Re
     <p className="chat-muted">최종 자격과 신청 기간은 기관의 공식 안내에서 확인하세요.</p>{response.searchStatus === 'unavailable' && <p className="chat-info" role="status">공식 원문 검색을 사용할 수 없어 규칙 결과를 표시해요.</p>}{response.searchStatus === 'empty' && <p className="chat-muted">검색어와 일치하는 공식 원문을 찾지 못했어요. 등록된 조건으로 비교한 결과예요.</p>}
     {response.filters && Object.values(response.filters).some(Boolean) && <p className="chat-muted">대화에서 요청한 조건으로 좁힌 목록이에요. 전체를 다시 보려면 “필터를 모두 해제해 줘”라고 입력하세요.</p>}
     <div className="result-tools"><span aria-live="polite">{results.length}개 / 전체 {response.totalCount ?? response.results.length}개</span><div className="result-actions">{hasActiveOptions(options) && <button className="chat-text-button" onClick={() => setOptions({ ...defaults })}>전체 초기화</button>}<button className="chat-secondary" onClick={focusThen(() => { setDraft(options); setFiltering(true); })}>필터·정렬</button></div></div>
+    <p className="chat-muted result-status-counts" aria-live="polite">지원 가능 {statusCounts.eligible} · 확인 필요 {statusCounts.needs_review} · 지원 어려움 {statusCounts.ineligible}</p>
     <div className="active-filters">{groups.map(group => options[group.key] && options[group.key] !== 'recommended' && <button key={group.key} className="chat-chip" onClick={() => setOptions({ ...options, [group.key]: defaults[group.key] })}>{group.values.find(([value]) => value === options[group.key])?.[1]} ×</button>)}</div>
     {results.length === 0 && <div className="chat-info"><h3>조건에 맞는 결과가 없어요</h3><button className="chat-text-button" onClick={() => setOptions({ ...defaults })}>필터 전체 초기화</button></div>}
-    {results.map(item => <button className="conversation-card" key={item.id} onClick={focusThen(() => setDetail(item))}>
-      <span className="card-meta"><span className={`status-label status-${item.status}`}>{labels[item.status]}</span><span>{item.periodState === 'closed' ? '접수 마감' : item.period.label}</span></span>
-      <strong>{item.name}</strong><span className="chat-muted">{item.provider} · {item.category}</span><span>{summaryText(item)}</span>
-    </button>)}
+    {results.map(item => <article className="conversation-result-card" key={item.id}>
+      <button className="conversation-card" onClick={focusThen(() => setDetail(item))}>
+        <span className="card-meta"><span className={`status-label status-${item.status}`}>{labels[item.status]}</span><span>{item.periodState === 'closed' ? '접수 마감' : item.period.label}</span></span>
+        <strong>{item.name}</strong><span className="chat-muted">{item.provider} · {item.category}</span><span>{summaryText(item)}</span>
+        <span className="chat-muted">기관 확인일 {item.verifiedAt}</span>
+      </button>
+      <div className="conversation-card-action"><a className="chat-text-button" href={item.periodState === 'closed' ? item.officialUrl : item.applyUrl} target="_blank" rel="noopener noreferrer">
+        {item.periodState === 'closed' ? '기관 원문 보기' : '공식 신청 안내'}
+      </a></div>
+    </article>)}
     {response.results.length > 0 && <button className="chat-text-button" disabled={explanation.kind === 'loading'} onClick={() => void explain()}>{explanation.kind === 'loading' ? '설명 준비 중…' : explanation.kind === 'error' ? '설명 다시 시도' : '추천 이유 쉽게 보기'}</button>}
     {explanation.kind === 'loading' && <p className="chat-muted" role="status">AI 설명을 준비하고 있어요. 판정과 공식 링크는 그대로 유지돼요.</p>}
     {explanation.kind === 'success' && <section className="chat-info" role="status"><h3>추천 이유 쉽게 보기</h3><p>{explanation.text}</p></section>}

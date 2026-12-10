@@ -53,6 +53,7 @@ export function buildSuggestionRequest(payload) {
       question: payload.question,
       allowedValues: payload.allowedValues,
       catalog: payload.catalog,
+      officialSources: payload.officialSources || [],
     }) }] }],
     inferenceConfig: { maxTokens: SUGGESTION_MAX_OUTPUT_TOKENS, temperature: 0.2 },
   };

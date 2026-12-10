@@ -1,18 +1,19 @@
 # MVP Tasks
 
-## 현재 실행 순서 · 2026-12-09 팀 협업 재개
+## 현재 실행 순서 · 2026-12-10 단독 MVP 로컬 마무리
 
-사용자가 팀 협업 재개를 확인했다. 각 작업은 담당자와 선행 조건을 따른다. 최신 main에는 DB-01 PR #20, 컨테이너 migration 검증 기록 PR #23, 팀·설계 상태 정리 PR #21이 병합됐으며 완료 브랜치는 삭제됐다. 복지로 본문 수집 issue #22는 READY 후속으로 남아 있다. AWS 테스트/배포는 **유보**하며, 로컬 완료와 운영 완료를 구분한다.
+2026-12-09 사용자 지시에 따라 김민세가 전 팀원 영역의 잔여 로컬 작업을 인수했다. 아래 로컬 보완은 구현·검증 완료했다. AWS 테스트·배포는 **유보**하며, 로컬 완료와 운영 완료를 구분한다.
 
 | 순서 | 범위 | 현재 상태 | 완료 증거 |
 |---|---|---|---|
 | 1 | 원격 main·PR17/18·FE-DY-01·기록 브랜치 통합 | DONE | PR #17/#18·대상 PR #1·본 저장소 동기화 PR #19 병합. MySQL 전환 포함과 완료 브랜치 정리 확인 |
 | 2 | DB-01/03/04/06, BE-YS-01/02/05 | DONE · 로컬 | DB-01 규칙·`raw_text` MEDIUMTEXT 변경은 PR #20, API 컨테이너 migration 경로 검증 기록은 PR #23으로 병합됨. Han의 BE-YS-01~05 로컬 재검증 기록도 main에 반영됨 |
-| 3 | CHAT-04, BE-MS-02/03, BE-YS-03/04 | DONE · 로컬 | 근거/값 검증·호출 시간 예산·규칙/점수·API와 모델 대역 검증 완료. 복지로 본문 수집은 별도 issue #22로 추적 |
-| 4 | FE-DY-01~05, FE-NH-01~05, INT-01~03/07 | DONE · 로컬 | API+MySQL+모델 대역, 390/768/1440px, 키보드·오류·오프라인 E2E 완료 |
+| 3 | BE-MS-02, BE-YS-03/04 | DONE · 로컬 | 게스트 저장 경계, 규칙·점수·API 모델 대역 검증 완료 |
+| 4 | FE-DY-01~05, FE-NH-01~03/05, INT-01/02/07 | DONE · 로컬 | API+MySQL+모델 대역, 390/768/1440px UI와 장애·오프라인 흐름 검증 |
 | 5 | INT-04 모바일·노트북·접근성 최종 검수 | DONE · 로컬 | 390/768/1440px 키보드 핵심 흐름·axe 자동 검사 통과. 수동 스크린리더는 미검증 위험으로 기록 |
+| 로컬 보완 | BE-YS-06, CHAT-04, BE-MS-01/03, FE-NH-04, FE-DY-06, INT-03 | DONE · 로컬 | Issue #22 및 검토 finding을 코드·회귀 테스트로 해결. MySQL 8.4.13·API·모델 대역·Playwright/axe 전체 흐름 통과 |
 | 팀 확인 | COLLAB-02 담당 경로·브랜치·PR 규칙 공유 | DONE | 네 명의 progress 기록에 작업 ID·착수 브랜치가 있고, 제출된 담당 작업은 main에 통합됨. PR #20 병합까지 확인 |
-| 검토 후속 | 설계·구현 적합성 보고서 | REVIEW · 코드 후속 배정 필요 | 보고서 기준은 `29c28e6` 스냅샷. PR #20·#23과 issue #22를 반영했고, 문서 상태 혼재 finding은 정리함. 남은 코드 finding은 개별 작업 미배정 |
+| 검토 후속 | 설계·구현 적합성 보고서의 로컬 finding | DONE · 로컬 | 공식 청크·503 메시지·카드 정보·profile 검증·searchStatus·E2E 재현·스크롤 보존을 기존 작업 ID로 해결. 빈 규칙 재검증 추가 |
 | 유보 | BASE-05/06, BE-MS-04/05, CHAT-02, INT-05/06 | BLOCKED · 사용자 보류 | RDS·Bedrock·배포의 라이브 확인은 사용자가 다시 요청할 때까지 하지 않으며, 로컬 완료와 구분 |
 
 
@@ -111,6 +112,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 | FE-DY-03 | 0 | 대화 입력·수정·초기화 검수 | DONE · 로컬 | DES-05, BE-MS-01 | question/results, 누적 답·모름·답변 수정·재시도·키보드 검증 |
 | FE-DY-04 | 0 | 게스트 대화·미저장 안내 검수 | DONE · 로컬 | DES-05 | 계정 UI 제거, 새 대화 초기화·미저장 안내 확인 |
 | FE-DY-05 | 1 | 공통 반응형·접근성 1차 검수 | DONE · 로컬 | FE-DY-02, FE-DY-04 | 390/768/1440px, 키보드·label·axe 위반 0 확인 |
+| FE-DY-06 | 0 | 대화 중 과거 메시지 스크롤 보존 | DONE · 로컬 | FE-DY-03 | 스크롤 하단 80px 이내일 때만 자동 이동. 상단 열람 중 응답 보존 및 다시 하단 추적 시 이동 테스트 통과 |
 
 ## 4. 프론트엔드 — 김누리한
 
@@ -121,7 +123,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 | FE-NH-01 | 0 | 선구현 결과·상태 카드 검수 | DONE | DES-05 | PR #9 merged. fixture 대조·세 상태·점수·서류·링크·두 메시지 상세 복귀와 React·Chromium 검증 완료 |
 | FE-NH-02 | 0 | 정렬·필터 계약 대조·보완 | DONE · 로컬 | FE-NH-01, ALG-05 | 3개 정렬·4개 필터 조합, 건수, chip, 전체 초기화, 응답별 상태 보존 및 UI 검증 |
 | FE-NH-03 | 0 | 상세·공식 근거 로컬 데이터 검수 | DONE · 로컬 | FE-NH-01, ALG-03 | 중복 제거 근거, 출처 URL, 확인일·신청 상태·확인 필요 경고 표시 |
-| FE-NH-04 | 0 | AI·빈 결과·오류 상태 검수 | REVIEW · 로컬 | DES-05, ALG-07 | 구현·계약·로컬 API·오류/오프라인 브라우저 검증 완료. 실제 RDS·Lambda 동작은 미검증 |
+| FE-NH-04 | 0 | AI·빈 결과·오류 상태 검수 | DONE · 로컬 | DES-05, ALG-07 | API 503과 네트워크 오류를 다른 문구로 안내하고 상태 건수·확인일·공식 행동을 카드에 제공. RDS·Lambda 라이브는 별도 유보 |
 | FE-NH-05 | 1 | 결과·필터 프론트 테스트 | DONE · 로컬 | FE-NH-02, FE-NH-04 | 정렬 안정성, 조합 필터, 초기화, 빈 결과·접근성 자동 검사 |
 
 ## 5. 데이터베이스 — 전민서
@@ -141,9 +143,9 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 
 | ID | P | 작업 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|
-| BE-MS-01 | 0 | OpenAPI 요청·응답·오류 계약 확정 | DONE | ALG-01, ALG-05 | recommend/filter/detail/evidence/AI/health 계약과 예시 fixture 및 동의 저장·삭제 계약 승인 (DB-05 입력) |
+| BE-MS-01 | 0 | OpenAPI 요청·응답·오류 계약 확정 | DONE · 로컬 | ALG-01, ALG-05 | direct recommend/explain profile에 strict enum·숫자 범위·추가 필드 거부 적용. 두 endpoint별 422 회귀 검증 |
 | BE-MS-02 | 0 | 게스트 공개 API·미저장 경계 | DONE · 로컬 | 없음 | JWT·저장 경로 제거, 요청 검증과 saved:false 유지 |
-| BE-MS-03 | 0 | Lambda-Bedrock 호출·시간·오류 제어 보강 | DONE · 로컬 | ALG-07 | 호출 제한·timeout·입력 경계·오류 응답·구조화 지표를 테스트 |
+| BE-MS-03 | 0 | Lambda-Bedrock 호출·시간·오류 제어 보강 | DONE · 로컬 | ALG-07 | 기존 호출 제한·timeout·입력 경계 유지. `searchStatus`를 설명 프롬프트에 포함해 빈 결과와 검색 장애를 구분 |
 | BE-MS-04 | 0 | 기존 AWS 역할·RDS·네트워크 접근 확인 | BLOCKED | 실습 접근 | SafeRole/InstanceProfile, MySQL TLS·3306 제한, US Bedrock 권한 확인 |
 | BE-MS-05 | 0 | 허용 서비스 수동 배포·실 URL 검증 | BLOCKED | BE-MS-04, INT-03 | S3·Amplify·API Gateway·EC2·MySQL·Lambda 실동작, 자동 CI/CD 없음 |
 
@@ -158,7 +160,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 | BE-YS-03 | 0 | 자격 판정 엔진 단일 원본 | DONE · 로컬 | ALG-02 | unknown/manual/period/hard rule 처리와 경계값 parity 테스트 |
 | BE-YS-04 | 0 | 벡터 검색·추천 점수·필터 서비스 | DONE · 로컬 | ALG-03~05, DB-04 | 중복 없는 evidence, score breakdown, 안정 정렬·필터 조합 API 검증 |
 | BE-YS-05 | 1 | 크롤러 장애 격리·실행 기록 | DONE · 로컬 | BE-YS-02, BE-YS-04 | crawl_runs, 제한된 로그, 부분 실패·검색 실패 분리 검증 |
-| BE-YS-06 | 0 | 복지로 청년월세 공식 본문 수집 복구 | READY | BE-YS-01 | [Issue #22](https://github.com/what-is-team-name/minse-tv/issues/22): 짧은 boilerplate 문서를 성공으로 저장하지 않고 기존 문서를 보존한다. 유효한 공식 본문 경로를 선택하고 `sources.json`·`official_url`을 일치시켜 실제 본문·근거 검색 fixture를 검증한다. 헤드리스 브라우저와 AWS 호출은 범위 밖 |
+| BE-YS-06 | 0 | 복지로 청년월세 공식 본문 수집 복구 | DONE · 로컬 | BE-YS-01 | [Issue #22](https://github.com/what-is-team-name/minse-tv/issues/22): 200자 미만 본문 저장 거부·기존 원문 보존, 정적 공식 Bokjiro 안내 URL과 seed/catalog/source 목록 일치, 실제 원문 HTTP 200·정제 836자·1청크 확인. AWS 호출은 제외 |
 
 ## 8. 통합·검수·발표
 
@@ -166,7 +168,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 |---|---:|---|---|---|---|---|
 | INT-01 | 0 | DB↔추천 서비스 계약 통합 | 김민세 | DONE · 로컬 | DB-04, BE-YS-04 | 독립 MySQL migration부터 추천 쿼리까지 통합 테스트 |
 | INT-02 | 0 | API↔프론트 계약 통합 | 김민세 | DONE · 로컬 | BE-MS-01, FE-DY-03, FE-NH-04 | 실제 로컬 API 응답·성공/오류 상태와 화면 확인 |
-| INT-03 | 0 | 로컬 전체 E2E·오프라인 데모 검증 | 김민세 | DONE · 로컬 | INT-01, INT-02, FE-DY-04, FE-NH-02, FE-NH-03 | 실제 MySQL+API+모델 대역, 배지/수정/확인/근거/필터/오류/오프라인 흐름을 390/768/1440px에서 검증 |
+| INT-03 | 0 | 로컬 전체 E2E·오프라인 데모 검증 | 김민세 | DONE · 로컬 | INT-01, INT-02, FE-DY-04, FE-NH-02, FE-NH-03 | 고정 Playwright/axe와 `npm run test:e2e:local`; 실제 MySQL+API+모델 대역의 390/768/1440px 흐름, axe 0·브라우저 오류 0·AWS 호출 0 |
 | INT-04 | 0 | 모바일·노트북·접근성 최종 검수 | 김민세 | DONE · 로컬 | FE-DY-05, FE-NH-05, INT-03 | 390/768/1440px, 키보드 핵심 흐름·axe 자동 검사 통과. 수동 스크린리더는 미검증 위험으로 별도 기록 |
 | INT-05 | 0 | AWS 라이브 경계 검증 | 김민세 | BLOCKED | BE-MS-05 | Amplify→API Gateway→EC2→RDS→Lambda→Bedrock 및 crawler timer 증거 |
 | INT-06 | 0 | 3분 데모 시나리오·포스터·QR | 김민세 | BLOCKED | INT-04, INT-05 | 실제 리허설, QR 새 브라우저 확인, 발표 역할 배정 |
@@ -193,6 +195,6 @@ MCP는 현재 구현 범위에 포함하지 않는다. 외부 소비자가 생�
 
 | ID | P | 작업 | 담당 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|---|
-| CHAT-04 | 1 | 근거 기반 모델 예시 답변·배지 입력 구현 | 김민세 | DONE · 로컬 | CHAT-03 | API.md 계약에 따른 Lambda 생성, 서버 근거/값 검증, 배지 선택·수정·전송·확인 및 생성 실패·호출 시간 예산을 테스트. 실제 Bedrock 품질은 CHAT-02 |
+| CHAT-04 | 1 | 근거 기반 모델 예시 답변·배지 입력 구현 | 김민세 | DONE · 로컬 | CHAT-03 | 최신 공식 원문 청크 ID·본문과 규칙 근거를 Lambda에 전달하고 허용 값·근거를 검증. 배지 입력·수정·전송·확인 및 시간 예산 테스트 통과. 실제 Bedrock 품질은 CHAT-02 |
 
 CHAT-01 로컬 완료 증거: `npm run verify`(Web 16·Lambda 6), API 24 통과·DB 3 skip, crawler 2, 고정 모델/카탈로그를 사용한 HTTP+브라우저 390/768/1440px 및 키보드 320px. 상세 명령은 김민세 progress의 CHAT-01 최종 검증을 따른다. 실 모델·DB·배포는 이 완료에 포함하지 않는다.

@@ -105,3 +105,34 @@ def semantic_search(vector: list[float]) -> list[dict]:
           FROM official JOIN document_chunks dc ON dc.document_id = official.id
           WHERE official.position = 1 AND dc.embedding IS NOT NULL AND TRIM(dc.content) <> ''""")
         return select_hits(cursor, vector, settings.similarity_threshold, settings.search_top_k)
+
+
+def official_context(benefit_slugs: list[str]) -> list[dict]:
+    """Return up to two short chunks from each benefit's latest current official source."""
+    slugs = list(dict.fromkeys(slug for slug in benefit_slugs if isinstance(slug, str) and slug))[:10]
+    if not slugs:
+        return []
+    placeholders = ",".join(["%s"] * len(slugs))
+    query = f"""WITH versioned_documents AS (
+          SELECT bp.slug, sd.id AS document_id, sd.title, sd.source_url, sd.fetched_at,
+            ROW_NUMBER() OVER (PARTITION BY bp.id ORDER BY sd.fetched_at DESC, sd.id) AS document_rank
+          FROM benefit_programs bp JOIN source_documents sd ON sd.benefit_id = bp.id
+          WHERE bp.is_active AND bp.slug IN ({placeholders})
+            AND sd.source_url = bp.official_url AND sd.http_status BETWEEN 200 AND 299
+        ), current_documents AS (
+          SELECT slug, document_id, title, source_url, fetched_at
+          FROM versioned_documents WHERE document_rank = 1
+        ), ranked_chunks AS (
+          SELECT current_documents.slug, current_documents.title, current_documents.source_url,
+            current_documents.fetched_at, dc.id AS chunk_id, dc.content, dc.chunk_index,
+            ROW_NUMBER() OVER (PARTITION BY current_documents.slug ORDER BY dc.chunk_index, dc.id) AS chunk_rank
+          FROM current_documents JOIN document_chunks dc ON dc.document_id = current_documents.document_id
+          WHERE TRIM(dc.content) <> ''
+        )
+        SELECT slug AS benefitSlug, CAST(chunk_id AS CHAR) AS chunkId, title,
+          source_url AS sourceUrl, LEFT(content, 650) AS excerpt,
+          DATE_FORMAT(fetched_at, '%%Y-%%m-%%dT%%H:%%i:%%s') AS fetchedAt
+        FROM ranked_chunks WHERE chunk_rank <= 2 ORDER BY slug, chunk_index"""
+    with connection() as conn, conn.cursor() as cursor:
+        cursor.execute(query, slugs)
+        return list(cursor.fetchall())

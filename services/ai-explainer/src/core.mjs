@@ -2,6 +2,12 @@ import { EXPLANATION_MAX_INPUT_CHARS, EXPLANATION_MAX_OUTPUT_TOKENS } from "./li
 
 const STATUS_LABELS = { eligible: "지원 가능", needs_review: "확인 필요", ineligible: "지원 어려움" };
 const PERIOD_LABELS = { open: "접수 중", closed: "접수 종료", upcoming: "접수 예정" };
+const SEARCH_STATUS_LABELS = {
+  not_requested: "요청되지 않음",
+  empty: "일치 근거 없음",
+  unavailable: "검색 불가 (검색 장애)",
+  ok: "검색 완료",
+};
 
 export function validatePayload(payload) {
   if (!Array.isArray(payload?.results) || !payload.results.length || payload.results.length > 10) {
@@ -16,6 +22,7 @@ export function buildPrompt(payload) {
   return [
     "각 혜택에서 가장 중요한 판정 근거의 배열 인덱스를 하나씩 선택하세요. 0부터 시작합니다.",
     "상태를 바꾸거나 설명을 작성하지 말고 결과 순서대로 JSON 정수 배열만 반환하세요.",
+    `공식 원문 검색 상태: ${SEARCH_STATUS_LABELS[payload.searchStatus] || SEARCH_STATUS_LABELS.not_requested}`,
     ...payload.results.map(row => `상태: ${STATUS_LABELS[row.status]}\n${JSON.stringify(row)}`),
     JSON.stringify(payload.evidence || [])
   ].join("\n");
