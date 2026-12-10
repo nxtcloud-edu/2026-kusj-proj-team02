@@ -11,7 +11,7 @@
 | 3 | BE-MS-02, BE-YS-03/04 | DONE · 로컬 | 게스트 저장 경계, 규칙·점수·API 모델 대역 검증 완료 |
 | 4 | FE-DY-01~05, FE-NH-01~03/05, INT-01/02/07 | DONE · 로컬 | API+MySQL+모델 대역, 390/768/1440px UI와 장애·오프라인 흐름 검증 |
 | 5 | INT-04 모바일·노트북·접근성 최종 검수 | DONE · 로컬 | 390/768/1440px 키보드 핵심 흐름·axe 자동 검사 통과. 수동 스크린리더는 미검증 위험으로 기록 |
-| 로컬 보완 | BE-YS-06, CHAT-04, BE-MS-01/03, FE-NH-04, FE-DY-06, INT-03 | DONE · 로컬 | Issue #22 및 검토 finding을 코드·회귀 테스트로 해결. MySQL 8.4.13·API·모델 대역·Playwright/axe 전체 흐름 통과 |
+| 로컬 보완 | BE-YS-06, CHAT-04, BE-MS-01/03, FE-NH-04, FE-DY-06, INT-03 | DONE · 로컬 | PR #25가 main `4b2b1a4`에 병합되고 Issue #22 종료. MySQL 8.4.13·API·모델 대역·Playwright/axe 전체 흐름 통과 |
 | 팀 확인 | COLLAB-02 담당 경로·브랜치·PR 규칙 공유 | DONE | 네 명의 progress 기록에 작업 ID·착수 브랜치가 있고, 제출된 담당 작업은 main에 통합됨. PR #20 병합까지 확인 |
 | 검토 후속 | 설계·구현 적합성 보고서의 로컬 finding | DONE · 로컬 | 공식 청크·503 메시지·카드 정보·profile 검증·searchStatus·E2E 재현·스크롤 보존을 기존 작업 ID로 해결. 빈 규칙 재검증 추가 |
 | 유보 | BASE-05/06, BE-MS-04/05, CHAT-02, INT-05/06 | BLOCKED · 사용자 보류 | RDS·Bedrock·배포의 라이브 확인은 사용자가 다시 요청할 때까지 하지 않으며, 로컬 완료와 구분 |
@@ -160,7 +160,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 | BE-YS-03 | 0 | 자격 판정 엔진 단일 원본 | DONE · 로컬 | ALG-02 | unknown/manual/period/hard rule 처리와 경계값 parity 테스트 |
 | BE-YS-04 | 0 | 벡터 검색·추천 점수·필터 서비스 | DONE · 로컬 | ALG-03~05, DB-04 | 중복 없는 evidence, score breakdown, 안정 정렬·필터 조합 API 검증 |
 | BE-YS-05 | 1 | 크롤러 장애 격리·실행 기록 | DONE · 로컬 | BE-YS-02, BE-YS-04 | crawl_runs, 제한된 로그, 부분 실패·검색 실패 분리 검증 |
-| BE-YS-06 | 0 | 복지로 청년월세 공식 본문 수집 복구 | DONE · 로컬 | BE-YS-01 | [Issue #22](https://github.com/what-is-team-name/minse-tv/issues/22): 200자 미만 본문 저장 거부·기존 원문 보존, 정적 공식 Bokjiro 안내 URL과 seed/catalog/source 목록 일치, 실제 원문 HTTP 200·정제 836자·1청크 확인. AWS 호출은 제외 |
+| BE-YS-06 | 0 | 복지로 청년월세 공식 본문 수집 복구 | DONE · 로컬 | BE-YS-01 | [Issue #22](https://github.com/what-is-team-name/minse-tv/issues/22) 해결(PR #25): 200자 미만 본문 저장 거부·기존 원문 보존, 정적 공식 Bokjiro 안내 URL과 seed/catalog/source 목록 일치, 실제 원문 HTTP 200·정제 836자·1청크 확인. AWS 호출은 제외 |
 
 ## 8. 통합·검수·발표
 
