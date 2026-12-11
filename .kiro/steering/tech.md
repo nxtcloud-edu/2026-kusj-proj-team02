@@ -10,7 +10,7 @@ inclusion: always
 2. 소개 페이지와 체험 서비스는 하나의 정적 빌드로 S3 소개·Amplify HTTPS 수동 배포에 배포한다.
 3. EC2 FastAPI가 규칙 판정·RDS 접근·크롤러를 담당한다.
 4. MySQL JSON 임베딩과 API 코사인 검색은 공식 원문 의미 검색에만 사용하고 자격 판정은 순수 규칙으로 유지한다.
-5. 자연어 해석·근거 선택은 기존 Lambda/Bedrock을 사용한다. FastAPI가 도구 요청 검증·조건 확인·실행을 통제한다. 별도 MCP 서버는 현재 추가하지 않는다.
+5. 자연어 해석·근거 선택은 기존 Lambda에서 수행한다. `AI_PROVIDER=gemini|bedrock`으로 하나만 선택하며 기본값은 Gemini, 자동 전환은 없다. FastAPI가 도구 요청 검증·조건 확인·실행을 통제한다. 별도 MCP 서버는 현재 추가하지 않는다.
 
 ## 저장소 확인 후 채울 값
 

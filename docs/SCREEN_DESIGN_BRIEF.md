@@ -128,7 +128,7 @@ Figma 없이 구현할 때는 [로컬 디자인 구현 팩](design/README.md)의
 | [API](API.md), [요청 스키마](../services/api/src/dondream_api/api/schemas.py) | 추천은 profile과 최대 300자 query 1건, 설명은 profile·results·evidence를 받는다. | 대화는 /api/recommend/step에 누적 답을 보내고 stage에 따라 질문 또는 결과를 그린다. 설명 요청은 선택한 혜택과 연결된 근거로 좁힌다. |
 | [추천 서비스](../services/api/src/dondream_api/services/recommendations.py) | 단일 추천과 대화 조회는 로그인 여부와 무관하게 저장하지 않는다. searchStatus로 검색 실패와 근거 0건을 구분한다. | 명시적 저장·삭제 API도 제공하지 않는다. 검색 실패·정상 0건·오프라인을 응답 계약에서 구분한다. |
 | [추천 계획](PLAN_COMPLIANCE_REVIEW.md), [아키텍처](ARCHITECTURE.md) | 규칙이 세 상태를 결정한다. 점수 계약·검색 중복 제거·전체 필터는 미완료 작업이 있다. | 카드의 상태·마감·URL은 구조화 응답에서 읽는다. 점수 근거는 API가 제공할 때만 표시한다. AI는 선택한 공식 근거를 설명한다. |
-| [저장소 경계](REPOSITORY_ARCHITECTURE.md), [과설계 검토](OVERENGINEERING_REVIEW.md), [배포](DEPLOYMENT.md) | React/Vite 정적 UI, EC2 API, RDS/API 코사인 검색, Lambda/Bedrock의 책임이 정해져 있다. | 기존 배포 단위 안에서 구현한다. 대화 서버·이력 테이블·스트리밍은 첫 버전 의존성에서 제외한다. |
+| [저장소 경계](REPOSITORY_ARCHITECTURE.md), [과설계 검토](OVERENGINEERING_REVIEW.md), [배포](DEPLOYMENT.md) | React/Vite 정적 UI, EC2 API, RDS/API 코사인 검색, 기존 Lambda의 단일 AI 공급자 선택 책임이 정해져 있다. | 기존 배포 단위 안에서 구현한다. 대화 서버·이력 테이블·스트리밍은 첫 버전 의존성에서 제외한다. |
 
 ### 3. 화면과 인터랙션 명세
 
@@ -210,4 +210,4 @@ Figma 없이 구현할 때는 [로컬 디자인 구현 팩](design/README.md)의
 
 ### 시연과 실제 구현의 경계
 
-Figma 배지는 고정 시각 예시이며 실제 모델을 호출하지 않는다. 실제 앱에는 서버 검증된 예시 배지, 선택 후 편집, 직접 입력, 키보드 조작, 생성 실패 복구가 구현되어 있다. 로컬 브라우저 흐름과 자동 접근성 검사를 완료했다. 실제 Bedrock 생성 품질·지연·비용과 AWS 화면 흐름은 검증하지 않았다.
+Figma 배지는 고정 시각 예시이며 실제 모델을 호출하지 않는다. 실제 앱에는 서버 검증된 예시 배지, 선택 후 편집, 직접 입력, 키보드 조작, 생성 실패 복구가 구현되어 있다. 로컬 브라우저 흐름과 자동 접근성 검사를 완료했다. 공급자 선택은 Lambda 내부 구성 변경이며 화면 변경은 없다. 실제 Gemini/Bedrock 생성 품질·지연·비용과 AWS 화면 흐름은 검증하지 않았다.

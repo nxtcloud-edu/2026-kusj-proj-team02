@@ -14,7 +14,8 @@
 | 로컬 보완 | BE-YS-06, CHAT-04, BE-MS-01/03, FE-NH-04, FE-DY-06, INT-03 | DONE · 로컬 | PR #25가 main `4b2b1a4`에 병합되고 Issue #22 종료. MySQL 8.4.13·API·모델 대역·Playwright/axe 전체 흐름 통과 |
 | 팀 확인 | COLLAB-02 담당 경로·브랜치·PR 규칙 공유 | DONE | 네 명의 progress 기록에 작업 ID·착수 브랜치가 있고, 제출된 담당 작업은 main에 통합됨. PR #20 병합까지 확인 |
 | 검토 후속 | 설계·구현 적합성 보고서의 로컬 finding | DONE · 로컬 | 공식 청크·503 메시지·카드 정보·profile 검증·searchStatus·E2E 재현·스크롤 보존을 기존 작업 ID로 해결. 빈 규칙 재검증 추가 |
-| 유보 | BASE-05/06, BE-MS-04/05, CHAT-02, INT-05/06 | BLOCKED · 사용자 보류 | RDS·Bedrock·배포의 라이브 확인은 사용자가 다시 요청할 때까지 하지 않으며, 로컬 완료와 구분 |
+| AI 공급자 선택 | CHAT-05 | DONE · 로컬 | Lambda의 `AI_PROVIDER` 선택, Gemini 기본값, 단일 호출·무 fallback. `npm run verify`와 Lambda 19건 통과. 실제 모델·AWS 미검증 |
+| 유보 | BASE-05/06, BE-MS-04/05, CHAT-02, INT-05/06 | BLOCKED · 사용자 보류 | RDS·선택 AI 공급자·배포의 라이브 확인은 사용자가 다시 요청할 때까지 하지 않으며, 로컬 완료와 구분 |
 
 
 
@@ -145,7 +146,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 |---|---:|---|---|---|---|
 | BE-MS-01 | 0 | OpenAPI 요청·응답·오류 계약 확정 | DONE · 로컬 | ALG-01, ALG-05 | direct recommend/explain profile에 strict enum·숫자 범위·추가 필드 거부 적용. 두 endpoint별 422 회귀 검증 |
 | BE-MS-02 | 0 | 게스트 공개 API·미저장 경계 | DONE · 로컬 | 없음 | JWT·저장 경로 제거, 요청 검증과 saved:false 유지 |
-| BE-MS-03 | 0 | Lambda-Bedrock 호출·시간·오류 제어 보강 | DONE · 로컬 | ALG-07 | 기존 호출 제한·timeout·입력 경계 유지. `searchStatus`를 설명 프롬프트에 포함해 빈 결과와 검색 장애를 구분 |
+| BE-MS-03 | 0 | Lambda AI 호출·시간·오류 제어 보강 | DONE · 로컬 | ALG-07 | 기존 호출 제한·timeout·입력 경계 유지. `searchStatus`를 설명 프롬프트에 포함해 빈 결과와 검색 장애를 구분. 공급자별 선택은 CHAT-05 |
 | BE-MS-04 | 0 | 기존 AWS 역할·RDS·네트워크 접근 확인 | BLOCKED | 실습 접근 | SafeRole/InstanceProfile, MySQL TLS·3306 제한, US Bedrock 권한 확인 |
 | BE-MS-05 | 0 | 허용 서비스 수동 배포·실 URL 검증 | BLOCKED | BE-MS-04, INT-03 | S3·Amplify·API Gateway·EC2·MySQL·Lambda 실동작, 자동 CI/CD 없음 |
 
@@ -170,7 +171,7 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 | INT-02 | 0 | API↔프론트 계약 통합 | 김민세 | DONE · 로컬 | BE-MS-01, FE-DY-03, FE-NH-04 | 실제 로컬 API 응답·성공/오류 상태와 화면 확인 |
 | INT-03 | 0 | 로컬 전체 E2E·오프라인 데모 검증 | 김민세 | DONE · 로컬 | INT-01, INT-02, FE-DY-04, FE-NH-02, FE-NH-03 | 고정 Playwright/axe와 `npm run test:e2e:local`; 실제 MySQL+API+모델 대역의 390/768/1440px 흐름, axe 0·브라우저 오류 0·AWS 호출 0 |
 | INT-04 | 0 | 모바일·노트북·접근성 최종 검수 | 김민세 | DONE · 로컬 | FE-DY-05, FE-NH-05, INT-03 | 390/768/1440px, 키보드 핵심 흐름·axe 자동 검사 통과. 수동 스크린리더는 미검증 위험으로 별도 기록 |
-| INT-05 | 0 | AWS 라이브 경계 검증 | 김민세 | BLOCKED | BE-MS-05 | Amplify→API Gateway→EC2→RDS→Lambda→Bedrock 및 crawler timer 증거 |
+| INT-05 | 0 | AWS 라이브 경계 검증 | 김민세 | BLOCKED | BE-MS-05 | Amplify→API Gateway→EC2→RDS→Lambda→선택 AI 공급자 및 crawler timer 증거 |
 | INT-06 | 0 | 3분 데모 시나리오·포스터·QR | 김민세 | BLOCKED | INT-04, INT-05 | 실제 리허설, QR 새 브라우저 확인, 발표 역할 배정 |
 | INT-07 | 0 | 장애 대비 백업 시연본 | 김민세 | DONE · 로컬 | INT-03 | 오프라인 시연 흐름·주요 화면 캡처·복구 안내 확인 |
 
@@ -188,13 +189,14 @@ DES-05 승인으로 프론트 구현을 시작한다. 팀원의 실제 브라우
 | ID | P | 작업 | 담당 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|---|
 | CHAT-01 | 0 | 서버 통제 자연어 대화·조건 확인·복구 | 김민세 | DONE | BE-MS-01, ALG-07 | 제한된 도구 계약, 서버 검증, React 연결, 자동 테스트와 세 폭 브라우저 흐름 |
-| CHAT-02 | 0 | 실 Bedrock 품질·지연·비용 검증 | 김민세 | BLOCKED | CHAT-01, AWS 모델 접근 | 실제 한국어 발화/부정/모름/수정/범위 밖/공격 입력 평가, p50/p95와 호출·토큰 비용 기록, 3분 시연 |
+| CHAT-02 | 0 | 선택 AI 공급자 실품질·지연·비용 검증 | 김민세 | BLOCKED | CHAT-01, 선택 공급자 접근 설정 | 선택 공급자의 한국어 발화/부정/모름/수정/범위 밖/공격 입력 평가, p50/p95와 호출·토큰 비용 기록, 3분 시연. 실제 Gemini/Bedrock 권한과 라이브 테스트가 필요 |
 | CHAT-03 | 1 | 확인 카드·복구 상태 Figma 동기화 | 김민세 | DONE | CHAT-01 | 세 폭 69화면 구조·대표 캡처 검수, 설계 동기화, Figma 없이 구현하는 docs/design 팩(39 PNG·가이드·manifest) 제공 |
 
 MCP는 현재 구현 범위에 포함하지 않는다. 외부 소비자가 생기면 동일 서버 기능의 어댑터로 검토한다. 실 AWS 검증 전에는 모델 품질·운영 완료를 주장하지 않는다.
 
 | ID | P | 작업 | 담당 | 상태 | 선행 | 완료 기준 |
 |---|---:|---|---|---|---|---|
-| CHAT-04 | 1 | 근거 기반 모델 예시 답변·배지 입력 구현 | 김민세 | DONE · 로컬 | CHAT-03 | 최신 공식 원문 청크 ID·본문과 규칙 근거를 Lambda에 전달하고 허용 값·근거를 검증. 배지 입력·수정·전송·확인 및 시간 예산 테스트 통과. 실제 Bedrock 품질은 CHAT-02 |
+| CHAT-04 | 1 | 근거 기반 모델 예시 답변·배지 입력 구현 | 김민세 | DONE · 로컬 | CHAT-03 | 최신 공식 원문 청크 ID·본문과 규칙 근거를 Lambda에 전달하고 허용 값·근거를 검증. 배지 입력·수정·전송·확인 및 시간 예산 테스트 통과. 실제 공급자 품질은 CHAT-02 |
+| CHAT-05 | 1 | Gemini/Bedrock 공급자 선택 구현 | 김민세 | DONE · 로컬 | CHAT-01, CHAT-04 | `AI_PROVIDER=gemini|bedrock`으로 Lambda가 한 공급자만 호출하고 자동 fallback은 하지 않는다. 기본값은 Gemini이며 Gemini schema 변환·응답 변환·두 경로 선택·설정 오류 테스트 통과. `npm run verify` 통과; 실 공급자 품질은 CHAT-02에서 별도 라이브 검증 |
 
 CHAT-01 로컬 완료 증거: `npm run verify`(Web 16·Lambda 6), API 24 통과·DB 3 skip, crawler 2, 고정 모델/카탈로그를 사용한 HTTP+브라우저 390/768/1440px 및 키보드 320px. 상세 명령은 김민세 progress의 CHAT-01 최종 검증을 따른다. 실 모델·DB·배포는 이 완료에 포함하지 않는다.

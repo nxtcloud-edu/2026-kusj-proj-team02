@@ -47,19 +47,20 @@
 - S3 소개·Amplify HTTPS 수동 배포 정적 프론트엔드
 - EC2 FastAPI·규칙 엔진·공식 출처 allowlist 크롤러
 - RDS MySQL·API 코사인 검색
-- Lambda를 통한 Amazon Bedrock 설명 호출
+- 기존 Lambda에서 Gemini 또는 Bedrock 중 설정된 하나를 통한 의도 해석·근거 설명
 - 로그인 없는 게스트 시연 모드
 
 ### 해커톤 환경 제한 (2026-12-08 사용자 지시, 이전 승인보다 우선)
 
 - 기존 RDS `nxt-kusj-dl-3tier`: MySQL 8.4.11, db.t4g.micro, admin, MasterUserSecret 없음. 기존 인스턴스/데이터를 삭제·교체하지 않는다.
 - MySQL JSON 임베딩 + API 코사인 검색으로 기능을 유지한다. AWS 인증은 역할, DB 인증은 별도 비밀번호다.
-- 리전 us-east-1. Bedrock은 미국 리전, 생성 모델은 us 시작 추론 프로필. Titan 임베딩의 별도 모델 접근 권한은 실제 확인한다.
+- 리전 us-east-1. Bedrock 선택 시 미국 리전·`us` 추론 프로필을 사용한다. 기본 AI 공급자는 Gemini이며 모델 ID는 환경 변수로 바꿀 수 있다. Titan 임베딩의 별도 모델 접근 권한은 실제 확인한다.
 - EC2 t3.nano~t3.medium, SafeInstanceProfile-{username}. Lambda는 SafeRole-{username}, 새 역할 생성 금지.
 - S3 버킷 이름은 실제 실습 username으로 시작한다. RDS는 실습 지침상 public access이며 3306 접근은 제한하고 TLS 검증한다.
 - 허용 서비스: EC2, Lambda, RDS, DynamoDB, S3, API Gateway, Amplify, SQS, SNS. 허용 목록 전체를 도입할 필요는 없다.
 - 금지: Cognito, Route 53, ACM, CodeDeploy/CodeBuild/GitHub Actions, Access Key 발급, ElastiCache/CloudFront, ELB/ASG/DB Cluster, private subnet/route table/VPC endpoint 생성, EKS/MSK, Grafana/Prometheus, fine tuning/provisioned throughput.
 - 배포는 수동. 기존 AWS 자원과 역할을 사용하며 과거 Terraform 생성 경로를 복구하지 않는다. 상세는 docs/DEPLOYMENT.md.
+- AI Lambda는 `AI_PROVIDER=gemini|bedrock` 중 하나만 호출한다. 기본값은 `gemini`, 자동 공급자 전환은 없다. Gemini 키는 Lambda 서버 환경에서만 설정하고 저장소·브라우저에 넣지 않는다.
 - Cloud9을 사용한다면 t2.micro, t3.small, m5.large만 사용한다. 현재 구성에는 추가하지 않는다.
 
 다음은 별도 승인 없이 추가하지 않는다.

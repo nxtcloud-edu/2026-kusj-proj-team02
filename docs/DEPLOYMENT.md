@@ -39,7 +39,11 @@ MySQL 통합 검사는 [DEVELOPMENT.md](DEVELOPMENT.md)의 별도 테스트 DB�
 
 EC2에서 저장소를 checkout하고 Python 가상환경에 의존성을 설치한다. `AWS_REGION=us-east-1`, `AI_LAMBDA_NAME`, `ALLOWED_ORIGINS=https://<Amplify 기본 도메인>`을 지정한다. API는 `uvicorn dondream_api.main:app --host 0.0.0.0 --port 8000`으로 실행하고 systemd로 유지한다. 예시는 `infrastructure/aws/README.md`에 있다. role credential chain을 사용하며 로컬 AWS 키 파일을 복사하지 않는다.
 
-Lambda는 `services/ai-explainer`와 설치한 런타임 의존성을 zip으로 묶어 콘솔 또는 역할이 있는 EC2에서 수동 업로드한다. 런타임 Node.js 22 이상, 기존 SafeRole을 선택한다. `BEDROCK_MODEL_ID`는 tool use 지원과 실제 호출 권한을 확인한 **us로 시작하는 미국 추론 프로필**을 지정한다. 임의의 모델 ID를 작성하지 않는다. Lambda AWS_REGION은 us-east-1이며 Bedrock US 프로필의 목적지 권한도 확인한다.
+Lambda는 `services/ai-explainer`와 설치한 런타임 의존성을 zip으로 묶어 콘솔 또는 역할이 있는 EC2에서 수동 업로드한다. 런타임 Node.js 22 이상, 기존 SafeRole을 선택한다. AI 공급자는 `AI_PROVIDER`로 하나만 고른다. 기본값은 `gemini`이며, 이 경우 `GEMINI_API_KEY`를 Lambda 환경에 서버 전용 값으로 설정하고 `GEMINI_MODEL_ID`는 선택 입력(기본 `gemini-3.8-flash`)이다. Gemini API 요청에는 `store: false`를 보내 서버 상호작용 이력을 만들지 않는다. 키는 코드·저장소·브라우저에 넣지 않는다.
+
+Bedrock을 선택할 때만 `AI_PROVIDER=bedrock`과 `BEDROCK_MODEL_ID`를 지정한다. 모델 ID는 tool use 지원과 실제 호출 권한을 확인한 **us로 시작하는 미국 추론 프로필**이어야 한다. 임의의 모델 ID를 작성하지 않는다. Lambda AWS_REGION은 us-east-1이며 Bedrock US 프로필의 목적지 권한도 확인한다. 선택된 공급자 설정이 없거나 호출이 실패해도 다른 공급자로 전환하지 않는다. 하나의 Lambda 환경에서 동시 사용하지 않는다.
+
+Gemini 선택 시 Lambda에서 `generativelanguage.googleapis.com:443`으로 나가는 HTTPS 연결이 가능해야 한다. 요청 내용은 Gemini API 제공자의 데이터 처리 정책을 따른다. `store: false`는 Interactions 대화 상태를 저장하지 않는 설정이며, 모든 로그·보존을 없앤다는 의미로 간주하지 않는다. 이 네트워크와 실제 키/모델 권한은 현재 미검증이며, 사용자가 AWS 검증을 다시 요청할 때 확인한다.
 
 임베딩은 Titan v2의 `amazon.titan-embed-text-v2:0`, 1024차원을 미국 리전에서 사용한다. 이것은 생성 모델 추론 프로필과 다른 모델 ID다. 지원하지 않는 `us.` 접두사를 임의로 붙이지 않는다. 실습 정책상 이 직접 모델 호출이 허용되는지 먼저 확인해야 한다. 접근 거부 시 의미 검색은 `unavailable`, 규칙 추천은 유지하며 의미 검색 배포 완료로 표시하지 않는다.
 
@@ -58,14 +62,15 @@ npm run config:web -- 'https://<api-id>.execute-api.us-east-1.amazonaws.com'
 - 자연어→명시 조건 확인→후속 질문→추천→공식 신청 링크를 390/1440px에서 확인.
 - 결과 `source: rds-mysql`, `saved: false`. 로그인·회원가입·프로필 저장 버튼 없음.
 - 실제 수집된 공식 청크가 있는 질의에서 `searchStatus: ok`와 근거/점수 확인. `unavailable`을 성공으로 처리하지 않는다.
-- DB 장애 503, Bedrock 장애 시 입력 보존과 명시적 오프라인 시연 확인.
+- DB 장애 503, 선택 AI 공급자 장애 시 입력 보존과 명시적 오프라인 시연 확인.
 - CORS는 배포 도메인만 허용하고 브라우저 혼합 콘텐츠 오류가 없는지 확인.
-- RDS TLS, Lambda 역할, Bedrock US 모델 권한, crawl_runs 결과를 실제로 검증하기 전에는 배포 완료로 표시하지 않는다.
+- RDS TLS, Lambda 역할, 선택한 AI 공급자 권한·설정, crawl_runs 결과를 실제로 검증하기 전에는 배포 완료로 표시하지 않는다.
 - 발표 후 자원 정리는 주최 측과 소유 리소스를 확인해 수동으로 진행한다. 공유 RDS/역할/네트워크를 삭제하는 명령은 제공하지 않는다.
 
 ## 공식 근거
 
 - [Amplify Hosting 수동 배포](https://docs.aws.amazon.com/amplify/hosting/userguide/manual-deploys.html): Git 연결 없이 정적 zip 업로드.
+- [Gemini API function calling](https://ai.google.dev/gemini-api/docs/function-calling): Interactions API의 한정 함수 호출 설정.
 - [MySQL JSON Schema 검증](https://dev.mysql.com/doc/refman/8.4/en/json-validation-functions.html): CHECK 안의 JSON_SCHEMA_VALID 사용.
 - [MySQL DDL 자동 커밋](https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html): 전체 migration을 단일 롤백으로 되돌릴 수 없음.
 - [RDS 트리거 권한 제한](https://repost.aws/knowledge-center/rds-mysql-functions): 추가 파라미터 권한에 의존하지 않기 위해 트리거를 사용하지 않음. 교차 필드 검증은 적재/조회 경계에서 수행.

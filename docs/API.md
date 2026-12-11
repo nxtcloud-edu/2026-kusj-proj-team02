@@ -36,9 +36,11 @@ confirm/continue는 인증·동의 증명이 아니다. 입력 조건에 따른 
 
 ### 서버 내부 모델 계약
 
-기존 Lambda에 task=interpret, message, state, question, 최소 catalog(id/name/category/provider), `TurnIntent` JSON schema를 전달한다. Bedrock은 `interpret_turn` 도구 1개만 요청할 수 있다. action은 recommend/explain/help/reset/out_of_scope, 조건 변경은 profile+quotes, 선택적으로 query/sort/filters/benefitId를 제안한다. 임의 도구명·추가 필드·잘못된 범위·발화에 없는 인용은 실행하지 않는다. 추출 조건은 사용자 확인까지 적용하지 않는다. 동작 결과는 서버가 직접 렌더링하므로 추가 생성 루프가 없다.
+기존 Lambda에 task=interpret, message, state, question, 최소 catalog(id/name/category/provider), `TurnIntent` JSON schema를 전달한다. `AI_PROVIDER=gemini|bedrock`에 따라 Gemini 또는 Bedrock 중 한 공급자만 호출한다. Gemini는 `interpret_turn` 함수 호출 하나를 강제한다. Bedrock에는 같은 이름의 도구 하나만 제공하고, 두 경로 모두 서버가 정확히 한 호출만 받아들인다. 기본값은 Gemini이며 자동 fallback은 없다. action은 recommend/explain/help/reset/out_of_scope, 조건 변경은 profile+quotes, 선택적으로 query/sort/filters/benefitId를 제안한다. 임의 도구명·추가 필드·잘못된 범위·발화에 없는 인용은 실행하지 않는다. 추출 조건은 사용자 확인까지 적용하지 않는다. 동작 결과는 서버가 직접 렌더링하므로 추가 생성 루프가 없다.
 
-오류: 422 body 검증 오류, 503 카탈로그 장애. 모델 실패는 200 fallback이다. 모델은 15초, Lambda 호출은 연결 2초/읽기 18초 제한 및 자동 재시도 0회. 웹은 20초 제한을 유지한다. 전체 지연·동시성은 실 AWS에서 별도 실측한다.
+오류: 422 body 검증 오류, 503 카탈로그 장애. 모델 실패는 200 fallback이며 선택하지 않은 공급자로 재호출하지 않는다. 두 공급자 모두 15초 제한을 쓰고 Lambda 호출은 연결 2초/읽기 18초 제한 및 자동 재시도 0회다. 웹은 20초 제한을 유지한다. 전체 지연·동시성은 실제 공급자 환경에서 별도 실측한다.
+
+공급자 환경 변수는 `AI_PROVIDER`(기본 `gemini`), `GEMINI_API_KEY`, `GEMINI_MODEL_ID`(기본 `gemini-3.8-flash`), `BEDROCK_MODEL_ID`, `AWS_REGION`이다. 선택된 공급자의 필수 설정이 없으면 해당 호출은 실패 처리된다. Gemini 키는 서버에서만 읽으며 웹 설정에 포함하지 않는다.
 
 ## 예시 답변 생성 · 2026-12-08 승인 설계 및 CHAT-04 구현
 
@@ -79,7 +81,7 @@ confirm/continue는 인증·동의 증명이 아니다. 입력 조건에 따른 
 - 모델은 구조화된 후보 `{label, text, answerValue, basisIds}`를 제안한다. `answerValue`는 서버가 허용 값·자료와의 대응을 검사하기 위한 내부 필드이며, 사용자 프로필에 적용하거나 프론트 실행 명령으로 전달하지 않는다. `basisIds`는 전달된 규칙 ID 또는 원문 청크 ID의 부분집합이어야 한다. 근거가 부족하면 빈 목록을 허용한다.
 - 서버는 형식·길이·중복·enum/범위·canSkip·근거 ID를 검증하고, 표현과 answerValue가 불일치하는 후보를 배제한다. 자연어 의미 정합성은 별도 한국어 평가가 필요하며 스키마 검사만으로 보장하지 않는다. 새로운 URL·도구 실행·수집 항목·자격 주장을 예시에 담지 않는다.
 - 질문이 확정된 뒤 생성하므로 해석과 합쳐 1회 호출한다고 약속하지 않는다. 자연어 턴은 해석 최대 1회 + 예시 생성 최대 1회, confirm으로 다음 질문이 생긴 턴은 생성 최대 1회다. 질문이 없으면 생성하지 않는다. 별도 에이전트·서버·생성 재시도 루프는 추가하지 않는다.
-- 생성은 남은 요청 시간 예산 내에서만 실행한다. 실패·시간 초과·유효 후보 0개면 `suggestedReplies: []`로 정상 질문을 반환한다. 웹의 기존 20초 제한을 무시하고 기존 15초 모델 호출을 단순히 두 번 직렬 실행하지 않는다. 하위 타임아웃·취소 전달과 실제 p95/비용은 CHAT-04·CHAT-02에서 검증한다.
+- 생성은 남은 요청 시간 예산 내에서만 실행한다. 실패·시간 초과·유효 후보 0개면 `suggestedReplies: []`로 정상 질문을 반환한다. 웹의 기존 20초 제한을 무시하고 기존 15초 모델 호출을 단순히 두 번 직렬 실행하지 않는다. 하위 타임아웃·취소 전달은 로컬 테스트하며 실제 p95/비용은 CHAT-02에서 검증한다.
 - **예시 생성 실패**는 질문·직접 입력을 막지 않는다. **자연어 해석 실패**는 입력을 보존하고 재시도를 안내한다. 직접 입력 UI가 남아 있다는 것만으로 모델 장애 중 자연어 답변 처리가 가능하다고 주장하지 않는다. 오프라인 시연의 고정 예시는 실시간 모델 생성과 구분한다.
 
 검증: 공식 근거로 생성한 정상/숫자/unknown 예시, 범위 밖·무근거·중복 후보 제거, 생성 실패 시 정상 질문, 예시 선택 시 무요청, 수정 후 전송, 확인 전 상태 불변, 과거 배지/늦은 응답 무효화, 390/768/1440px 가로 스크롤·키보드 동작.
@@ -165,7 +167,7 @@ confirm/continue는 인증·동의 증명이 아니다. 입력 조건에 따른 
 
 - `413`: payload 제한 초과
 - `422`: 요청 schema 오류
-- `502`: Lambda·Bedrock 설명 실패
+- `502`: Lambda·선택 AI 공급자 설명 실패
 
 AI 설명은 규칙 엔진의 상태, 마감, 공식 URL을 변경할 수 없다. 최종 OpenAPI 문서는 demo mode의 `/docs`에서 확인한다.
 

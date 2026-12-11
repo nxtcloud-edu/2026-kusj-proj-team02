@@ -12,7 +12,8 @@ flowchart TD
     GW --> API[EC2 FastAPI · 대화 제어와 규칙·코사인 검색]
     API --> DB[RDS MySQL 8.4 · 규칙·원문·JSON 임베딩]
     API --> L[Lambda · 기존 SafeRole]
-    L --> B[Bedrock · 미국 추론 프로필]
+    L -->|AI_PROVIDER=gemini 기본값| G[Gemini Interactions API]
+    L -->|AI_PROVIDER=bedrock 선택 시| B[Bedrock · 미국 추론 프로필]
     API --> E[Titan 임베딩 · 미국 리전]
     C[같은 EC2의 공식 출처 크롤러] --> DB
     C --> E
@@ -31,7 +32,7 @@ S3 소개 페이지 조건을 유지하면서 HTTPS 체험은 허용된 Amplify 
 
 ## 대화 오케스트레이션 · CHAT-01 구현 기준
 
-`React → POST /api/chat → services/conversation.py → 기존 추천 서비스`가 하나의 실행 흐름이다. 자유 발화에서만 기존 Lambda가 Bedrock Converse의 `interpret_turn` 도구 요청 1개를 받는다. Lambda는 모델 호출 어댑터이며 도구를 직접 실행하지 않는다. FastAPI가 스키마·필드 범위·발화 인용·카탈로그 ID를 검증하고 허용 동작을 실행한다. 범용 에이전트 프레임워크·별도 서비스·새 DB 테이블은 추가하지 않는다.
+`React → POST /api/chat → services/conversation.py → 기존 추천 서비스`가 하나의 실행 흐름이다. 자유 발화에서만 기존 Lambda가 `AI_PROVIDER=gemini|bedrock`에 따라 Gemini Interactions API 또는 Bedrock Converse 중 하나를 호출한다. 기본값은 Gemini이며 한 요청에서 다른 공급자로 전환·재시도하지 않는다. 두 어댑터는 같은 `interpret_turn` 요청/응답 계약을 사용한다. Lambda는 모델 호출 어댑터이며 도구를 직접 실행하지 않는다. FastAPI가 스키마·필드 범위·발화 인용·카탈로그 ID를 검증하고 허용 동작을 실행한다. 범용 에이전트 프레임워크·별도 서비스·새 DB 테이블은 추가하지 않는다.
 
 - 모델 역할: 추천/필터/정렬/설명/도움말/초기화/범위 밖 요청의 구분과 사용자가 명시한 조건 추출.
 - 서버 역할: 확인 전 조건 적용 금지, 다음 질문 선정, 추천·판정·점수·공식 URL, 오류 복구. 사용자가 모르는 조건은 unknown이며 추정하지 않는다.
@@ -47,7 +48,11 @@ S3 소개 페이지 조건을 유지하면서 HTTPS 체험은 허용된 Amplify 
 
 사용자는 현재 질문에 대한 예시를 선택하거나 직접 답한다. 모델은 기존 공식 자료·규칙·질문 문맥을 바탕으로 예시를 생성하고, 서버는 허용 값·근거·형식을 검증한다. 웹은 `question.suggestedReplies`를 입력창 위 가로 스크롤 배지로 렌더링한다. 선택은 입력 초안만 채우며 수정/전송 후 기존 조건 확인 흐름을 따른다. 별도 선택형 모드는 없앤다.
 
-기존 Lambda에 `suggest_answers` 작업을 추가했고, 서버가 다음 질문을 정한 뒤 남은 시간 예산에서 최대 1회 호출한다. 자연어 해석 1회와 합쳐 최대 2회가 될 수 있으므로 API 서비스가 각 호출의 남은 예산을 제한한다. 생성 실패는 배지 없는 정상 질문으로 처리하고, 해석 실패와 구분한다. 추가 서비스·DB·MCP는 없다. 상세 계약·검증·호출 예산은 [API 명세](API.md#예시-답변-생성--2026-12-08-승인-설계-및-chat-04-구현)를 따른다.
+기존 Lambda에 `suggest_answers` 작업을 추가했고, 서버가 다음 질문을 정한 뒤 남은 시간 예산에서 최대 1회 호출한다. 자연어 해석 1회와 합쳐 최대 2회가 될 수 있으므로 API 서비스가 각 호출의 남은 예산을 제한한다. 선택된 단일 공급자만 사용하며 생성 실패는 배지 없는 정상 질문으로 처리하고, 해석 실패와 구분한다. 추가 서비스·DB·MCP는 없다. 상세 계약·검증·호출 예산은 [API 명세](API.md#예시-답변-생성--2026-12-08-승인-설계-및-chat-04-구현)를 따른다.
+
+### AI 공급자 선택 · CHAT-05
+
+Lambda의 `AI_PROVIDER`는 `gemini` 또는 `bedrock`만 받으며 설정 누락 시 `gemini`를 사용한다. Gemini는 `GEMINI_API_KEY`와 선택적 `GEMINI_MODEL_ID`(기본 `gemini-3.8-flash`)를 사용한다. Bedrock은 `BEDROCK_MODEL_ID`와 기존 Lambda 역할 인증을 사용한다. 선택된 공급자 설정이 없거나 호출에 실패하면 기존 API fallback으로 돌아가며 다른 모델 공급자를 호출하지 않는다. 키는 서버 환경에만 둔다. Gemini에는 현재 발화와 서버 상태/질문/카탈로그 또는 설명용 결과/공식 근거 등 기존 Lambda 입력만 전송한다. 대화 전체 이력과 직접 식별정보는 전달하지 않으며 `store: false`로 상호작용 상태를 저장하지 않는다. 이는 Gemini의 별도 데이터 처리·보존 정책을 대체하지 않는다.
 
 ### MCP 결정
 
@@ -59,6 +64,7 @@ S3 소개 페이지 조건을 유지하면서 HTTPS 체험은 허용된 Amplify 
 - [Google의 생성형·결정론적 흐름](https://docs.cloud.google.com/dialogflow/cx/docs/generative-deterministic): 자연어 이해와 명시적 실행 흐름 분리.
 - [Intercom Data connectors](https://www.intercom.com/help/en/articles/9916507-data-connectors-faqs): 백엔드 실행·서버 권한 검증.
 - [Bedrock client-side tool use](https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use-client-side.html): 애플리케이션이 도구 요청을 받아 실행. 여기서 client는 브라우저가 아닌 서버 애플리케이션이다.
+- [Gemini function calling](https://ai.google.dev/gemini-api/docs/function-calling): 한정된 함수 호출과 선택 강제 설정.
 - [MCP 구조](https://modelcontextprotocol.io/docs/learn/architecture): 모델 운영 정책과 연결 프로토콜의 분리.
 
 ## 추천 파이프라인

@@ -77,7 +77,7 @@ allowlist는 `services/crawler/src/dondream_crawler/sources.json`에서 관리�
 npm run test:lambda
 ```
 
-`services/ai-explainer/src/core.mjs`는 AWS 호출 없이 검증 가능한 prompt·payload 경계다. Handler는 Bedrock 호출만 담당한다.
+`services/ai-explainer`는 `AI_PROVIDER=gemini|bedrock` 설정으로 한 공급자만 호출한다. 기본은 Gemini이며 자동 fallback은 없다. `core.mjs`와 각 어댑터는 외부 모델 호출 없이 요청·응답 경계를 검증할 수 있다. Gemini는 서버 환경의 `GEMINI_API_KEY`와 선택 입력인 `GEMINI_MODEL_ID`(기본 `gemini-3.8-flash`)를 사용하고, Bedrock 선택 시 `BEDROCK_MODEL_ID`와 기존 IAM 역할을 사용한다. 두 키/자격 설정을 Web에 전달하지 않는다.
 
 ## 환경 변수
 
@@ -95,7 +95,7 @@ npm run test:lambda
 
 ## 자연어 대화 개발
 
-- `/api/chat` → `services/conversation.py` → 기존 추천 서비스. Bedrock 호출만 기존 Lambda에 둔다.
+- `/api/chat` → `services/conversation.py` → 기존 추천 서비스. AI 호출은 기존 Lambda에서 `AI_PROVIDER`로 선택한 한 공급자만 사용한다.
 - `npm run test:lambda`와 API `test_chat.py`는 외부 모델 없이 잘못된 도구/조건과 확인 경계를 검증한다.
 - 모델 없이 API의 action=continue/confirm으로 현재 질문의 입력·확인 흐름을 검증할 수 있다. 별도 선택형 UI는 없다. 모델 호출 실패는 fallback이며 DB 503과 다르다.
 - `apiBaseUrl` 미설정은 명시적 오프라인 시연이다. 자연어 이해 성공으로 간주하지 않는다.
@@ -103,7 +103,9 @@ npm run test:lambda
 
 ### 예시 답변 설계와 구현 구분
 
-현재 구현은 모델이 반환한 `question.suggestedReplies`를 배지로 표시하고, 선택하면 수정 가능한 입력 초안을 채운 뒤 `message`로 전송한다. 서버는 근거·허용 값·질문 문맥을 검증하며 조건을 즉시 적용하지 않는다. 생성 실패와 해석 실패는 구분한다. 로컬 API·Lambda 대역·브라우저 흐름은 검증했고, 실제 Bedrock 품질·지연·비용은 미검증이다.
+현재 구현은 모델이 반환한 `question.suggestedReplies`를 배지로 표시하고, 선택하면 수정 가능한 입력 초안을 채운 뒤 `message`로 전송한다. 서버는 근거·허용 값·질문 문맥을 검증하며 조건을 즉시 적용하지 않는다. 생성 실패와 해석 실패는 구분한다. 로컬 API·Lambda 대역·브라우저 흐름은 검증했고, 실제 선택 공급자의 품질·지연·비용은 미검증이다.
+
+Gemini REST 요청은 공식 [Interactions API](https://ai.google.dev/gemini-api/docs/get-started)와 [function calling](https://ai.google.dev/gemini-api/docs/function-calling) 형식을 사용한다. 로컬 테스트는 요청 필드·단일 함수 제한·응답 변환·선택 공급자만 호출하는지 검증하며 실제 Gemini API를 부르지 않는다.
 
 ## MySQL 통합 검증
 

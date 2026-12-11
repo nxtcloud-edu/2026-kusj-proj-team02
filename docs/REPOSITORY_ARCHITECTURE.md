@@ -12,7 +12,7 @@
 | services/api/src/dondream_api/domain | 결정론적 판정·점수·허용 의도 |
 | services/api/src/dondream_api/repositories/mysql.py | MySQL 조회·코사인 검색 |
 | services/crawler | 공식 원문·청크·임베딩 적재, 독립 DB 연결 |
-| services/ai-explainer | Bedrock 어댑터·의도/설명 검증 |
+| services/ai-explainer | Gemini/Bedrock 단일 선택 어댑터·의도/설명 검증 |
 | database/migrations | MySQL DDL, 버전·체크섬 적용 |
 | database/seeds | 사람이 검토한 초기 규칙·공식 링크 |
 | infrastructure/local | 독립 MySQL 8.4와 API Compose |
@@ -41,6 +41,6 @@ npm run verify, Python 단위/HTTP 계약, MySQL 통합(카탈로그 동등성·
 
 ## 자연어 대화와 예시 답변
 
-`AppPage.tsx → /api/chat → services/conversation.py → recommendations.py`가 실행 경로다. 자연어 의도는 기존 Lambda를 통해 받고 서버에서 허용 목록·스키마·인용·카탈로그를 검증한다. 상태는 탭 메모리에만 있다. 별도 MCP 서버는 만들지 않는다.
+`AppPage.tsx → /api/chat → services/conversation.py → recommendations.py`가 실행 경로다. 자연어 의도는 기존 Lambda의 Gemini/Bedrock 선택 어댑터를 통해 받고 서버에서 허용 목록·스키마·인용·카탈로그를 검증한다. `AI_PROVIDER`는 한 공급자만 고르며 기본값은 Gemini, 자동 fallback은 없다. 상태는 탭 메모리에만 있다. 별도 MCP 서버는 만들지 않는다.
 
-모델 생성 `suggestedReplies` 배지는 CHAT-04에서 API·Lambda·웹에 구현했다. 입력창 위에 렌더링하며 선택 시 입력 초안만 채우고 수정·전송·조건 확인을 거친다. 기존 별도 선택형 UI는 제거했다. 실제 Bedrock 호출 품질은 AWS 검증 전까지 미확인이다.
+모델 생성 `suggestedReplies` 배지는 CHAT-04에서 API·Lambda·웹에 구현했다. 입력창 위에 렌더링하며 선택 시 입력 초안만 채우고 수정·전송·조건 확인을 거친다. 기존 별도 선택형 UI는 제거했다. Lambda는 `AI_PROVIDER`로 Gemini(기본) 또는 Bedrock을 선택하고 한 번에 하나만 호출한다. 실제 모델 품질은 공급자별 라이브 검증 전까지 미확인이다.
