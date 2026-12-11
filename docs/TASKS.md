@@ -14,7 +14,7 @@
 | 로컬 보완 | BE-YS-06, CHAT-04, BE-MS-01/03, FE-NH-04, FE-DY-06, INT-03 | DONE · 로컬 | PR #25가 main `4b2b1a4`에 병합되고 Issue #22 종료. MySQL 8.4.13·API·모델 대역·Playwright/axe 전체 흐름 통과 |
 | 팀 확인 | COLLAB-02 담당 경로·브랜치·PR 규칙 공유 | DONE | 네 명의 progress 기록에 작업 ID·착수 브랜치가 있고, 제출된 담당 작업은 main에 통합됨. PR #20 병합까지 확인 |
 | 검토 후속 | 설계·구현 적합성 보고서의 로컬 finding | DONE · 로컬 | 공식 청크·503 메시지·카드 정보·profile 검증·searchStatus·E2E 재현·스크롤 보존을 기존 작업 ID로 해결. 빈 규칙 재검증 추가 |
-| AI 공급자 선택 | CHAT-05 | DONE · 로컬 | Lambda의 `AI_PROVIDER` 선택, Gemini 기본값, 단일 호출·무 fallback. `npm run verify`와 Lambda 19건 통과. 실제 모델·AWS 미검증 |
+| AI 공급자 선택 | CHAT-05 | DONE · 로컬 | Lambda의 `AI_PROVIDER` 선택, Gemini 기본값, 단일 호출·무 fallback. `npm run verify`와 Lambda 19건 통과. PR #26 main 병합(`489f1eb`); 실제 모델·AWS 미검증 |
 | 유보 | BASE-05/06, BE-MS-04/05, CHAT-02, INT-05/06 | BLOCKED · 사용자 보류 | RDS·선택 AI 공급자·배포의 라이브 확인은 사용자가 다시 요청할 때까지 하지 않으며, 로컬 완료와 구분 |
 
 
