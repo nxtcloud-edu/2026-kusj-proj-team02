@@ -18,5 +18,29 @@
     "benefit_slug": "youth-rent-2026",
     "url": "https://blog.bokjiro.go.kr/m/1828",
     "title": "2026년 청년월세 지원 신청 안내"
+  },
+  {
+    "benefit_slug": "apple-education",
+    "title": "Apple 교육 할인 스토어 공식 안내",
+    "url": "https://www.apple.com/kr-edu/shop/help/payments",
+    "mode": "manual"
+  },
+  {
+    "benefit_slug": "ku-office",
+    "title": "고려대학교 Office 365 계정 공식 안내",
+    "url": "https://ic.korea.ac.kr/ic/about/account.do",
+    "mode": "manual"
+  },
+  {
+    "benefit_slug": "seoul-climate",
+    "title": "서울 기후동행패스 공식 안내",
+    "url": "https://news.seoul.go.kr/traffic/archives/518138",
+    "mode": "manual"
+  },
+  {
+    "benefit_slug": "sejong-books",
+    "title": "세종책문화센터 회원증 공식 안내",
+    "url": "https://www2.sejong.go.kr/sbcc/main/contents.do?idx=4311",
+    "mode": "manual"
   }
 ]

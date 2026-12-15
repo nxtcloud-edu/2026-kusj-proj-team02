@@ -8,6 +8,6 @@ if (!root) throw new Error("React 루트 요소를 찾을 수 없습니다.");
 
 createRoot(root).render(
   <StrictMode>
-    <AppPage />
+    <AppPage quickStart />
   </StrictMode>
 );

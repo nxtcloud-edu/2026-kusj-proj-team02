@@ -1,5 +1,19 @@
 # Team
 
+## 팀 기여 내역 · 2026-12-15
+
+돈드림은 팀원들이 입력 화면, 추천 결과, DB, 자격 판정 검증을 나눠 작업했다. 김민세가 12월 9일 이후 잔여 작업을 인수해 통합했고, 12월 15일 V14를 [실습 환경에 배포했다](DEPLOYMENT.md). 아래에는 Git에서 확인한 대표 변경과 개인별 작업 기록을 함께 연결했다. V14 배포 근거는 [배포 작업 기록](progress/s3min141.md)에 있다.
+
+| 팀원 | 담당 영역 | 확인된 기여 | 대표 커밋 |
+|---|---|---|---|
+| [김도영](progress/kim-doyoung.md) | 입력 UI·접근성 | 입력창과 모달의 접근성 및 모바일 터치 영역 보완 | [303dcc4](https://github.com/what-is-team-name/minse-tv/commit/303dcc49b4c1722db25080487b23a2219f9650f6) |
+| [김누리한](progress/kim-nurihan.md) | 추천 결과 UI | 결과 카드와 포커스 복귀, 응답별 정렬·필터, AI 설명 상태 구분 | [9c8f080](https://github.com/what-is-team-name/minse-tv/commit/9c8f0809fea1457645458e920bf57ce93b0edd8a) · [fcfa84e](https://github.com/what-is-team-name/minse-tv/commit/fcfa84e4a72c04130cfb90b2b44902634452ecd8) · [d996676](https://github.com/what-is-team-name/minse-tv/commit/d996676fbbcbf3e29e9ff48e9266ee6358385306) |
+| [전민서](progress/jeon-minseo.md) | DB·마이그레이션 | 공식 원문 저장 용량 확장, 마이그레이션 검증과 컨테이너 실행 경로 확인 | [e30d646](https://github.com/what-is-team-name/minse-tv/commit/e30d646f605a00189d497138fb04fc3eeec8211f) · [dddf704](https://github.com/what-is-team-name/minse-tv/commit/dddf70443ca677e020b92905e2225978a7b7e51b) · [eeeb86f](https://github.com/what-is-team-name/minse-tv/commit/eeeb86f92d248bb268308cf40f7acc9e0e19dadd) |
+| [한이소](progress/han-yiso.md) | 추천·규칙 검증 | 서버와 오프라인 자격 판정의 일치 여부를 검증하는 테스트 정비 및 리뷰 인계 | [5c17a20](https://github.com/what-is-team-name/minse-tv/commit/5c17a20571ab469a74cc4b3a01c68691b0f1d424) · [f76b5eb](https://github.com/what-is-team-name/minse-tv/commit/f76b5eb5251adf0c13ec156376ba5d11f34831f7) |
+| [김민세](progress/s3min141.md) | 설계·통합·AI·배포 | 팀 작업 통합, MVP 보완, Gemini·Bedrock 선택 기능, V14 실습 배포 | [c5e4014](https://github.com/what-is-team-name/minse-tv/commit/c5e40141dd9c27970377d74fa10022c751f39926) · [b74eef8](https://github.com/what-is-team-name/minse-tv/commit/b74eef82b84b5eceb360a41c1325a2bb7a6d82a0) · [489f1eb](https://github.com/what-is-team-name/minse-tv/commit/489f1ebfa48f946ef0ea6f997823c0f8592ad451) |
+
+## 역할 배정과 진행 상태 · 2026-12-09 당시 기록
+
 2026-12-09 사용자가 팀 협업 재개를 확인했다. 역할·경로는 아래 표와 `TASKS.md`를 따른다. 전민서의 DB PR #20, 컨테이너 migration 검증 기록 PR #23, 팀·설계 상태 정리 PR #21이 최신 main에 병합됐고 완료 브랜치는 삭제됐다. Han의 BE-YS-01~05 재검증 기록이 main에 있으며, 복지로 본문 이슈 #22는 한이소에게 배정된 READY 후속이다. AWS 배포·AWS 호출 테스트는 유보한다.
 
 | member_id | 이름 | GitHub (저장소 권한) | 주 담당 | 담당 경로 | 마지막 기록 작업 |

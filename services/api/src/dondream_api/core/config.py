@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     freshness_days: int = Field(default=365, ge=1)
     database_url: str = ""
     database_ssl_ca: str = ""
+    web_search_enabled: bool = False
+    tavily_api_key: str = Field(default="", repr=False)
+    gov24_service_key: str = ""
+    data_go_kr_service_key: str = ""
+    data_go_kr_survey_year: str = "2025"
     aws_region: str = "us-east-1"
     ai_lambda_name: str = ""
     bedrock_embedding_model_id: str = "amazon.titan-embed-text-v2:0"

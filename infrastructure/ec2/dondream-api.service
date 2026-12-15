@@ -1,0 +1,21 @@
+[Unit]
+Description=Dondream API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ddapi
+WorkingDirectory=/opt/dondream
+EnvironmentFile=/etc/dondream/api.env
+EnvironmentFile=/etc/dondream/gateway.env
+Environment=PYTHONPATH=/opt/dondream/services/api/src:/opt/dondream
+ExecStart=/opt/dondream/.venv/bin/uvicorn gateway:app --host 0.0.0.0 --port 8000 --no-access-log --no-proxy-headers --ws none
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

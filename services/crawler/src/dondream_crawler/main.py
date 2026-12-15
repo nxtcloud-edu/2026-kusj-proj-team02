@@ -57,11 +57,16 @@ def embedding(client, model_id: str, text: str) -> list[float]:
     return vector
 
 
-def crawl() -> None:
+def crawl(*, local_text=False) -> None:
+    if local_text and urlsplit(os.environ["DATABASE_URL"]).hostname not in ("127.0.0.1","localhost"):
+        raise RuntimeError("local text import requires loopback MySQL")
     model_id = os.getenv("BEDROCK_EMBEDDING_MODEL_ID", "amazon.titan-embed-text-v2:0")
     region = os.getenv("AWS_REGION", "us-east-1")
-    bedrock = boto3.client("bedrock-runtime", region_name=region, config=Config(connect_timeout=2, read_timeout=10, retries={"total_max_attempts": 1}))
-    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    bedrock = None if local_text else boto3.client("bedrock-runtime", region_name=region, config=Config(connect_timeout=2, read_timeout=10, retries={"total_max_attempts": 1}))
+    if local_text:
+        model_id = "local-text-only"
+    catalog = [row for row in json.loads(CATALOG.read_text(encoding="utf-8"))
+               if row.get("mode", "crawl") == "crawl"]
     with connect_database() as conn, conn.cursor() as cursor:
         cursor.execute("SELECT GET_LOCK('dondream_crawler',0)")
         if cursor.fetchone()[0] != 1:
@@ -94,11 +99,11 @@ def crawl() -> None:
                     (document_id, benefit_id, source["url"], source["title"], digest, text, response.status_code),
                 )
                 for index, content in enumerate(sections):
-                    vector = embedding(bedrock, model_id, content)
-                    embedded += 1
+                    vector = None if local_text else embedding(bedrock, model_id, content)
+                    embedded += int(vector is not None)
                     cursor.execute(
                         "INSERT INTO document_chunks (document_id, chunk_index, content, embedding) VALUES (%s, %s, %s, %s)",
-                        (document_id, index, content, json.dumps(vector)),
+                        (document_id, index, content, json.dumps(vector) if vector is not None else None),
                     )
                 conn.commit()
                 changed += 1
@@ -116,4 +121,12 @@ def crawl() -> None:
 
 
 if __name__ == "__main__":
-    crawl()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--local-text", action="store_true")
+    args = parser.parse_args()
+    if args.local_text:
+        from dotenv import load_dotenv
+        from pathlib import Path
+        load_dotenv(Path(__file__).resolve().parents[3] / "api/.env")
+    crawl(local_text=args.local_text)

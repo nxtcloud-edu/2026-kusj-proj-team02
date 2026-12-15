@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { BENEFITS } from "../benefits/catalog";
-import { evaluateBenefit, evaluateBenefits, periodState } from "./evaluate";
+import { evaluateBenefit, evaluateBenefits, filterBenefitsByScope, periodState } from "./evaluate";
 import parityData from "./eligibility-parity.json";
 import type { Benefit, EligibilityReason, EligibilityStatus, PeriodState, Profile } from "../types";
 
@@ -67,6 +67,17 @@ describe("자격 규칙 엔진", () => {
 
   test("상시 혜택은 신청 가능 기간이다", () => {
     expect(periodState({ type: "always", label: "상시" }, today)).toBe("open");
+  });
+
+  test("서버가 정한 지역 범위에 맞춰 전국·지역 혜택을 남긴다", () => {
+    const nationwide: Benefit = { ...benefitById("k-pass"), regions: ["national"] };
+    const seoul: Benefit = { ...benefitById("national-scholarship-1"), regions: ["seoul"] };
+    const sejong: Benefit = { ...benefitById("national-work-study"), regions: ["sejong"] };
+    const records = [nationwide, seoul, sejong];
+    expect(filterBenefitsByScope(records, "seoul").map(({ id }) => id)).toEqual(["k-pass", "national-scholarship-1"]);
+    expect(filterBenefitsByScope(records, "sejong").map(({ id }) => id)).toEqual(["k-pass", "national-work-study"]);
+    expect(filterBenefitsByScope(records, "both").map(({ id }) => id)).toEqual(["k-pass", "national-scholarship-1", "national-work-study"]);
+    expect(filterBenefitsByScope(records, "national").map(({ id }) => id)).toEqual(["k-pass"]);
   });
 
   test("서버와 오프라인 판정은 같은 parity fixture에서 일치한다", () => {

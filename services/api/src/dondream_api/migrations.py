@@ -52,6 +52,22 @@ def bootstrap_database() -> None:
                         AND constraint_name='benefit_contract'""")
                     if cursor.fetchone():
                         continue  # Recover a crash after MySQL's implicit DDL commit.
+                if path.name == '004_benefit_regions.sql':
+                    cursor.execute("""SELECT
+                        EXISTS(SELECT 1 FROM information_schema.columns
+                          WHERE table_schema=DATABASE() AND table_name='benefit_programs' AND column_name='regions') AS has_column,
+                        EXISTS(SELECT 1 FROM information_schema.table_constraints
+                          WHERE constraint_schema=DATABASE() AND table_name='benefit_programs'
+                            AND constraint_name='benefit_regions_contract') AS has_constraint""")
+                    region_schema = cursor.fetchone()
+                    if region_schema['has_column'] and region_schema['has_constraint']:
+                        continue  # Recover an atomic ALTER after a crash before migration history was recorded.
+                    if region_schema['has_column'] or region_schema['has_constraint']:
+                        raise RuntimeError('benefit region migration is only partially applied')
+                if path.name == '005_benefit_guide.sql':
+                    cursor.execute("SHOW COLUMNS FROM benefit_programs LIKE 'guide'")
+                    if cursor.fetchone():
+                        continue
                 cursor.execute(statement)
             cursor.execute("INSERT INTO schema_migrations VALUES (%s,%s)", (path.name, checksum))
             conn.commit()

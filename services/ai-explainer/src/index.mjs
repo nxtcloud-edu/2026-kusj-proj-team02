@@ -1,3 +1,4 @@
+import { composeBedrock } from "./compose-answer.mjs";
 import { buildPrompt, extractText, renderExplanation, validatePayload } from "./core.mjs";
 import { buildConversationRequest, extractIntent, buildSuggestionRequest, extractSuggestedReplies } from "./conversation.mjs";
 import { buildGeminiRequest, invokeGemini, normalizeGeminiResponse, DEFAULT_GEMINI_MODEL_ID } from "./gemini.mjs";
@@ -9,7 +10,7 @@ import {
 export const DEFAULT_AI_PROVIDER = "gemini";
 const METRIC_NAMESPACE = "Dondream/AI";
 const METRIC_DIMENSIONS = ["Operation", "Outcome"];
-const ALLOWED_OPERATIONS = new Set(["interpret", "suggest_answers", "explain"]);
+const ALLOWED_OPERATIONS = new Set(["interpret", "suggest_answers", "explain", "compose_answer"]);
 const ALLOWED_OUTCOMES = new Set(["success", "error"]);
 
 function boundedDuration(value) {
@@ -39,6 +40,7 @@ export function buildMetricEvent({ operation, outcome, durationMs, timestamp = D
 }
 
 export function buildBedrockRequest(task, payload, modelId) {
+  if (task === "compose_answer") return {modelId,...composeBedrock(payload)};
   if (task === "interpret") {
     return { modelId, ...buildConversationRequest(payload) };
   }
@@ -105,6 +107,7 @@ export async function invokeSelectedProvider(task, payload, {
 
 export async function runTask(task, payload, options) {
   const { response, modelId } = await invokeSelectedProvider(task, payload, options);
+  if (task === "compose_answer") return JSON.parse(extractText(response));
   if (task === "interpret") return extractIntent(response);
   if (task === "suggest_answers") return extractSuggestedReplies(response);
   return { explanation: renderExplanation(payload, extractText(response)), model: modelId };
@@ -120,13 +123,15 @@ export async function handler(event) {
   let outcome = "error";
   try {
     const payload = typeof event === "string" ? JSON.parse(event) : event;
-    operation = payload?.task === "interpret" || payload?.task === "suggest_answers" ? payload.task : "explain";
+    operation = ALLOWED_OPERATIONS.has(payload?.task) ? payload.task : "explain";
     const result = await runTask(operation, payload);
     outcome = "success";
     return result;
   } catch (error) {
     // Never log request contents, user conditions, model output, or provider details.
     console.error(JSON.stringify({ name: error?.name || "Error" }));
+    if (error?.name === "GeminiHTTP429") return { failure:"rate_limit", retryAfter: error.retryAfter || 60 };
+    if (error?.name === "GeminiHTTP503") return { failure:"unavailable" };
     throw new Error("AI provider unavailable");
   } finally {
     emitMetric(operation, outcome, Date.now() - startedAt);

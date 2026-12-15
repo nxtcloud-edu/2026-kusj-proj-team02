@@ -27,7 +27,7 @@ class CatalogContractTests(unittest.TestCase):
         validated = [BenefitRecord.model_validate(item).model_dump() for item in benefits]
         results = [evaluate(benefit, profile, date(2026, 12, 6)) for benefit in validated]
 
-        self.assertEqual(len(results), 4)
+        self.assertEqual(len(results), 8)
         self.assertTrue(all(result["status"] in {"eligible", "needs_review", "ineligible"} for result in results))
 
 

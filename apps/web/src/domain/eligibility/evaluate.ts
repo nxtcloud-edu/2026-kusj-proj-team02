@@ -1,9 +1,11 @@
 import type {
   Benefit,
+  BenefitRegion,
   EligibilityRule,
   EvaluatedBenefit,
   PeriodState,
-  Profile
+  Profile,
+  RegionScope
 } from "../types";
 
 const UNKNOWN_VALUES = new Set<unknown>([undefined, null, "", "unknown"]);
@@ -13,7 +15,7 @@ export function isUnknown(value: unknown): boolean {
 }
 
 function compare(actual: Profile[keyof Profile], rule: EligibilityRule): boolean | null {
-  if (isUnknown(actual)) return null;
+  if (isUnknown(actual) || /^[가나다라마]$/.test(String(actual))) return null;
 
   switch (rule.op) {
     case "eq":
@@ -48,7 +50,8 @@ export function periodState(period: Benefit["period"], today = new Date()): Peri
 
 export function evaluateBenefit(benefit: Benefit, profile: Profile, today = new Date()): EvaluatedBenefit {
   const checks = benefit.rules.map((rule) => ({
-    label: rule.label,
+    label: rule.field === 'incomeBracket' && /^[가나다라마]$/.test(String(profile.incomeBracket))
+      ? '새 학자금 지원구간 기준' : rule.label,
     passed: compare(profile[rule.field], rule)
   }));
   const currentPeriod = periodState(benefit.period, today);
@@ -80,4 +83,13 @@ export function evaluateBenefits(benefits: readonly Benefit[], profile: Profile,
   return benefits
     .map((benefit) => evaluateBenefit(benefit, profile, today))
     .sort((left, right) => weight[left.status] - weight[right.status]);
+}
+
+export function filterBenefitsByScope(benefits: readonly Benefit[], scope: RegionScope | undefined): Benefit[] {
+  const selected: BenefitRegion[] = scope === "both" ? ["seoul", "sejong"]
+    : scope === "seoul" || scope === "sejong" ? [scope] : [];
+  return benefits.filter((benefit) => {
+    const regions: BenefitRegion[] = benefit.regions?.length ? benefit.regions : ["national"];
+    return regions.includes("national") || selected.some(region => regions.includes(region));
+  });
 }

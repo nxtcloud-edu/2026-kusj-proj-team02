@@ -20,6 +20,7 @@
     "test:lambda": "npm run test --workspace @dondream/ai-explainer",
     "test": "npm run test:web && npm run test:lambda",
     "test:e2e:local": "node tooling/scripts/check-local-flow.cjs",
+    "test:onboarding:local": "node tooling/scripts/check-onboarding-local.cjs",
     "verify": "npm run lint && npm run typecheck && npm run check:structure && npm run check:skills && npm run check:data && npm test && npm run build",
     "config:web": "node tooling/scripts/write-runtime-config.mjs"
   },

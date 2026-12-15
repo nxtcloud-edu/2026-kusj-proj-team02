@@ -34,7 +34,7 @@ class MySQLIntegrationTests(unittest.TestCase):
         fixture = Path(__file__).resolve().parents[3] / "apps/web/src/domain/benefits/catalog.json"
         expected = json.loads(fixture.read_text())
         self.assertEqual({row["id"]: row for row in benefits}, {row["id"]: row for row in expected})
-        self.assertEqual(len(benefits), 4)
+        self.assertEqual(len(benefits), 8)
         self.assertTrue(all(item["officialUrl"].startswith("https://") for item in benefits))
 
     def test_long_korean_official_document_is_storable(self):
@@ -83,6 +83,11 @@ class MySQLIntegrationTests(unittest.TestCase):
         orthogonal = [0.0, 1.0] + [0.0] * 1022
         with mysql.connection() as conn, conn.cursor() as cursor:
             try:
+                # Keep the synthetic timeline independent of current local imports.
+                # This transaction is rolled back in finally.
+                cursor.execute("""UPDATE source_documents sd JOIN benefit_programs bp ON sd.benefit_id=bp.id
+                               SET sd.fetched_at='2019-01-01' WHERE bp.slug IN
+                               ('k-pass','national-work-study','national-scholarship-1')""")
                 def add(slug, suffix, year, entries, url=None):
                     document_id = str(uuid4())
                     cursor.execute("""INSERT INTO source_documents

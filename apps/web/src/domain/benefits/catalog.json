@@ -6,18 +6,60 @@
     "category": "장학금",
     "summary": "학자금 지원구간과 성적 기준을 충족한 대학생의 등록금 부담을 낮추는 장학금",
     "benefit": "지원구간별 등록금 범위 내 차등 지원",
-    "period": { "type": "range", "start": "2026-11-24", "end": "2027-01-07", "label": "2026.11.24 ~ 2027.01.07" },
+    "period": {
+      "type": "range",
+      "start": "2026-11-24",
+      "end": "2027-01-07",
+      "label": "2026.11.24 ~ 2027.01.07"
+    },
     "verifiedAt": "2026-12-06",
     "officialUrl": "https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_12_01_01_01p",
     "applyUrl": "https://www.kosaf.go.kr/ko/main.do",
-    "documents": ["가족관계증명서 등 대상자별 제출서류", "가구원 정보제공 동의", "본인 명의 전자서명수단"],
-    "rules": [
-      { "field": "citizenship", "op": "eq", "value": "KR", "label": "대한민국 국적" },
-      { "field": "studentStatus", "op": "oneOf", "value": ["enrolled", "new"], "label": "국내 대학 재학·입학 예정" },
-      { "field": "incomeBracket", "op": "lte", "value": 9, "label": "학자금 지원 9구간 이하" }
+    "documents": [
+      "가족관계증명서 등 대상자별 제출서류",
+      "가구원 정보제공 동의",
+      "본인 명의 전자서명수단"
     ],
-    "manualChecks": ["성적 기준과 대학별 지원 제한 여부는 한국장학재단의 최종 심사가 필요합니다."],
-    "sourceNote": "재학생은 원칙적으로 1차 신청 기간에 신청해야 합니다."
+    "rules": [
+      {
+        "field": "citizenship",
+        "op": "eq",
+        "value": "KR",
+        "label": "대한민국 국적"
+      },
+      {
+        "field": "studentStatus",
+        "op": "oneOf",
+        "value": [
+          "enrolled",
+          "new"
+        ],
+        "label": "국내 대학 재학·입학 예정"
+      },
+      {
+        "field": "incomeBracket",
+        "op": "lte",
+        "value": 9,
+        "label": "학자금 지원 9구간 이하"
+      }
+    ],
+    "manualChecks": [
+      "성적 기준과 대학별 지원 제한 여부는 한국장학재단의 최종 심사가 필요합니다."
+    ],
+    "sourceNote": "재학생은 원칙적으로 1차 신청 기간에 신청해야 합니다.",
+    "regions": [
+      "national"
+    ],
+    "guide": {
+      "aliases": [
+        "국가장학금",
+        "국장",
+        "등록금",
+        "학비",
+        "장학금"
+      ],
+      "steps": "한국장학재단 로그인 → 장학금 → 장학금 신청 → 신청서 작성 → 신청 완료 내역 확인"
+    }
   },
   {
     "id": "national-work-study",
@@ -26,19 +68,69 @@
     "category": "근로·장학",
     "summary": "교내·교외 근로 경험과 장학금을 함께 얻을 수 있는 국가 장학사업",
     "benefit": "근로 시간과 유형에 따라 장학금 지급",
-    "period": { "type": "range", "start": "2026-11-24", "end": "2027-01-07", "label": "2027년 1학기 1차: 2026.11.24 ~ 2027.01.07" },
+    "period": {
+      "type": "range",
+      "start": "2026-11-24",
+      "end": "2027-01-07",
+      "label": "2027년 1학기 1차: 2026.11.24 ~ 2027.01.07"
+    },
     "verifiedAt": "2026-12-06",
     "officialUrl": "https://www.kosaf.go.kr/ko/scholar.do?pg=scholarship05_04_01",
     "applyUrl": "https://www.kosaf.go.kr/ko/main.do",
-    "documents": ["국가근로장학금 통합신청", "가구원 정보제공 동의", "대학별 선발 제출자료"],
-    "rules": [
-      { "field": "citizenship", "op": "eq", "value": "KR", "label": "대한민국 국적" },
-      { "field": "studentStatus", "op": "oneOf", "value": ["enrolled", "new"], "label": "참여 대학 재학생·입학 예정" },
-      { "field": "incomeBracket", "op": "lte", "value": 9, "label": "학자금 지원 9구간 이하" },
-      { "field": "gradeScore", "op": "gte", "value": 70, "label": "직전 학기 C0(70점) 이상" }
+    "documents": [
+      "국가근로장학금 통합신청",
+      "가구원 정보제공 동의",
+      "대학별 선발 제출자료"
     ],
-    "manualChecks": ["최종 선발은 대학별 배정 인원과 자체 기준을 함께 적용합니다."],
-    "sourceNote": "봉사·취업연계 유형의 상시 신청 여부는 소속 대학 공지를 확인해야 합니다."
+    "rules": [
+      {
+        "field": "citizenship",
+        "op": "eq",
+        "value": "KR",
+        "label": "대한민국 국적"
+      },
+      {
+        "field": "studentStatus",
+        "op": "oneOf",
+        "value": [
+          "enrolled",
+          "new"
+        ],
+        "label": "참여 대학 재학생·입학 예정"
+      },
+      {
+        "field": "incomeBracket",
+        "op": "lte",
+        "value": 9,
+        "label": "학자금 지원 9구간 이하"
+      },
+      {
+        "field": "gradeScore",
+        "op": "gte",
+        "value": 70,
+        "label": "직전 학기 C0(70점) 이상"
+      }
+    ],
+    "manualChecks": [
+      "최종 선발은 대학별 배정 인원과 자체 기준을 함께 적용합니다."
+    ],
+    "sourceNote": "봉사·취업연계 유형의 상시 신청 여부는 소속 대학 공지를 확인해야 합니다.",
+    "regions": [
+      "national"
+    ],
+    "guide": {
+      "aliases": [
+        "국가근로",
+        "근로장학금",
+        "교내근로",
+        "알바",
+        "생활비",
+        "장학금",
+        "아르바이트",
+        "근로"
+      ],
+      "steps": "한국장학재단에서 국가근로장학금 신청 후 소속 대학의 선발 공지를 확인하세요."
+    }
   },
   {
     "id": "k-pass",
@@ -46,18 +138,51 @@
     "provider": "국토교통부·한국교통안전공단",
     "category": "교통",
     "summary": "월 15회 이상 대중교통을 이용하면 이용액 일부를 환급하는 교통비 지원",
-    "benefit": "청년층 기준 대중교통비 30% 환급",
-    "period": { "type": "always", "label": "상시 가입" },
-    "verifiedAt": "2026-12-06",
+    "benefit": "이용 조건과 환급 유형에 따라 대중교통비 일부 환급",
+    "period": {
+      "type": "always",
+      "label": "상시 가입"
+    },
+    "verifiedAt": "2026-12-13",
     "officialUrl": "https://main.kotsa.or.kr/portal/contents.do?menuCode=01080300",
     "applyUrl": "https://korea-pass.kr/",
-    "documents": ["K-패스 참여 카드사의 카드", "본인 명의 휴대전화", "주소지 검증 정보"],
+    "documents": [
+      "K-패스 참여 카드사의 카드",
+      "본인 명의 휴대전화",
+      "주소지 검증 정보"
+    ],
     "rules": [
-      { "field": "age", "op": "gte", "value": 19, "label": "만 19세 이상" },
-      { "field": "participatingRegion", "op": "eq", "value": true, "label": "K-패스 참여 지자체 주민등록" }
+      {
+        "field": "age",
+        "op": "gte",
+        "value": 19,
+        "label": "만 19세 이상"
+      },
+      {
+        "field": "participatingRegion",
+        "op": "eq",
+        "value": true,
+        "label": "K-패스 참여 지자체 주민등록"
+      }
     ],
     "manualChecks": [],
-    "sourceNote": "청년 환급률은 만 19~34세에 적용되며 월 이용 조건은 공식 안내를 확인하세요."
+    "sourceNote": "월 이용 횟수와 적용되는 환급 유형은 K-패스 공식 안내에서 확인하세요.",
+    "regions": [
+      "national"
+    ],
+    "guide": {
+      "aliases": [
+        "케이패스",
+        "kpass",
+        "교통",
+        "교통비",
+        "통학",
+        "버스",
+        "지하철",
+        "대중교통"
+      ],
+      "steps": "K-패스 카드 발급 → K-패스 홈페이지 또는 앱 회원가입 → 카드 등록 후 이용"
+    }
   },
   {
     "id": "youth-rent-2026",
@@ -66,17 +191,231 @@
     "category": "주거",
     "summary": "부모와 별도 거주하는 무주택 청년의 월세를 월 최대 20만 원 지원",
     "benefit": "월 최대 20만 원, 최장 24개월",
-    "period": { "type": "range", "start": "2026-03-30", "end": "2026-05-29", "label": "2026.03.30 ~ 2026.05.29 (접수 종료)" },
+    "period": {
+      "type": "range",
+      "start": "2026-03-30",
+      "end": "2026-05-29",
+      "label": "2026.03.30 ~ 2026.05.29 (접수 종료)"
+    },
     "verifiedAt": "2026-12-06",
     "officialUrl": "https://blog.bokjiro.go.kr/m/1828",
     "applyUrl": "https://www.bokjiro.go.kr/",
-    "documents": ["임대차계약서", "최근 월세 이체 증빙", "가족관계증명서", "소득·재산 신고 관련 서류"],
-    "rules": [
-      { "field": "age", "op": "between", "value": [19, 34], "label": "만 19~34세" },
-      { "field": "housing", "op": "eq", "value": "separateRent", "label": "부모와 별도 월세 거주" },
-      { "field": "ownsHome", "op": "eq", "value": false, "label": "무주택 청년" }
+    "documents": [
+      "임대차계약서",
+      "최근 월세 이체 증빙",
+      "가족관계증명서",
+      "소득·재산 신고 관련 서류"
     ],
-    "manualChecks": ["원가구·청년가구 소득과 재산 기준은 복지로 모의계산 또는 담당기관 확인이 필요합니다."],
-    "sourceNote": "2026년 신규 신청 접수는 종료되었습니다. 다음 공고가 게시되면 기준을 다시 확인해야 합니다."
+    "rules": [
+      {
+        "field": "age",
+        "op": "between",
+        "value": [
+          19,
+          34
+        ],
+        "label": "만 19~34세"
+      },
+      {
+        "field": "housing",
+        "op": "eq",
+        "value": "separateRent",
+        "label": "부모와 별도 월세 거주"
+      },
+      {
+        "field": "ownsHome",
+        "op": "eq",
+        "value": false,
+        "label": "무주택 청년"
+      }
+    ],
+    "manualChecks": [
+      "원가구·청년가구 소득과 재산 기준은 복지로 모의계산 또는 담당기관 확인이 필요합니다."
+    ],
+    "sourceNote": "2026년 신규 신청 접수는 종료되었습니다. 다음 공고가 게시되면 기준을 다시 확인해야 합니다.",
+    "regions": [
+      "national"
+    ],
+    "guide": {
+      "aliases": [
+        "자취",
+        "월세",
+        "주거",
+        "원룸"
+      ],
+      "steps": "해당 모집은 종료됐어요. 다음 모집 공고를 확인하세요."
+    }
+  },
+  {
+    "id": "apple-education",
+    "name": "Apple 교육 할인 스토어",
+    "provider": "Apple 대한민국",
+    "category": "교육 할인",
+    "summary": "대학생과 입학 예정자 등이 대상 제품을 교육용 가격으로 구매할 수 있어요.",
+    "benefit": "할인 대상 제품과 가격은 교육 스토어에서 확인",
+    "period": {
+      "type": "always",
+      "label": "상시 안내"
+    },
+    "verifiedAt": "2026-12-13",
+    "officialUrl": "https://www.apple.com/kr-edu/shop/help/payments",
+    "applyUrl": "https://www.apple.com/kr-edu/store",
+    "documents": [
+      "UNiDAYS를 통한 학생 자격 인증"
+    ],
+    "rules": [
+      {
+        "field": "studentStatus",
+        "op": "oneOf",
+        "value": [
+          "enrolled",
+          "new"
+        ],
+        "label": "학생 본인 기준 대학 재학 또는 입학 예정"
+      }
+    ],
+    "manualChecks": [
+      "국내 거주 여부와 학생 인증, 제품별 구매 한도를 확인하세요."
+    ],
+    "sourceNote": "국내 거주 여부와 학생 인증, 제품별 구매 한도를 확인하세요.",
+    "regions": [
+      "national"
+    ],
+    "guide": {
+      "steps": "교육 할인 스토어 → UNiDAYS 학생 인증 → 제품별 교육 가격 확인",
+      "aliases": [
+        "애플",
+        "맥북",
+        "아이패드",
+        "태블릿",
+        "전자기기",
+        "노트북",
+        "교육할인",
+        "디지털",
+        "컴퓨터구매"
+      ]
+    }
+  },
+  {
+    "id": "ku-office",
+    "name": "고려대학교 Office 365 계정",
+    "provider": "고려대학교 디지털정보처",
+    "category": "교내 IT",
+    "summary": "고려대학교 포털에서 학교용 Office 365 계정을 신청할 수 있어요.",
+    "benefit": "학교 계정으로 이용 가능한 서비스 확인",
+    "period": {
+      "type": "always",
+      "label": "상시 안내"
+    },
+    "verifiedAt": "2026-12-13",
+    "officialUrl": "https://ic.korea.ac.kr/ic/about/account.do",
+    "applyUrl": "https://portal.korea.ac.kr/",
+    "documents": [
+      "고려대학교 포털 계정"
+    ],
+    "rules": [],
+    "manualChecks": [
+      "계정 생성 가능 여부와 제공 범위는 학교 포털에서 확인하세요."
+    ],
+    "sourceNote": "계정 생성 가능 여부와 제공 범위는 학교 포털에서 확인하세요.",
+    "regions": [
+      "national"
+    ],
+    "guide": {
+      "steps": "고려대 포털 로그인 → Office365 메뉴 → 계정 생성",
+      "aliases": [
+        "오피스",
+        "office",
+        "소프트웨어",
+        "교내it",
+        "학교혜택",
+        "교내혜택",
+        "학교계정",
+        "학교지원"
+      ]
+    }
+  },
+  {
+    "id": "seoul-climate",
+    "name": "서울 기후동행패스",
+    "provider": "서울특별시",
+    "category": "교통",
+    "summary": "서울시민을 위한 모두의카드 기반 대중교통비 지원 제도예요.",
+    "benefit": "청년 할인 연령을 만 39세까지 확대",
+    "period": {
+      "type": "always",
+      "label": "상시 안내"
+    },
+    "verifiedAt": "2026-12-13",
+    "officialUrl": "https://news.seoul.go.kr/traffic/archives/518138",
+    "applyUrl": "https://news.seoul.go.kr/traffic/archives/518138",
+    "documents": [
+      "주민등록 주소지 확인"
+    ],
+    "rules": [
+      {
+        "field": "age",
+        "op": "gte",
+        "value": 19,
+        "label": "만 19세 이상"
+      }
+    ],
+    "manualChecks": [
+      "서울시 주민등록과 카드별 발급 요건을 확인하세요."
+    ],
+    "sourceNote": "서울시 주민등록과 카드별 발급 요건을 확인하세요.",
+    "regions": [
+      "seoul"
+    ],
+    "guide": {
+      "steps": "서울시 안내에서 모두의카드 발급 방법 확인 → 카드 발급 절차 진행",
+      "aliases": [
+        "기후동행",
+        "모두의카드",
+        "교통",
+        "교통비",
+        "통학",
+        "버스",
+        "지하철",
+        "대중교통"
+      ]
+    }
+  },
+  {
+    "id": "sejong-books",
+    "name": "세종책문화센터 회원증",
+    "provider": "세종특별자치시",
+    "category": "도서 대출",
+    "summary": "세종에 거주하거나 세종 소재 학교에 다니는 학생 등이 회원증을 발급받아 책을 빌릴 수 있어요.",
+    "benefit": "센터 도서 대출 이용",
+    "period": {
+      "type": "always",
+      "label": "상시 안내"
+    },
+    "verifiedAt": "2026-12-13",
+    "officialUrl": "https://www2.sejong.go.kr/sbcc/main/contents.do?idx=4311",
+    "applyUrl": "https://www2.sejong.go.kr/sbcc/main/contents.do?idx=4311",
+    "documents": [
+      "학생증 등 본인 확인 신분증"
+    ],
+    "rules": [],
+    "manualChecks": [
+      "세종 소재 학교 재학 또는 거주·재직 등 회원 자격과 구비서류를 확인하세요."
+    ],
+    "sourceNote": "세종 소재 학교 재학 또는 거주·재직 등 회원 자격과 구비서류를 확인하세요.",
+    "regions": [
+      "sejong"
+    ],
+    "guide": {
+      "steps": "홈페이지 회원가입 → 구비서류 지참 → 세종책문화센터 방문",
+      "aliases": [
+        "책값",
+        "도서",
+        "도서관",
+        "책대여",
+        "독서",
+        "책문화센터"
+      ]
+    }
   }
 ]

@@ -18,7 +18,8 @@ const conversationPayload = {
   state: { profile: {}, query: "", sort: "recommended", filters: {} },
   question: null,
   catalog: [],
-  schema: { type: "object", properties: { action: { type: "string" } } },
+  schema: { type: "object", properties: { action: { type: "string" }, reply: { type: "string", maxLength: 240 } },
+    required: ["action", "reply"] },
 };
 
 const suggestionPayload = {
@@ -61,12 +62,13 @@ const typedIntentSchema = {
   },
   properties: {
     action: { type: "string", enum: ["recommend", "help"] },
+    reply: { type: "string", maxLength: 240 },
     profile: { anyOf: [{ $ref: "#/$defs/DraftProfile" }, { type: "null" }] },
     quotes: { type: "object", maxProperties: 8, additionalProperties: { type: "string" } },
     filters: { anyOf: [{ $ref: "#/$defs/ResultFilters" }, { type: "null" }] },
     query: { anyOf: [{ type: "string", maxLength: 300 }, { type: "null" }] },
   },
-  required: ["action"],
+  required: ["action", "reply"],
 };
 
 test("selects Gemini by default and rejects unknown providers", () => {
@@ -85,6 +87,8 @@ test("builds stateless Gemini requests for the three existing Lambda tasks", () 
   assert.equal(interpret.store, false);
   assert.equal(interpret.tools.length, 1);
   assert.equal(interpret.tools[0].name, "interpret_turn");
+  assert.equal(interpret.tools[0].parameters.properties.reply.type, "string");
+  assert.ok(interpret.tools[0].parameters.required.includes("reply"));
   assert.deepEqual(interpret.generation_config.tool_choice, {
     allowed_tools: { mode: "any", tools: ["interpret_turn"] },
   });
@@ -107,16 +111,16 @@ test("flattens the API intent schema for Gemini and restores server-native value
   const schema = buildGeminiIntentSchema(typedIntentSchema);
   const serialized = JSON.stringify(schema);
   assert.doesNotMatch(serialized, /\$ref|\$defs|anyOf|additionalProperties/);
-  assert.deepEqual(schema.required, ["action"]);
+  assert.deepEqual(schema.required, ["action", "reply"]);
   assert.deepEqual(schema.properties.profile.properties.studentStatus.enum, ["enrolled", "new"]);
   assert.deepEqual(schema.properties.profile.properties.ownsHome.enum, ["true", "false", "unknown"]);
   assert.match(schema.properties.profile.properties.age.description, /14~100/);
-  assert.deepEqual(Object.keys(schema.properties.quotes.properties), ["age", "incomeBracket", "ownsHome", "studentStatus"]);
+  assert.deepEqual(Object.keys(schema.properties.quotes.properties), ["age", "incomeBracket", "ownsHome", "studentStatus", "majorId", "majorTrack", "additionalMajor", "yearLevel"]);
 
   const response = normalizeGeminiResponse({
     status: "requires_action",
     steps: [{ type: "function_call", name: "interpret_turn", arguments: {
-      action: "recommend",
+      action: "recommend", reply: "조건을 확인하고 혜택을 찾아볼게요.",
       profile: { age: "23", incomeBracket: "4", ownsHome: "false", studentStatus: "enrolled" },
       quotes: { age: "만 23세", incomeBracket: "4구간", ownsHome: "자가가 아니에요" },
     } }],
@@ -124,6 +128,7 @@ test("flattens the API intent schema for Gemini and restores server-native value
   assert.deepEqual(response.output.message.content[0].toolUse.input.profile, {
     age: 23, incomeBracket: 4, ownsHome: false, studentStatus: "enrolled",
   });
+  assert.equal(response.output.message.content[0].toolUse.input.reply, "조건을 확인하고 혜택을 찾아볼게요.");
 });
 
 test("normalizes Gemini steps into the existing validated response contract", () => {
@@ -131,12 +136,12 @@ test("normalizes Gemini steps into the existing validated response contract", ()
     status: "requires_action",
     steps: [
       { type: "thought", summary: "ignored" },
-      { type: "function_call", name: "interpret_turn", arguments: { action: "help" } },
+      { type: "function_call", name: "interpret_turn", arguments: { action: "help", reply: "사용법을 안내해 드릴게요." } },
     ],
   });
   assert.equal(toolResponse.stopReason, "tool_use");
   assert.deepEqual(toolResponse.output.message.content, [
-    { toolUse: { name: "interpret_turn", input: { action: "help" } } },
+    { toolUse: { name: "interpret_turn", input: { action: "help", reply: "사용법을 안내해 드릴게요." } } },
   ]);
 
   const textResponse = normalizeGeminiResponse({
@@ -214,4 +219,69 @@ test("missing Gemini credentials or provider failure does not trigger Bedrock fa
     /Gemini request failed/,
   );
   assert.equal(bedrockCalls, 0);
+});
+
+test("compose_answer uses the selected provider and returns structured paragraphs", async () => {
+  const payload = {context:{request:"지금 가능해?", history:[{user:"근로",assistant:"국가근로"}], records:[]}};
+  const output = {paragraphs:[{text:"어떤 공고인가요?",sourceIds:[]}],suggestions:[]};
+  const text = JSON.stringify(output);
+  const result = await runTask("compose_answer",payload,{
+    env:{GEMINI_API_KEY:"test"},
+    fetchImpl: async (_,options)=>{
+      const body=JSON.parse(options.body);
+      assert.equal(body.store,false);
+      assert.deepEqual(JSON.parse(body.input),payload.context);
+      assert.ok(body.response_format.schema.properties.paragraphs);
+      return {ok:true,json:async()=>({status:"completed",steps:[{type:"model_output",content:[{type:"text",text}]}]})};
+    }
+  });
+  assert.deepEqual(result,output);
+  const other=await runTask("compose_answer",payload,{
+    env:{AI_PROVIDER:"bedrock",BEDROCK_MODEL_ID:"mock",AWS_REGION:"us-east-1"},
+    bedrockInvoker:async ({request})=>{
+      assert.deepEqual(JSON.parse(request.messages[0].content[0].text),payload.context);
+      return {output:{message:{content:[{text}]}}};
+    }
+  });
+  assert.deepEqual(other,output);
+});
+
+test("Gemini retries temporary unavailability once within the same deadline", async () => {
+  const signals = [];
+  const options = {
+    env: { AI_PROVIDER: "gemini", GEMINI_API_KEY: "test-key" },
+    fetchImpl: async (_, {signal}) => {
+      signals.push(signal);
+      return signals.length === 1
+        ? new Response(null, {status:503, headers:{"Retry-After":"0"}})
+        : Response.json({status:"completed",steps:[]});
+    }
+  };
+  await invokeSelectedProvider("interpret", conversationPayload, options);
+  assert.equal(signals.length, 2);
+  assert.equal(signals[0], signals[1]);
+  for (const status of [401,429,503]) {
+    let calls = 0;
+    await assert.rejects(invokeSelectedProvider("interpret", conversationPayload, {
+      ...options, fetchImpl: async () => {
+        calls++;
+        return new Response(null, {status,headers:{"Retry-After":"60"}});
+      }
+    }), /Gemini request failed/);
+    assert.equal(calls,1);
+  }
+});
+
+test("two transient failures share one budget and can recover", async () => {
+  const signals=[];
+  await invokeSelectedProvider("interpret",conversationPayload,{
+    env:{AI_PROVIDER:"gemini",GEMINI_API_KEY:"test-key"},
+    fetchImpl:async (_,options)=>{
+      signals.push(options.signal);
+      return signals.length<3 ? new Response(null,{status:503,headers:{"Retry-After":"0"}})
+        : Response.json({status:"completed",steps:[]});
+    }
+  });
+  assert.equal(signals.length,3);
+  assert.equal(new Set(signals).size,1);
 });

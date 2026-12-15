@@ -1,8 +1,8 @@
 {
   "fileKey": "0Rn727TJHKxcOMELICz9gQ",
-  "exportedAt": "2026-12-08",
-  "sourceCommit": "429c72c",
-  "scope": "39 exported references; inventory includes all 69 frames",
+  "exportedAt": "2026-12-13",
+  "sourceCommit": "7c7b19d",
+  "scope": "54 exported screenshots; inventory includes all 75 frames across 7 pages",
   "inventory": [
     {
       "key": "account",
@@ -167,19 +167,19 @@
       "implementationStatus": "reference-with-guest-header-override"
     },
     {
-      "key": "conversation",
+      "key": "recommendation-panel",
       "width": 390,
       "nodeId": "106:45",
       "implementationStatus": "reference-with-guest-header-override"
     },
     {
-      "key": "conversation",
+      "key": "recommendation-panel",
       "width": 768,
       "nodeId": "107:467",
       "implementationStatus": "reference-with-guest-header-override"
     },
     {
-      "key": "conversation",
+      "key": "recommendation-panel",
       "width": 1440,
       "nodeId": "107:1111",
       "implementationStatus": "reference-with-guest-header-override"
@@ -383,19 +383,19 @@
       "implementationStatus": "reference-with-guest-header-override"
     },
     {
-      "key": "question-examples",
+      "key": "condition-question",
       "width": 390,
       "nodeId": "174:273",
       "implementationStatus": "reference-with-guest-header-override"
     },
     {
-      "key": "question-examples",
+      "key": "condition-question",
       "width": 768,
       "nodeId": "174:722",
       "implementationStatus": "reference-with-guest-header-override"
     },
     {
-      "key": "question-examples",
+      "key": "condition-question",
       "width": 1440,
       "nodeId": "174:1192",
       "implementationStatus": "reference-with-guest-header-override"
@@ -417,6 +417,42 @@
       "width": 1440,
       "nodeId": "174:1306",
       "implementationStatus": "reference-with-guest-header-override"
+    },
+    {
+      "key": "onboarding-basic",
+      "width": 390,
+      "nodeId": "204:205",
+      "implementationStatus": "implemented-local"
+    },
+    {
+      "key": "onboarding-interest",
+      "width": 390,
+      "nodeId": "204:208",
+      "implementationStatus": "implemented-local"
+    },
+    {
+      "key": "onboarding-basic",
+      "width": 768,
+      "nodeId": "207:208",
+      "implementationStatus": "implemented-local"
+    },
+    {
+      "key": "onboarding-interest",
+      "width": 768,
+      "nodeId": "207:264",
+      "implementationStatus": "implemented-local"
+    },
+    {
+      "key": "onboarding-basic",
+      "width": 1440,
+      "nodeId": "207:528",
+      "implementationStatus": "implemented-local"
+    },
+    {
+      "key": "onboarding-interest",
+      "width": 1440,
+      "nodeId": "207:584",
+      "implementationStatus": "implemented-local"
     }
   ],
   "images": [
@@ -849,10 +885,199 @@
       "sourceHeight": 2384,
       "bytes": 173449,
       "sha256": "f5af2654a8581153f840b7fcc3e03c56a5edbb0658e54dc3125f52623003d344"
+    },
+    {
+      "key": "onboarding-basic",
+      "nodeId": "204:205",
+      "file": "images/390/onboarding-basic.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 43641,
+      "sha256": "7c33177ef52f4c1397b0da2cff3e3c193ff245d08e7e563109d368a6c4ce6dcf",
+      "exportedAt": "2026-12-13"
+    },
+    {
+      "key": "onboarding-conditions",
+      "nodeId": "204:208",
+      "file": "images/390/onboarding-conditions.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 32060,
+      "sha256": "bd2577d3143ba4bdabf1d04d6023c6ef506a85ec72a2e7b639273d42c5e3abd7",
+      "exportedAt": "2026-12-13"
+    },
+    {
+      "key": "onboarding-basic",
+      "nodeId": "207:208",
+      "file": "images/768/onboarding-basic.png",
+      "width": 768,
+      "height": 1024,
+      "sourceWidth": 768,
+      "sourceHeight": 1024,
+      "bytes": 49257,
+      "sha256": "d08da6f183841f31b59ce60c151e43b2b57a2bf1a411c7dc5dff6bd71569012b",
+      "exportedAt": "2026-12-13"
+    },
+    {
+      "key": "onboarding-conditions",
+      "nodeId": "207:264",
+      "file": "images/768/onboarding-conditions.png",
+      "width": 768,
+      "height": 1024,
+      "sourceWidth": 768,
+      "sourceHeight": 1024,
+      "bytes": 36268,
+      "sha256": "92b1a6503363a70bad723d3d40fc9a6e1c372ef69e750c081201356fb769459a",
+      "exportedAt": "2026-12-13"
+    },
+    {
+      "key": "onboarding-basic",
+      "nodeId": "207:528",
+      "file": "images/1440/onboarding-basic.png",
+      "width": 1440,
+      "height": 940,
+      "sourceWidth": 1440,
+      "sourceHeight": 940,
+      "bytes": 52889,
+      "sha256": "4e47920fbe7169968dda1d5dfa5a0ca0e0d01040db7cb3dd204c907c8d2f3326",
+      "exportedAt": "2026-12-13"
+    },
+    {
+      "key": "onboarding-conditions",
+      "nodeId": "207:584",
+      "file": "images/1440/onboarding-conditions.png",
+      "width": 1440,
+      "height": 940,
+      "sourceWidth": 1440,
+      "sourceHeight": 940,
+      "bytes": 39473,
+      "sha256": "11f917e57e2019b534095b8852e3f16da121159612a3a8ea3d7472296fdf7d54",
+      "exportedAt": "2026-12-13"
+    },
+    {
+      "key": "onboarding-interest",
+      "nodeId": "204:208",
+      "file": "images/figma/onboarding-interest-390.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 40034,
+      "sha256": "f9aedc681856454867329da4ad6eaa9b8c9f34b68cf0686345938e4833eb6aab",
+      "exportedAt": "2026-12-13",
+      "source": "Figma ONB-05 design"
+    },
+    {
+      "key": "onboarding-interest",
+      "nodeId": "207:264",
+      "file": "images/figma/onboarding-interest-768.png",
+      "width": 768,
+      "height": 1024,
+      "sourceWidth": 768,
+      "sourceHeight": 1024,
+      "bytes": 49640,
+      "sha256": "0aa88142a79a3955d87d94f6f13de18b57fff3fab4078e818847b7fece605ca6",
+      "exportedAt": "2026-12-13",
+      "source": "Figma ONB-05 design"
+    },
+    {
+      "key": "onboarding-interest",
+      "nodeId": "207:584",
+      "file": "images/figma/onboarding-interest-1440.png",
+      "width": 1440,
+      "height": 940,
+      "sourceWidth": 1440,
+      "sourceHeight": 940,
+      "bytes": 81420,
+      "sha256": "4b910baf9013ee745be1cc260fa930c36c447cb201fa4349a4a205d8af0a24a7",
+      "exportedAt": "2026-12-13",
+      "source": "Figma ONB-05 design"
+    },
+    {
+      "key": "condition-question",
+      "nodeId": "174:273",
+      "file": "images/figma/condition-question-390.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 29870,
+      "sha256": "f03e32f9df388aa8b3d5a8a0a46428f19d5542f351cd985d6cac79715dfe1c93",
+      "exportedAt": "2026-12-13",
+      "source": "Figma ONB-05 design"
+    },
+    {
+      "key": "condition-question",
+      "nodeId": "174:722",
+      "file": "images/figma/condition-question-768.png",
+      "width": 768,
+      "height": 1024,
+      "sourceWidth": 768,
+      "sourceHeight": 1024,
+      "bytes": 37464,
+      "sha256": "f2cf5ef107040ce31580bf9f0427012003afc922801ba7ee88ae77ceef7b6aa2",
+      "exportedAt": "2026-12-13",
+      "source": "Figma ONB-05 design"
+    },
+    {
+      "key": "condition-question",
+      "nodeId": "174:1192",
+      "file": "images/figma/condition-question-1440.png",
+      "width": 1440,
+      "height": 1000,
+      "sourceWidth": 1440,
+      "sourceHeight": 1000,
+      "bytes": 66273,
+      "sha256": "0bc91281dac273fb305fd08e0dfab399ab5861b48c6b967d3d944e6218cf0ed6",
+      "exportedAt": "2026-12-13",
+      "source": "Figma ONB-05 design"
+    },
+    {
+      "key": "recommendation-panel",
+      "nodeId": "106:45",
+      "file": "images/figma/recommendation-rail-390.png",
+      "width": 390,
+      "height": 844,
+      "sourceWidth": 390,
+      "sourceHeight": 844,
+      "bytes": 33890,
+      "sha256": "3b978df5c02eeaec11c085f92bb6f6de2c733ad7baf271d9503a0f6ce56103e7",
+      "exportedAt": "2026-12-13",
+      "source": "Figma ONB-05 design"
+    },
+    {
+      "key": "recommendation-panel",
+      "nodeId": "107:467",
+      "file": "images/figma/recommendation-rail-768.png",
+      "width": 768,
+      "height": 1024,
+      "sourceWidth": 768,
+      "sourceHeight": 1024,
+      "bytes": 39533,
+      "sha256": "6bd9bc8d4eb941f5d46264ed7bee35afaf4f0ae6c6df9540fbdf068981304ad3",
+      "exportedAt": "2026-12-13",
+      "source": "Figma ONB-05 design"
+    },
+    {
+      "key": "recommendation-panel",
+      "nodeId": "107:1111",
+      "file": "images/figma/recommendation-rail-1440.png",
+      "width": 1440,
+      "height": 940,
+      "sourceWidth": 1440,
+      "sourceHeight": 940,
+      "bytes": 92326,
+      "sha256": "4e16b9f1ea55be9d59c42ce6b578a1bf9d801e2d14a9eb0bba70d36e2f4e1acb",
+      "exportedAt": "2026-12-13",
+      "source": "Figma ONB-05 design"
     }
   ],
   "currentScope": {
-    "date": "2026-12-08",
+    "date": "2026-12-13",
     "mode": "guest-only",
     "excludedFrames": [
       "account",
@@ -860,8 +1085,81 @@
       "save-consent"
     ],
     "allFramesOverride": "Remove account entry at every viewport; no auth-expiry or save UI. Original Figma exports are historical references.",
-    "figmaUpdated": false,
-    "runtimeScreenshots": "images/hackathon/ (offline app verification, not Figma export)"
+    "figmaUpdated": true,
+    "runtimeScreenshots": "images/hackathon/: ONB-05 local Playwright captures at 390/768/1440px, prior screenshots retained as history; AWS not called",
+    "onboardingFrames": [
+      {
+        "key": "onboarding-basic",
+        "width": 390,
+        "nodeId": "204:205",
+        "file": "images/390/onboarding-basic.png"
+      },
+      {
+        "key": "onboarding-interest",
+        "width": 390,
+        "nodeId": "204:208",
+        "file": "images/figma/onboarding-interest-390.png"
+      },
+      {
+        "key": "onboarding-basic",
+        "width": 768,
+        "nodeId": "207:208",
+        "file": "images/768/onboarding-basic.png"
+      },
+      {
+        "key": "onboarding-interest",
+        "width": 768,
+        "nodeId": "207:264",
+        "file": "images/figma/onboarding-interest-768.png"
+      },
+      {
+        "key": "onboarding-basic",
+        "width": 1440,
+        "nodeId": "207:528",
+        "file": "images/1440/onboarding-basic.png"
+      },
+      {
+        "key": "onboarding-interest",
+        "width": 1440,
+        "nodeId": "207:584",
+        "file": "images/figma/onboarding-interest-1440.png"
+      }
+    ],
+    "figmaDesign": "ONB-05: conversational interest, single candidate-driven condition question, persistent responsive recommendation panel",
+    "conditionQuestionFrames": [
+      {
+        "width": 390,
+        "nodeId": "174:273",
+        "file": "images/figma/condition-question-390.png"
+      },
+      {
+        "width": 768,
+        "nodeId": "174:722",
+        "file": "images/figma/condition-question-768.png"
+      },
+      {
+        "width": 1440,
+        "nodeId": "174:1192",
+        "file": "images/figma/condition-question-1440.png"
+      }
+    ],
+    "recommendationFrames": [
+      {
+        "width": 390,
+        "nodeId": "106:45",
+        "file": "images/figma/recommendation-rail-390.png"
+      },
+      {
+        "width": 768,
+        "nodeId": "107:467",
+        "file": "images/figma/recommendation-rail-768.png"
+      },
+      {
+        "width": 1440,
+        "nodeId": "107:1111",
+        "file": "images/figma/recommendation-rail-1440.png"
+      }
+    ]
   },
   "runtimeEvidence": [
     {
@@ -895,6 +1193,255 @@
       "sha256": "6a8a5dd13bd9c712ff44b592011bab349fdbbc99d4b46bde46e5cac826b0cd1e",
       "bytes": 41436,
       "mode": "offline guest app"
+    },
+    {
+      "path": "images/hackathon/current-onboarding-basic-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "0ca32391d83d2c2d33bb3e361b50ec4755d77bf94c48a6e2b2d745d4504902e4",
+      "bytes": 59605,
+      "mode": "local UI with loopback API configured",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/current-onboarding-search-error-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "7f190eafd52bba67f6e2c4a2cfce48cdb9e7499a45646126b48d0a033746c330",
+      "bytes": 55324,
+      "mode": "local UI with simulated education HTTP 503",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/current-onboarding-conditions-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "3d5b6e09b44db81410a2773f422f466b8607af8a28d86b39586af44de45355ee",
+      "bytes": 57189,
+      "mode": "loopback FastAPI + local MySQL, onboarding requirements",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/current-onboarding-results-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "8d26adab11c71790e54c1a618de02e6655f239c5d1c5b5c6e139a7f1ca272635",
+      "bytes": 77729,
+      "mode": "loopback FastAPI + local MySQL, onboard action without model call",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/current-onboarding-basic-768.png",
+      "width": 768,
+      "height": 1024,
+      "sha256": "4a414d7abcd2458fa0b6df981bdc0db2df43d84c719100276e29a9ac060d367f",
+      "bytes": 65732,
+      "mode": "local UI with loopback API configured",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/current-onboarding-search-error-768.png",
+      "width": 768,
+      "height": 1024,
+      "sha256": "1717fd87c1112b753e1bc6ea4a23d52cd11bbbeeba23864366e5fa7ab826f24d",
+      "bytes": 83144,
+      "mode": "local UI with simulated education HTTP 503",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/current-onboarding-conditions-768.png",
+      "width": 768,
+      "height": 1024,
+      "sha256": "99a8c77ce5c7a0b43adb3ff8e1c051cd4b9c91a0a9827a05c5786598484cce6d",
+      "bytes": 63399,
+      "mode": "loopback FastAPI + local MySQL, onboarding requirements",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/current-onboarding-results-768.png",
+      "width": 768,
+      "height": 1024,
+      "sha256": "04bc0251ea6bd213f2b94f39e69f3e3e932f7e1f50e7fc3c428b2ecbec513799",
+      "bytes": 103268,
+      "mode": "loopback FastAPI + local MySQL, onboard action without model call",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/current-onboarding-basic-1440.png",
+      "width": 1440,
+      "height": 940,
+      "sha256": "368e0e688324425ec37965590686ba924cc7cfd8e76dfed03bcb013b4ae05e8d",
+      "bytes": 69882,
+      "mode": "local UI with loopback API configured",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/current-onboarding-search-error-1440.png",
+      "width": 1440,
+      "height": 940,
+      "sha256": "62c6b157b32bbebd0cf36bddc514aba71010c0c579feb1b43cd6455df3274733",
+      "bytes": 74342,
+      "mode": "local UI with simulated education HTTP 503",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/current-onboarding-conditions-1440.png",
+      "width": 1440,
+      "height": 940,
+      "sha256": "b220f5895e2e0ff6930ec11e522e31127990f2e1cfa8506f019b46091cbd88c3",
+      "bytes": 67861,
+      "mode": "loopback FastAPI + local MySQL, onboarding requirements",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/current-onboarding-results-1440.png",
+      "width": 1440,
+      "height": 940,
+      "sha256": "e29216b24885ca4d6f77edb200624465c45d42394caa8e367ced4977036fb25e",
+      "bytes": 101361,
+      "mode": "loopback FastAPI + local MySQL, onboard action without model call",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/onb05-basic-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "1c51bde840361779a135d21c40961842d17bd8b72ba5e8bf166e28d21a0c8754",
+      "bytes": 56654,
+      "mode": "loopback FastAPI + local MySQL + deterministic AI stub; external browser requests blocked; AWS SDK disabled",
+      "state": "basic-info",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/onb05-basic-768.png",
+      "width": 768,
+      "height": 1024,
+      "sha256": "d471fcb2a681453d771f0c20e9edcbb71a4d0e27c5f1e6a15dda54e56c2f36c4",
+      "bytes": 62750,
+      "mode": "loopback FastAPI + local MySQL + deterministic AI stub; external browser requests blocked; AWS SDK disabled",
+      "state": "basic-info",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/onb05-basic-1440.png",
+      "width": 1440,
+      "height": 940,
+      "sha256": "d22d2af2a623ce272e278474ac14c66453b8bef8227304d51523518795344720",
+      "bytes": 66675,
+      "mode": "loopback FastAPI + local MySQL + deterministic AI stub; external browser requests blocked; AWS SDK disabled",
+      "state": "basic-info",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/onb05-interest-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "f093b671967a19c98955bc3d6009c175769c5f6980642dccf35f57613c2335df",
+      "bytes": 55690,
+      "mode": "loopback FastAPI + local MySQL + deterministic AI stub; external browser requests blocked; AWS SDK disabled",
+      "state": "interest-question",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/onb05-condition-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "de3fcc3bedbf031ab6adcdd0566f7edcf4a7aa9786467cc2ca63dbf542e41932",
+      "bytes": 65293,
+      "mode": "loopback FastAPI + local MySQL + deterministic AI stub; external browser requests blocked; AWS SDK disabled",
+      "state": "single-condition-question",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/onb05-condition-768.png",
+      "width": 768,
+      "height": 1024,
+      "sha256": "5897505f1cb80d1344d45669016a6aea6786a78fb0fef60ae54983a20eebb95f",
+      "bytes": 59196,
+      "mode": "loopback FastAPI + local MySQL + deterministic AI stub; external browser requests blocked; AWS SDK disabled",
+      "state": "single-condition-question",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/onb05-condition-1440.png",
+      "width": 1440,
+      "height": 940,
+      "sha256": "737ceb8632523b77f01abea1832b54ecb8ba9c85e88e5852f813128fe086c9ed",
+      "bytes": 96842,
+      "mode": "loopback FastAPI + local MySQL + deterministic AI stub; external browser requests blocked; AWS SDK disabled",
+      "state": "single-condition-question",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/onb05-results-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "9cc97b98db31bf90c291819837dbdbce2ac0864c3191fe3592deec04371e5426",
+      "bytes": 79047,
+      "mode": "loopback FastAPI + local MySQL + deterministic AI stub; external browser requests blocked; AWS SDK disabled",
+      "state": "recommendation-bottom-sheet",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/onb05-results-768.png",
+      "width": 768,
+      "height": 1024,
+      "sha256": "7fd7211ca77b1b1a21107e80c6debb1edbd5db0034dc8321f763d0748754d3fd",
+      "bytes": 144789,
+      "mode": "loopback FastAPI + local MySQL + deterministic AI stub; external browser requests blocked; AWS SDK disabled",
+      "state": "recommendation-bottom-sheet",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/onb05-results-1440.png",
+      "width": 1440,
+      "height": 940,
+      "sha256": "09f43dc6aa586a6143f7e14b8aeb266152b4d4a34ca0c29818eafc42c0adf99d",
+      "bytes": 168246,
+      "mode": "loopback FastAPI + local MySQL + deterministic AI stub; external browser requests blocked; AWS SDK disabled",
+      "state": "recommendation-rail",
+      "capturedAt": "2026-12-13"
+    },
+    {
+      "path": "images/hackathon/chat07-condition-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "3614d0ee025270d00179bc5cb9cfcbb71d0e0a556209364422e33da740f179ad",
+      "bytes": 60586,
+      "mode": "CHAT-07 Chromium loopback MySQL + model double"
+    },
+    {
+      "path": "images/hackathon/chat07-condition-1366.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "c67596b4c20383c43250132b8ec686cf47b70013884f8511750928492e25bb01",
+      "bytes": 114896,
+      "mode": "CHAT-07 Chromium loopback MySQL + model double"
+    },
+    {
+      "path": "images/hackathon/chat07-compare-1440.png",
+      "width": 1440,
+      "height": 940,
+      "sha256": "37b05bf6e3660454b972a73fafadb3544780528bbebec0d6fbd895007d11f7bf",
+      "bytes": 182573,
+      "mode": "CHAT-07 Chromium loopback MySQL + model double"
+    },
+    {
+      "path": "images/hackathon/chat07-detail-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "a5dca0f140ebfa8f99621d901d21bd7586d963c491ce677df11c413fda21620f",
+      "bytes": 64956,
+      "mode": "CHAT-07 Chromium loopback MySQL + model double"
+    },
+    {
+      "path": "images/hackathon/chat07-detail-768.png",
+      "width": 768,
+      "height": 1024,
+      "sha256": "8ff79973447b51d11202581ca813c139ca47aa7e8797434e1419a300098d979c",
+      "bytes": 132900,
+      "mode": "CHAT-07 Chromium loopback MySQL + model double"
     }
-  ]
+  ],
+  "originalExportedAt": "2026-12-08"
 }

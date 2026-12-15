@@ -1,0 +1,21 @@
+[Unit]
+Description=Dondream public benefits
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ddcrawler
+WorkingDirectory=/opt/dondream
+EnvironmentFile=/etc/dondream/crawler.env
+Environment=PYTHONPATH=/opt/dondream/services/crawler/src
+TimeoutStartSec=90min
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ExecStart=/opt/dondream/.venv/bin/python -m dondream_crawler.imports gov24 --pages 1
+ExecStart=/opt/dondream/.venv/bin/python -m dondream_crawler.imports central --pages 1
+ExecStart=/opt/dondream/.venv/bin/python -m dondream_crawler.imports local --pages 1
+ExecStart=/opt/dondream/.venv/bin/python -m dondream_crawler.imports lh --pages 1
+ExecStart=/opt/dondream/.venv/bin/python -m dondream_crawler.imports youth --pages 1

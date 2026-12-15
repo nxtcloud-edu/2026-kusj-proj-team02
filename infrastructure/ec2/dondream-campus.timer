@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh campus announcements daily at 06 KST
+
+[Timer]
+OnCalendar=*-*-* 21:00:00 UTC
+
+[Install]
+WantedBy=timers.target
