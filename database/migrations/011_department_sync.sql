@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS department_sync (
+ board VARCHAR(30) PRIMARY KEY,
+ attempted DATETIME NOT NULL,
+ succeeded DATETIME,
+ status VARCHAR(30) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

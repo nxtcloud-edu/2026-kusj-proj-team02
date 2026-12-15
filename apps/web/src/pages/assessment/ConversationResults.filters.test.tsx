@@ -31,7 +31,7 @@ describe('추천 결과 정렬·필터', () => {
     renderResults({ ...response, filters: { category: '교통' }, sort: 'deadline' });
 
     expect(cards()).toHaveLength(1);
-    expect(screen.getByText('1개 / 전체 4개')).toBeInTheDocument();
+    expect(screen.getByText('1개 / 전체 6개')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '교통 ×' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '마감 임박순 ×' })).toBeInTheDocument();
   });
@@ -42,22 +42,22 @@ describe('추천 결과 정렬·필터', () => {
 
     apply(within(first), ['교통', '지원 가능', '진행', '국토교통부·한국교통안전공단', '마감 임박순']);
     expect(cards(within(first))).toHaveLength(1);
-    expect(within(first).getByText('1개 / 전체 4개')).toBeInTheDocument();
+    expect(within(first).getByText('1개 / 전체 6개')).toBeInTheDocument();
     expect(within(first).getByRole('button', { name: '교통 ×' })).toBeInTheDocument();
     expect(within(first).getByRole('button', { name: '지원 가능 ×' })).toBeInTheDocument();
     expect(within(first).getByRole('button', { name: '진행 ×' })).toBeInTheDocument();
     expect(within(first).getByRole('button', { name: '국토교통부·한국교통안전공단 ×' })).toBeInTheDocument();
     expect(within(first).getByRole('button', { name: '마감 임박순 ×' })).toBeInTheDocument();
-    expect(cards(within(second))).toHaveLength(4);
+    expect(cards(within(second))).toHaveLength(6);
 
     fireEvent.click(within(first).getByRole('button', { name: '전체 초기화' }));
-    expect(cards(within(first))).toHaveLength(4);
+    expect(cards(within(first))).toHaveLength(6);
     expect(within(first).queryByRole('button', { name: '교통 ×' })).not.toBeInTheDocument();
     expect(within(first).queryByRole('button', { name: '지원 가능 ×' })).not.toBeInTheDocument();
     expect(within(first).queryByRole('button', { name: '진행 ×' })).not.toBeInTheDocument();
     expect(within(first).queryByRole('button', { name: '국토교통부·한국교통안전공단 ×' })).not.toBeInTheDocument();
     expect(within(first).queryByRole('button', { name: '마감 임박순 ×' })).not.toBeInTheDocument();
-    expect(cards(within(second))).toHaveLength(4);
+    expect(cards(within(second))).toHaveLength(6);
   });
 
   test('필터 서랍은 계약의 세 정렬을 모두 제공한다', () => {

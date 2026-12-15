@@ -1,0 +1,641 @@
+{
+  "majors": [
+    {
+      "id": "U04070100054",
+      "name": "지능형반도체공학과",
+      "sites": [
+        "AISEMI"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "U05020100569",
+      "name": "첨단융합신약학과",
+      "sites": [
+        "dcps"
+      ],
+      "college": "약학대학"
+    },
+    {
+      "id": "U04080100292",
+      "name": "컴퓨터융합소프트웨어학과",
+      "sites": [
+        "software"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "U02030600062",
+      "name": "통일외교안보전공",
+      "sites": [
+        "kuds"
+      ],
+      "college": "공공정책대학",
+      "parent": "공공사회·통일외교학부"
+    },
+    {
+      "id": "U02010101008",
+      "name": "표준·지식학과",
+      "sites": [
+        "sti"
+      ],
+      "college": "글로벌비즈니스대학"
+    },
+    {
+      "id": "U01020600140",
+      "name": "한국학전공",
+      "sites": [
+        "koreanstudies"
+      ],
+      "college": "글로벌비즈니스대학",
+      "parent": "글로벌학부"
+    },
+    {
+      "id": "U05020600070",
+      "name": "환경시스템공학과",
+      "sites": [
+        "env"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "U05040200088",
+      "name": "빅데이터사이언스학부",
+      "sites": [
+        "bigdatascience"
+      ],
+      "college": "공공정책대학"
+    },
+    {
+      "id": "U05020100036",
+      "name": "생명정보공학과",
+      "sites": [
+        "biotechnology"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "U04020200061",
+      "name": "스마트도시학부",
+      "sites": [
+        "smartcity"
+      ]
+    },
+    {
+      "id": "U07030200062",
+      "name": "스포츠과학전공",
+      "sites": [
+        "sfa"
+      ],
+      "college": "문화스포츠대학",
+      "parent": "국제스포츠학부"
+    },
+    {
+      "id": "U07030200372",
+      "name": "스포츠비즈니스전공",
+      "sites": [
+        "sfa"
+      ],
+      "college": "문화스포츠대학",
+      "parent": "국제스포츠학부"
+    },
+    {
+      "id": "U05030200028",
+      "name": "식품생명공학과",
+      "sites": [
+        "kfbt"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "U04070300025",
+      "name": "신소재화학과",
+      "sites": [
+        "amchem"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "U06030100004",
+      "name": "약학과",
+      "sites": [
+        "pharm"
+      ],
+      "college": "약학대학"
+    },
+    {
+      "id": "U01010600138",
+      "name": "영미학전공",
+      "sites": [
+        "ell"
+      ],
+      "college": "글로벌비즈니스대학",
+      "parent": "글로벌학부"
+    },
+    {
+      "id": "U02010100830",
+      "name": "융합경영학부",
+      "sites": [
+        "ba",
+        "digb"
+      ],
+      "college": "글로벌비즈니스대학"
+    },
+    {
+      "id": "U05040100091",
+      "name": "응용수리과학부",
+      "sites": [
+        "imath"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "U04080300598",
+      "name": "인공지능사이버보안학과",
+      "sites": [
+        "secu"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "U04050300055",
+      "name": "전자·기계융합공학과",
+      "sites": [
+        "emse"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "U04080300347",
+      "name": "전자및정보공학과",
+      "sites": [
+        "kueie"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "U02030700268",
+      "name": "정부행정학부",
+      "sites": [
+        "spa"
+      ],
+      "college": "공공정책대학"
+    },
+    {
+      "id": "U01020600071",
+      "name": "중국학전공",
+      "sites": [
+        "gchina"
+      ],
+      "college": "글로벌비즈니스대학",
+      "parent": "글로벌학부"
+    },
+    {
+      "id": "U02010200110",
+      "name": "경제정책학전공",
+      "sites": [
+        "economics"
+      ],
+      "college": "공공정책대학",
+      "parent": "경제통계학부"
+    },
+    {
+      "id": "U02010200109",
+      "name": "경제통계학부",
+      "sites": [
+        "economics"
+      ],
+      "college": "공공정책대학"
+    },
+    {
+      "id": "U02030400024",
+      "name": "공공사회·통일외교학부",
+      "sites": [
+        "pubs",
+        "kuds"
+      ],
+      "college": "공공정책대학"
+    },
+    {
+      "id": "U02030400023",
+      "name": "공공사회학전공",
+      "sites": [
+        "pubs"
+      ],
+      "college": "공공정책대학",
+      "parent": "공공사회·통일외교학부"
+    },
+    {
+      "id": "U07030200336",
+      "name": "국제스포츠학부",
+      "sites": [
+        "sfa"
+      ],
+      "college": "문화스포츠대학"
+    },
+    {
+      "id": "U02010100832",
+      "name": "글로벌경영전공",
+      "sites": [
+        "ba"
+      ],
+      "college": "글로벌비즈니스대학",
+      "parent": "융합경영학부"
+    },
+    {
+      "id": "U02030200032",
+      "name": "글로벌학부",
+      "sites": [
+        "koreanstudies",
+        "gchina",
+        "ell"
+      ],
+      "college": "글로벌비즈니스대학"
+    },
+    {
+      "id": "U05040100092",
+      "name": "데이터계산과학전공",
+      "sites": [
+        "imath"
+      ],
+      "college": "과학기술대학",
+      "parent": "응용수리과학부"
+    },
+    {
+      "id": "U02010100831",
+      "name": "디지털경영전공",
+      "sites": [
+        "digb"
+      ],
+      "college": "글로벌비즈니스대학",
+      "parent": "융합경영학부"
+    },
+    {
+      "id": "U06040300100",
+      "name": "디지털헬스케어공학과",
+      "sites": [
+        "dhe"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "U01020200118",
+      "name": "문화유산융합학부",
+      "sites": [
+        "cuhc"
+      ],
+      "college": "문화스포츠대학"
+    },
+    {
+      "id": "U01020800208",
+      "name": "문화창의학부",
+      "sites": [
+        "cwms",
+        "culc"
+      ],
+      "college": "문화스포츠대학"
+    },
+    {
+      "id": "U01020200035",
+      "name": "문화콘텐츠전공",
+      "sites": [
+        "culc"
+      ],
+      "college": "문화스포츠대학",
+      "parent": "문화창의학부"
+    },
+    {
+      "id": "U01010200107",
+      "name": "미디어문예창작전공",
+      "sites": [
+        "cwms"
+      ],
+      "college": "문화스포츠대학",
+      "parent": "문화창의학부"
+    },
+    {
+      "id": "U04040300075",
+      "name": "미래모빌리티학과",
+      "sites": [
+        "dmse"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "반도체물리학부",
+      "name": "반도체물리학부",
+      "sites": [
+        "dsphy"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "자유공학부",
+      "name": "자유공학부",
+      "sites": [
+        "ids"
+      ],
+      "college": "과학기술대학"
+    },
+    {
+      "id": "컴퓨터소프트웨어학과",
+      "name": "컴퓨터소프트웨어학과",
+      "sites": [
+        "software"
+      ],
+      "college": "과학기술대학"
+    }
+  ],
+  "boards": {
+    "smartcity": {
+      "site": "smartcity",
+      "number": 517,
+      "label": "Notice"
+    },
+    "imath": {
+      "site": "imath",
+      "number": 105,
+      "label": "학과공지사항"
+    },
+    "secu": {
+      "site": "secu",
+      "number": 1010,
+      "label": "정보보호특성화대학공지사항"
+    },
+    "secu173": {
+      "site": "secu",
+      "number": 173,
+      "label": "학과공지사항"
+    },
+    "dsphy": {
+      "site": "dsphy",
+      "number": 108,
+      "label": "학과공지사항"
+    },
+    "amchem": {
+      "site": "amchem",
+      "number": 600,
+      "label": "학사공지"
+    },
+    "amchem606": {
+      "site": "amchem",
+      "number": 606,
+      "label": "구인및창의개발공고"
+    },
+    "software344": {
+      "site": "software",
+      "number": 344,
+      "label": "공지사항"
+    },
+    "software348": {
+      "site": "software",
+      "number": 348,
+      "label": "공지사항"
+    },
+    "software": {
+      "site": "software",
+      "number": 352,
+      "label": "학과공지"
+    },
+    "kueie": {
+      "site": "kueie",
+      "number": 114,
+      "label": "학과공지"
+    },
+    "kueie374": {
+      "site": "kueie",
+      "number": 374,
+      "label": "학부게시판"
+    },
+    "biotechnology": {
+      "site": "biotechnology",
+      "number": 116,
+      "label": "공지사항"
+    },
+    "kfbt": {
+      "site": "kfbt",
+      "number": 118,
+      "label": "공지사항"
+    },
+    "kfbt399": {
+      "site": "kfbt",
+      "number": 399,
+      "label": "공지사항"
+    },
+    "emse": {
+      "site": "emse",
+      "number": 408,
+      "label": "학과알림터"
+    },
+    "env": {
+      "site": "env",
+      "number": 414,
+      "label": "공지사항"
+    },
+    "ids": {
+      "site": "ids",
+      "number": 124,
+      "label": "학부공지"
+    },
+    "AISEMI": {
+      "site": "AISEMI",
+      "number": 425,
+      "label": "학부게시판"
+    },
+    "AISEMI1206": {
+      "site": "AISEMI",
+      "number": 1206,
+      "label": "비교과프로그램"
+    },
+    "dhe": {
+      "site": "dhe",
+      "number": 1047,
+      "label": "공지사항"
+    },
+    "pharm": {
+      "site": "pharm",
+      "number": 130,
+      "label": "학사공지사항"
+    },
+    "pharm430": {
+      "site": "pharm",
+      "number": 430,
+      "label": "일반공지사항"
+    },
+    "dcps": {
+      "site": "dcps",
+      "number": 1207,
+      "label": "융합전공공지사항"
+    },
+    "dcps1019": {
+      "site": "dcps",
+      "number": 1019,
+      "label": "공지사항"
+    },
+    "sfa": {
+      "site": "sfa",
+      "number": 163,
+      "label": "학부공지사항"
+    },
+    "cuhc": {
+      "site": "cuhc",
+      "number": 165,
+      "label": "학사공지"
+    },
+    "cuhc496": {
+      "site": "cuhc",
+      "number": 496,
+      "label": "학부공지"
+    },
+    "cuhc503": {
+      "site": "cuhc",
+      "number": 503,
+      "label": "공지사항"
+    },
+    "cwms": {
+      "site": "cwms",
+      "number": 167,
+      "label": "학과공지사항"
+    },
+    "culc": {
+      "site": "culc",
+      "number": 169,
+      "label": "학사공지"
+    },
+    "culc510": {
+      "site": "culc",
+      "number": 510,
+      "label": "학과공지"
+    },
+    "culc512": {
+      "site": "culc",
+      "number": 512,
+      "label": "공모전및대외활동공지"
+    },
+    "koreanstudies": {
+      "site": "koreanstudies",
+      "number": 134,
+      "label": "공지사항"
+    },
+    "koreanstudies445": {
+      "site": "koreanstudies",
+      "number": 445,
+      "label": "장학공지"
+    },
+    "gchina": {
+      "site": "gchina",
+      "number": 136,
+      "label": "학과공지"
+    },
+    "gchina447": {
+      "site": "gchina",
+      "number": 447,
+      "label": "교내공지"
+    },
+    "gchina448": {
+      "site": "gchina",
+      "number": 448,
+      "label": "중국관련공지(소식,취업,공모전)"
+    },
+    "ell": {
+      "site": "ell",
+      "number": 138,
+      "label": "공지사항"
+    },
+    "ba": {
+      "site": "ba",
+      "number": 140,
+      "label": "공지사항"
+    },
+    "ba456": {
+      "site": "ba",
+      "number": 456,
+      "label": "공지사항"
+    },
+    "digb": {
+      "site": "digb",
+      "number": 142,
+      "label": "학과공지"
+    },
+    "digb457": {
+      "site": "digb",
+      "number": 457,
+      "label": "교내외공지"
+    },
+    "digb618": {
+      "site": "digb",
+      "number": 618,
+      "label": "공지사항"
+    },
+    "sti": {
+      "site": "sti",
+      "number": 145,
+      "label": "학과공지"
+    },
+    "spa": {
+      "site": "spa",
+      "number": 149,
+      "label": "학과알림터"
+    },
+    "pubs": {
+      "site": "pubs",
+      "number": 470,
+      "label": "학과소식"
+    },
+    "pubs151": {
+      "site": "pubs",
+      "number": 151,
+      "label": "교내공지사항"
+    },
+    "pubs153": {
+      "site": "pubs",
+      "number": 153,
+      "label": "취ㆍ창업공지사항"
+    },
+    "kuds": {
+      "site": "kuds",
+      "number": 154,
+      "label": "학과공지"
+    },
+    "economics": {
+      "site": "economics",
+      "number": 158,
+      "label": "학사공지사항"
+    },
+    "bigdatascience": {
+      "site": "bigdatascience",
+      "number": 159,
+      "label": "학사공지"
+    },
+    "bigdatascience479": {
+      "site": "bigdatascience",
+      "number": 479,
+      "label": "학과공지"
+    },
+    "bigdatascience480": {
+      "site": "bigdatascience",
+      "number": 480,
+      "label": "장학공지"
+    },
+    "dmse1180": {
+      "site": "dmse",
+      "number": 1180,
+      "label": "공지"
+    },
+    "dmse1182": {
+      "site": "dmse",
+      "number": 1182,
+      "label": "미래모빌리티학과 공지"
+    },
+    "dmse1183": {
+      "site": "dmse",
+      "number": 1183,
+      "label": "공지"
+    },
+    "dmse1184": {
+      "site": "dmse",
+      "number": 1184,
+      "label": "공지"
+    }
+  }
+}

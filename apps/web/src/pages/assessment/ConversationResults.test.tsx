@@ -4,7 +4,7 @@ import contract from '../../../../../services/api/tests/fixtures/conversation-co
 import type { ConversationProfile, EligibilityStatus, EvaluatedBenefit, RecommendResponse } from '../../domain/types';
 import { ConversationResults } from './ConversationResults';
 
-// 계약 fixture의 최종 추천 응답(4건: 지원 가능 1, 확인 필요 2, 지원 어려움 1)을 그대로 사용한다.
+// 계약 fixture의 최종 추천 응답(6건: 지원 가능 1, 확인 필요 4, 지원 어려움 1)을 그대로 사용한다.
 const response = contract.turns[3].response as unknown as RecommendResponse;
 const profile: ConversationProfile = { age: 23, studentStatus: 'enrolled', citizenship: 'KR' };
 const label: Record<EligibilityStatus, string> = { eligible: '지원 가능', needs_review: '확인 필요', ineligible: '지원 어려움' };
@@ -29,7 +29,20 @@ describe('추천 결과 카드와 상세', () => {
     const names = screen.getAllByRole('button').filter(button => button.classList.contains('conversation-card'));
     expect(names).toHaveLength(response.results.length);
     response.results.forEach((item, index) => expect(names[index]).toBe(card(item)));
-    expect(screen.getByText('4개 / 전체 4개')).toBeInTheDocument();
+    expect(screen.getByText('6개 / 전체 6개')).toBeInTheDocument();
+    expect(screen.getByText('지원 가능 1 · 확인 필요 4 · 지원 어려움 1')).toBeInTheDocument();
+  });
+
+  test('각 카드에서 기관 확인일과 신청 상태에 맞는 공식 링크를 제공한다', () => {
+    renderResults();
+    const open = find('k-pass');
+    const openRow = card(open).closest('article')!;
+    expect(within(card(open)).getByText(`기관 확인일 ${open.verifiedAt}`)).toBeInTheDocument();
+    expect(within(openRow).getByRole('link', { name: '공식 신청 안내' })).toHaveAttribute('href', open.applyUrl);
+
+    const closed = find('youth-rent-2026');
+    const closedRow = card(closed).closest('article')!;
+    expect(within(closedRow).getByRole('link', { name: '기관 원문 보기' })).toHaveAttribute('href', closed.officialUrl);
   });
 
   test('카드 요약은 실제 탈락·확인 사유를 보여준다', () => {
@@ -50,7 +63,7 @@ describe('추천 결과 카드와 상세', () => {
     const detail = screen.getByRole('dialog', { name: '혜택 상세' });
     expect(within(detail).getByText(item.manualChecks[0])).toBeInTheDocument();
     item.documents.forEach(document => expect(within(detail).getByText(new RegExp(document.replace(/[()]/g, '\\$&')))).toBeInTheDocument());
-    expect(within(detail).getByRole('heading', { name: `추천 점수 ${item.recommendationScore}점` })).toBeInTheDocument();
+    expect(within(detail).getByText(`추천 점수 ${item.recommendationScore}점`)).toBeInTheDocument();
     expect(within(detail).getByText(/조건 충족: 25/)).toBeInTheDocument();
     expect(within(detail).getByText(`기관 정보 확인일 ${item.verifiedAt}`)).toBeInTheDocument();
     const official = within(detail).getByRole('link', { name: '기관 원문 보기' });
@@ -87,9 +100,9 @@ describe('추천 결과 카드와 상세', () => {
     const filter = screen.getByRole('dialog', { name: '이 답변의 필터·정렬' });
     fireEvent.click(within(filter).getByRole('button', { name: '교통' }));
     fireEvent.click(within(filter).getByRole('button', { name: '이 응답에 적용' }));
-    expect(within(first).getByText('1개 / 전체 4개')).toBeInTheDocument();
+    expect(within(first).getByText('1개 / 전체 6개')).toBeInTheDocument();
     expect(within(first).getByRole('button', { name: '교통 ×' })).toBeInTheDocument();
-    expect(within(second).getByText('4개 / 전체 4개')).toBeInTheDocument();
+    expect(within(second).getByText('6개 / 전체 6개')).toBeInTheDocument();
 
     // 마우스 클릭이 버튼에 포커스를 주지 않는 브라우저(Safari)와 같은 조건으로 연다.
     const target = card(find('national-work-study'), within(second));
@@ -98,7 +111,7 @@ describe('추천 결과 카드와 상세', () => {
     fireEvent.click(within(screen.getByRole('dialog', { name: '혜택 상세' })).getByRole('button', { name: '대화로 돌아가기' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(document.activeElement).toBe(target);
-    expect(within(first).getByText('1개 / 전체 4개')).toBeInTheDocument();
-    expect(within(second).getByText('4개 / 전체 4개')).toBeInTheDocument();
+    expect(within(first).getByText('1개 / 전체 6개')).toBeInTheDocument();
+    expect(within(second).getByText('6개 / 전체 6개')).toBeInTheDocument();
   });
 });

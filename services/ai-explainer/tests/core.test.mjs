@@ -15,6 +15,11 @@ test("payload rejects empty results", () => {
   assert.throws(() => validatePayload({ results: [] }), /1-10/);
 });
 
+test("prompt distinguishes an empty official search from a search outage", () => {
+  assert.match(buildPrompt({ ...payload, searchStatus: "empty" }), /공식 원문 검색 상태: 일치 근거 없음/);
+  assert.match(buildPrompt({ ...payload, searchStatus: "unavailable" }), /공식 원문 검색 상태: 검색 불가/);
+});
+
 test("extracts first text response", () => {
   assert.equal(extractText({ output: { message: { content: [{ text: " 설명 " }] } } }), "설명");
 });

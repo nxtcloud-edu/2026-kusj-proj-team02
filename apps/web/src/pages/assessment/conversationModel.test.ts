@@ -29,8 +29,9 @@ describe('대화 단계 계약', () => {
   test('명확히 탈락한 후보의 추가 질문을 생략한다', () => {
     expect(offlineStep({ age: 14, studentStatus: 'graduated', citizenship: 'other' }, today).stage).toBe('results');
   });
-  test('기본정보를 추측하지 않고 명시된 값만 받는다', () => {
+  test('기본정보를 추측하지 않고 명시된 값만 받으며 지역을 묻지 않는다', () => {
     expect(parseBasicAnswer('재학생 · 만 23세 · 대한민국 국적')).toEqual(basic);
+    expect(parseBasicAnswer('재학생 · 만 23세 · 대한민국 국적 · 서울 교통비')).toEqual(basic);
     expect(parseBasicAnswer('23세')).toBeNull();
     expect(parseBasicAnswer('재학생 만 101세 대한민국')).toBeNull();
   });

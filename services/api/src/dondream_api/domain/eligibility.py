@@ -5,7 +5,7 @@ UNKNOWN = (None, "", "unknown")
 
 
 def compare(actual: Any, rule: dict[str, Any]) -> bool | None:
-    if actual in UNKNOWN:
+    if actual in UNKNOWN or actual in ("가", "나", "다", "라", "마"):
         return None
     operation, expected = rule["op"], rule["value"]
     if operation == "eq":
@@ -33,7 +33,9 @@ def period_state(period: dict[str, Any], today: date | None = None) -> str:
 
 
 def evaluate(benefit: dict[str, Any], profile: dict[str, Any], today: date | None = None) -> dict[str, Any]:
-    checks = [{"label": rule["label"], "passed": compare(profile.get(rule["field"]), rule)} for rule in benefit["rules"]]
+    checks = [{"label": "새 학자금 지원구간 기준" if rule["field"] == "incomeBracket"
+               and profile.get("incomeBracket") in ("가", "나", "다", "라", "마") else rule["label"],
+               "passed": compare(profile.get(rule["field"]), rule)} for rule in benefit["rules"]]
     period = period_state(benefit["period"], today)
     failed = any(check["passed"] is False for check in checks)
     pending = not checks or any(check["passed"] is None for check in checks)

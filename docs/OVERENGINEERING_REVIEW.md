@@ -5,7 +5,7 @@
 | EC2 FastAPI·크롤러 | 유지 | 기존 서비스 한 대에서 실행 |
 | 기존 RDS MySQL 8.4.11 | 유지 | 제공된 실습 DB에 맞춤, 새 인스턴스 없음 |
 | JSON 임베딩·API 코사인 | 적용 | 의미 검색 유지, 추가 벡터 DB 없음 |
-| Lambda·Bedrock | 유지 | 기존 의도 해석·근거 설명 경계 |
+| AI Lambda·Gemini/Bedrock 선택 | 유지 | 단일 Lambda에서 공급자 하나만 호출하는 기존 의도 해석·근거 설명 경계 |
 | S3 소개·Amplify 수동 배포 | 사용 | 과목 소개 페이지와 허용된 기본 HTTPS 호스팅 |
 | API Gateway HTTP API | 사용 | ACM/ALB 없이 브라우저 HTTPS API 진입점 |
 | 로그인·회원 프로필 | 제외 | Cognito 권한 금지, 자체 인증 대체 구현도 하지 않음 |

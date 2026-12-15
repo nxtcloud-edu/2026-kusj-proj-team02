@@ -25,6 +25,11 @@ class RuleTests(unittest.TestCase):
     def test_fail(self):
         self.assertEqual(evaluate(BENEFIT, {"age": 18}, date(2026, 12, 6))["status"], "ineligible")
 
+    def test_empty_rules_require_manual_review(self):
+        result = evaluate({**BENEFIT, "rules": []}, {"age": 23}, date(2026, 12, 6))
+        self.assertEqual(result["status"], "needs_review")
+        self.assertEqual(result["reasons"], [{"tone": "pending", "text": "등록된 판정 기준 확인 필요"}])
+
     def test_server_matches_offline_parity_fixture(self):
         catalog = {benefit["id"]: benefit for benefit in json.loads(CATALOG_FIXTURE.read_text(encoding="utf-8"))}
         fixture = json.loads(PARITY_FIXTURE.read_text(encoding="utf-8"))

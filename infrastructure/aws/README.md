@@ -21,6 +21,21 @@ Restart=on-failure
 WantedBy=multi-user.target
 ```
 
-환경 파일은 `services/api/.env.example`을 참고하되 실제 비밀번호는 Git 밖에서 권한 600으로 관리한다. 앱 기동에 migration/seed를 결합하지 않는다. API Gateway HTTP API의 HTTP integration을 EC2 엔드포인트로 연결하고 API의 CORS에 HTTPS 프론트 origin을 지정한다. 게이트웨이는 통합 기본 timeout/페이로드 제한 안에서 검증한다. 외부 요청 제한을 위해 EC2 포트 노출과 게이트웨이 throttling을 실습 권한 내에서 설정한다. CORS는 인증이나 서버 접근 제한을 대신하지 않는다.
+같은 인스턴스에서 실행하는 공식 출처 크롤러의 oneshot unit 예시. systemd timer는 이 unit을 12시간마다 시작한다.
+
+```ini
+[Unit]
+Description=Dondream official-source crawler
+After=network-online.target
+[Service]
+Type=oneshot
+User=ec2-user
+WorkingDirectory=/opt/dondream
+Environment=PYTHONPATH=/opt/dondream/services/crawler/src
+EnvironmentFile=/etc/dondream/crawler.env
+ExecStart=/opt/dondream/.venv/bin/python -m dondream_crawler.main
+```
+
+API 환경 파일은 `services/api/.env.example`을 참고하고 crawler 환경 파일은 `docs/DEPLOYMENT.md`의 crawler 항목을 따른다. 실제 비밀번호는 Git 밖에서 권한 600으로 관리한다. 앱 기동에 migration/seed를 결합하지 않는다. API Gateway HTTP API의 HTTP integration을 EC2 엔드포인트로 연결하고 API의 CORS에 HTTPS 프론트 origin을 지정한다. 게이트웨이는 통합 기본 timeout/페이로드 제한 안에서 검증한다. 외부 요청 제한을 위해 EC2 포트 노출과 게이트웨이 throttling을 실습 권한 내에서 설정한다. CORS는 인증이나 서버 접근 제한을 대신하지 않는다.
 
 라이브 연결 정보·role 권한·DB 비밀번호는 아직 이 저장소에서 검증하지 않았다. 접근 거부를 우회하는 키·새 역할은 만들지 않는다.

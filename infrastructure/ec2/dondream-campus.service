@@ -1,0 +1,17 @@
+[Unit]
+Description=Dondream school notices
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ddcrawler
+WorkingDirectory=/opt/dondream
+EnvironmentFile=/etc/dondream/crawler.env
+Environment=PYTHONPATH=/opt/dondream/services/crawler/src
+ExecStart=/opt/dondream/.venv/bin/python -m dondream_crawler.campus --facts
+TimeoutStartSec=90min
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 const BENEFITS = JSON.parse(await readFile(new URL("../../apps/web/src/domain/benefits/catalog.json", import.meta.url), "utf8"));
 
-const required = ["id", "name", "provider", "summary", "verifiedAt", "officialUrl", "applyUrl", "rules"];
+const required = ["id", "name", "provider", "summary", "verifiedAt", "officialUrl", "applyUrl", "rules", "regions"];
 const ids = new Set();
 const errors = [];
 for (const benefit of BENEFITS) {
@@ -14,6 +14,10 @@ for (const benefit of BENEFITS) {
     catch { errors.push(`${benefit.id}: ${key} URL 형식 오류`); }
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(benefit.verifiedAt)) errors.push(`${benefit.id}: verifiedAt 형식 오류`);
+  if (!Array.isArray(benefit.regions) || !benefit.regions.length ||
+      benefit.regions.some((region) => !["national", "seoul", "sejong"].includes(region))) {
+    errors.push(`${benefit.id}: regions는 national/seoul/sejong 중 하나 이상이어야 함`);
+  }
 }
 if (errors.length) {
   console.error(errors.join("\n"));

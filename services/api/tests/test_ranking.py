@@ -54,9 +54,9 @@ class RankingTests(unittest.TestCase):
             clock.today.return_value = TODAY
             for mode in ("recommended", "verified", "deadline"):
                 response = post(sort=mode, filters=filters)
-                self.assertEqual((response["count"], response["totalCount"], response["filters"]), (1, 4, filters))
+                self.assertEqual((response["count"], response["totalCount"], response["filters"]), (1, 6, filters))
             self.assertEqual(post(filters={"category": "없음"})["count"], 0)
-            self.assertEqual(post(filters={})["count"], 4)
+            self.assertEqual(post(filters={})["count"], 6)
             self.assertEqual(client.post("/api/recommend", json={"profile": profile, "sort": "bad"}).status_code, 422)
             question = client.post("/api/recommend/step", json={
                 "profile": {k: BASE[k] for k in ("age", "citizenship", "studentStatus")}, "filters": filters})
@@ -85,7 +85,7 @@ class RankingTests(unittest.TestCase):
         self.embed.assert_not_called()
         self.search.side_effect = RuntimeError("unavailable")
         failure = service.recommend_benefits(BASE, "교통", TODAY)
-        self.assertEqual(failure["results"], baseline["results"])
+        self.assertEqual(failure["results"], [r for r in baseline["results"] if r["category"] == "교통"])
         self.assertEqual(failure["searchStatus"], "unavailable")
         self.search.side_effect = None
         self.search.return_value = []

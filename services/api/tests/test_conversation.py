@@ -1,5 +1,6 @@
 import json
 import unittest
+from copy import deepcopy
 from datetime import date
 from pathlib import Path
 from unittest.mock import patch
@@ -32,7 +33,7 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual(self.step(incomeBracket=4, gradeScore=88)["question"]["field"], "participatingRegion")
         done = self.step(incomeBracket=4, gradeScore=88, participatingRegion=True)
         self.assertEqual(done["stage"], "results")
-        self.assertEqual(len(done["results"]), 4)
+        self.assertEqual(len(done["results"]), 6)
         self.assertFalse(done["saved"])
 
     def test_recompute_and_skip(self):
@@ -42,6 +43,32 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual({b["status"] for b in done["results"]}, {"needs_review", "ineligible"})
         self.load.return_value = []
         self.assertEqual(self.step()["results"], [])
+
+    def test_region_scope_filters_recommendations_and_onboarding_questions(self):
+        national = deepcopy(self.catalog[0])
+        national["regions"] = ["national"]
+        seoul_only = deepcopy(self.catalog[0])
+        seoul_only["id"] = "seoul-income-support"
+        seoul_only["regions"] = ["seoul"]
+        seoul_only["rules"] = [{"field": "incomeBracket", "op": "lte", "value": 5, "label": "서울 거주"}]
+        sejong_only = deepcopy(self.catalog[0])
+        sejong_only["id"] = "sejong-income-support"
+        sejong_only["regions"] = ["sejong"]
+        sejong_only["rules"] = [{"field": "housing", "op": "eq", "value": "separateRent", "label": "세종 거주"}]
+        catalog = [national, seoul_only, sejong_only]
+
+        seoul = service.recommend_benefits(BASIC, "", TODAY, catalog=catalog, region_scope="seoul")
+        sejong = service.recommend_benefits(BASIC, "", TODAY, catalog=catalog, region_scope="sejong")
+        unknown = service.recommend_benefits(BASIC, "", TODAY, catalog=catalog, region_scope="national")
+        self.assertEqual({row["id"] for row in seoul["results"]}, {national["id"], seoul_only["id"]})
+        self.assertEqual({row["id"] for row in sejong["results"]}, {national["id"], sejong_only["id"]})
+        self.assertEqual({row["id"] for row in unknown["results"]}, {national["id"]})
+
+        seoul_questions = service.conversation_questions(BASIC, TODAY, catalog=catalog, region_scope="seoul")
+        sejong_questions = service.conversation_questions(BASIC, TODAY, catalog=catalog, region_scope="sejong")
+        self.assertEqual([(item["field"], item["benefitCount"]) for item in seoul_questions], [("incomeBracket", 2)])
+        self.assertEqual([(item["field"], item["benefitCount"]) for item in sejong_questions],
+                         [("incomeBracket", 1), ("housing", 1)])
 
     def test_http_missing_unknown_false_and_errors(self):
         clock = self.enterContext(patch.object(service, "date"))
@@ -58,6 +85,20 @@ class ConversationTests(unittest.TestCase):
             self.assertEqual(next(x for x in done["results"] if x["name"] == "K-패스")["status"], "ineligible")
             self.load.side_effect = RuntimeError("db down")
             self.assertEqual(post(BASIC).status_code, 503)
+
+    @patch("dondream_api.services.conversation.invoke_explainer", side_effect=lambda payload, **_: {
+        "paragraphs":[{"text":"어떤 혜택이 궁금하세요?", "sourceIds":[r["id"] for r in payload["context"]["records"]]}]})
+    def test_onboard_asks_for_interest_before_calculating_optional_conditions(self, _model):
+        with TestClient(create_app()) as client:
+            response = client.post("/api/chat", json={"action": "onboard", "state": {"profile": BASIC}})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["question"]["field"], "query")
+            self.assertFalse(response.json()["state"]["queryConfirmed"])
+            sejong = client.post("/api/chat", json={"action": "onboard", "state": {
+                "profile": BASIC, "query": "세종 청년 월세", "queryConfirmed": True,
+            }}).json()
+            self.assertEqual(sejong["state"]["regionScope"], "sejong")
+            self.assertNotIn("residenceRegion", sejong["state"]["profile"])
 
     def test_server_matches_offline_question_parity_fixture(self):
         fixture = json.loads(PARITY_FIXTURE.read_text(encoding="utf-8"))

@@ -34,8 +34,22 @@ class MySQLIntegrationTests(unittest.TestCase):
         fixture = Path(__file__).resolve().parents[3] / "apps/web/src/domain/benefits/catalog.json"
         expected = json.loads(fixture.read_text())
         self.assertEqual({row["id"]: row for row in benefits}, {row["id"]: row for row in expected})
-        self.assertEqual(len(benefits), 4)
+        self.assertEqual(len(benefits), 8)
         self.assertTrue(all(item["officialUrl"].startswith("https://") for item in benefits))
+
+    def test_long_korean_official_document_is_storable(self):
+        # 80 chunks of 900 chars can exceed TEXT's 65,535 bytes in UTF-8 Korean.
+        text = "가" * 62_000
+        with mysql.connection() as conn, conn.cursor() as cursor:
+            try:
+                cursor.execute("""INSERT INTO source_documents
+                    (id,benefit_id,source_url,title,content_hash,raw_text,http_status)
+                    SELECT %s,id,official_url,name,%s,%s,200 FROM benefit_programs WHERE slug='k-pass'""",
+                               (str(uuid4()), "long-" + str(uuid4())[:50], text))
+                cursor.execute("SELECT MAX(CHAR_LENGTH(raw_text)) AS n FROM source_documents")
+                self.assertEqual(cursor.fetchone()["n"], len(text))
+            finally:
+                conn.rollback()
 
     def test_invalid_catalog_updates_rejected(self):
         fields = {
@@ -69,6 +83,11 @@ class MySQLIntegrationTests(unittest.TestCase):
         orthogonal = [0.0, 1.0] + [0.0] * 1022
         with mysql.connection() as conn, conn.cursor() as cursor:
             try:
+                # Keep the synthetic timeline independent of current local imports.
+                # This transaction is rolled back in finally.
+                cursor.execute("""UPDATE source_documents sd JOIN benefit_programs bp ON sd.benefit_id=bp.id
+                               SET sd.fetched_at='2019-01-01' WHERE bp.slug IN
+                               ('k-pass','national-work-study','national-scholarship-1')""")
                 def add(slug, suffix, year, entries, url=None):
                     document_id = str(uuid4())
                     cursor.execute("""INSERT INTO source_documents
@@ -92,6 +111,36 @@ class MySQLIntegrationTests(unittest.TestCase):
                     self.assertTrue(all(h["score"] == 1 for h in hits))
                     with patch.object(get_settings(), "search_top_k", 1):
                         self.assertEqual(mysql.semantic_search(vector), hits[:1])
+            finally:
+                conn.rollback()
+
+    def test_official_context_uses_latest_source_matching_catalog_url(self):
+        with mysql.connection() as conn, conn.cursor() as cursor:
+            try:
+                cursor.execute("SELECT id, official_url FROM benefit_programs WHERE slug='k-pass'")
+                benefit = cursor.fetchone()
+                official_url = benefit["official_url"]
+
+                def add_document(source_url, fetched_at, suffix, contents):
+                    document_id = str(uuid4())
+                    cursor.execute("""INSERT INTO source_documents
+                        (id,benefit_id,source_url,title,content_hash,raw_text,fetched_at,http_status)
+                        VALUES(%s,%s,%s,%s,%s,%s,%s,200)""",
+                        (document_id, benefit["id"], source_url, suffix, uuid4().hex, " ".join(contents), fetched_at))
+                    for index, content in enumerate(contents):
+                        cursor.execute("""INSERT INTO document_chunks(document_id,chunk_index,content,embedding)
+                                     VALUES(%s,%s,%s,NULL)""", (document_id, index, content))
+
+                add_document(official_url, "2098-01-01", "old official", ["old chunk"])
+                add_document(official_url, "2099-01-01", "latest official", ["current one", "current two", "ignored third"])
+                add_document("https://unofficial.example/k-pass", "2100-01-01", "newer unofficial", ["unofficial chunk"])
+                with patch.object(mysql, "connection", return_value=nullcontext(conn)):
+                    sources = mysql.official_context(["k-pass", "unknown-benefit"])
+
+                self.assertEqual([source["excerpt"] for source in sources], ["current one", "current two"])
+                self.assertTrue(all(source["sourceUrl"] == official_url for source in sources))
+                self.assertTrue(all(source["benefitSlug"] == "k-pass" for source in sources))
+                self.assertTrue(all(source["fetchedAt"] == "2099-01-01T00:00:00" for source in sources))
             finally:
                 conn.rollback()
 

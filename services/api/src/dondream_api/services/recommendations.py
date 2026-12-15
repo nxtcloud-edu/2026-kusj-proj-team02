@@ -1,3 +1,4 @@
+import re
 from collections import Counter
 from datetime import date
 
@@ -6,6 +7,15 @@ from ..domain.ranking import score_result, sort_key
 from ..domain.eligibility import evaluate
 from ..repositories import mysql
 from .embeddings import embed_query
+from . import constraints
+from .region_scope import SUPPORTED_REGION_SCOPES
+
+SCOPE_REGIONS = {
+    "national": set(),
+    "seoul": {"seoul"},
+    "sejong": {"sejong"},
+    "both": {"seoul", "sejong"},
+}
 
 
 def load_catalog() -> list[dict]:
@@ -13,6 +23,56 @@ def load_catalog() -> list[dict]:
         return mysql.list_active_benefits()
     except Exception as exc:
         raise ConnectionError("benefit database unavailable") from exc
+
+
+def catalog_for_scope(catalog: list[dict], region_scope: str | None) -> list[dict]:
+    """Keep nationwide records and records named in the resolved question scope."""
+    scope = region_scope if region_scope in SUPPORTED_REGION_SCOPES else "national"
+    selected = SCOPE_REGIONS[scope]
+    visible = []
+    for benefit in catalog:
+        regions = benefit.get("regions") or ["national"]
+        if "national" in regions or selected.intersection(regions):
+            visible.append(benefit)
+    return visible
+
+
+def compact(text: str) -> str:
+    return re.sub(r"[^가-힣a-z0-9]", "", text.casefold())
+
+
+def named_benefits(catalog: list[dict], text: str) -> list[dict]:
+    term = compact(text)
+    names = {
+        "national-scholarship-1": ["국가장학금", "국장"], "national-work-study": ["국가근로", "근로장학금"],
+        "k-pass": ["케이패스"], "ku-office": ["오피스", "office"],
+        "apple-education": ["애플", "맥북", "아이패드", "apple"], "seoul-climate": ["기후동행"],
+        "sejong-books": ["세종책문화센터"], "youth-rent-2026": ["청년월세"],
+    }
+    return [row for row in catalog if any(compact(name) in term for name in
+            [row["name"], *names.get(row["id"], [])])]
+
+
+def candidates(catalog: list[dict], query: str) -> list[dict]:
+    excluded = constraints.exclusions(query)
+    if excluded:
+        catalog = [row for row in catalog if constraints.allowed(row, {"excludedTerms": excluded})]
+        query = re.split("말고|아니라|대신|빼고|제외", query)[-1]
+    term = compact(query)
+    if not term or re.fullmatch(r"(서울|세종|전국|지역|전체|모든|청년|대학생|지원금?|혜택|추천|사업|알려줘|찾기|보여줘|둘러보기|받을수있는|에서|의|을|를|좀|해줘)+", term):
+        return catalog
+    named = named_benefits(catalog, term)
+    if named:
+        return named
+    subject = term.replace("통학비", "통학")
+    matches = [row for row in catalog if any(compact(word) in subject for word in
+               [row["category"], *row.get("guide", {}).get("aliases", [])])]
+    if matches:
+        return matches
+    # Avoid generic strings such as 지원 or 신청 broadening a specific, unknown topic.
+    tokens = {word for word in re.findall(r"[가-힣a-z0-9]{2,}", query.casefold())
+              if word not in {"지원", "지원금", "신청", "혜택", "서울", "세종", "청년", "대학생", "학생", "방법", "할인", "구매", "좀", "싶어", "있어", "있나요", "있을까", "궁금해", "알려줘", "찾아줘", "받을", "가능한"}}
+    return [row for row in catalog if any(word in compact(row["name"] + row["summary"]) for word in tokens)]
 
 
 def rank_results(results: list[dict], query: str, today: date, sort="recommended", filters=None) -> dict:
@@ -45,11 +105,29 @@ def rank_results(results: list[dict], query: str, today: date, sort="recommended
     }
 
 
+def education_search_context(education: dict | None) -> str:
+    education = education or {}
+    parts = []
+    if education.get("universityName"):
+        parts.append(f"대학교 {education['universityName']}")
+    if education.get("majorName"):
+        parts.append(f"학과 {education['majorName']}")
+    year_level = education.get("yearLevel")
+    if type(year_level) is int:
+        parts.append(f"{year_level}학년")
+    admission_year = education.get("admissionYear")
+    if type(admission_year) is int:
+        parts.append(f"{admission_year}년 입학")
+    return " ".join(parts)
+
+
 def recommend_benefits(profile: dict, query: str, today: date | None = None, *,
-                      sort="recommended", filters=None, catalog: list[dict] | None = None) -> dict:
+                      sort="recommended", filters=None, catalog: list[dict] | None = None,
+                      search_context: str = "", region_scope: str | None = None) -> dict:
     stamp = today or date.today()
-    results = [evaluate(item, profile, stamp) for item in (load_catalog() if catalog is None else catalog)]
-    return rank_results(results, query, stamp, sort, filters)
+    records = catalog_for_scope(load_catalog() if catalog is None else catalog, region_scope)
+    results = [evaluate(item, profile, stamp) for item in candidates(records, query)]
+    return rank_results(results, " ".join(v for v in (query, search_context) if v), stamp, sort, filters)
 
 
 
@@ -63,10 +141,15 @@ QUESTIONS = {
 }
 
 
-def conversation_step(profile: dict, query: str, today: date | None = None, *,
-                      sort="recommended", filters=None, catalog: list[dict] | None = None) -> dict:
+def conversation_questions(profile: dict, today: date | None = None, *,
+                           catalog: list[dict] | None = None, region_scope: str | None = None) -> list[dict]:
     stamp = today or date.today()
-    results = [evaluate(item, profile, stamp) for item in (load_catalog() if catalog is None else catalog)]
+    records = catalog_for_scope(load_catalog() if catalog is None else catalog, region_scope)
+    results = [evaluate(item, profile, stamp) for item in records]
+    return _questions_from_results(profile, results)
+
+
+def _questions_from_results(profile: dict, results: list[dict]) -> list[dict]:
     needed = Counter()
     for item in results:
         if item["status"] == "ineligible":
@@ -74,16 +157,29 @@ def conversation_step(profile: dict, query: str, today: date | None = None, *,
         fields = {rule["field"] for rule in item["rules"]}
         needed.update(fields.difference(profile).intersection(QUESTIONS))
 
-    if needed:
-        field = max((key for key in QUESTIONS if key in needed), key=needed.get)
-        return {
-            "stage": "question",
-            "question": {
-                "field": field,
-                "prompt": QUESTIONS[field],
-                "benefitCount": needed[field],
-                "canSkip": True,
-            },
+    return [
+        {
+            "field": field,
+            "prompt": QUESTIONS[field],
+            "benefitCount": needed[field],
+            "canSkip": True,
         }
+        for field in sorted(QUESTIONS, key=lambda key: -needed[key]) if field in needed
+    ]
 
-    return {"stage": "results", **rank_results(results, query, stamp, sort, filters)}
+
+def conversation_step(profile: dict, query: str, today: date | None = None, *,
+                      sort="recommended", filters=None, catalog: list[dict] | None = None,
+                      search_context: str = "", region_scope: str | None = None, questions_only=False) -> dict:
+    stamp = today or date.today()
+    catalog = catalog_for_scope(load_catalog() if catalog is None else catalog, region_scope)
+    results = [evaluate(item, profile, stamp) for item in candidates(catalog, query)]
+    relevant = [item for item in results if all(not (filters or {}).get(k) or item[k] == filters[k]
+                for k in ("provider", "category", "periodState"))]
+    questions = _questions_from_results(profile, relevant)
+    if questions:
+        return {"stage": "question", "question": questions[0]}
+
+    if questions_only:
+        return {}
+    return {"stage": "results", **rank_results(results, " ".join(v for v in (query, search_context) if v), stamp, sort, filters)}

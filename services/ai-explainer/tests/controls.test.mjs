@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildBedrockRequest, buildBedrockClientConfig, buildMetricEvent } from "../src/index.mjs";
 import {
-  BEDROCK_TIMEOUT_MS,
+  AI_PROVIDER_TIMEOUT_MS,
   CONVERSATION_MAX_INPUT_CHARS,
   EXPLANATION_MAX_INPUT_CHARS,
   EXPLANATION_MAX_OUTPUT_TOKENS,
@@ -47,7 +47,7 @@ test("keeps model input, output, and timeout budgets explicit", () => {
   assert.equal(interpret.inferenceConfig.maxTokens, INTERPRET_MAX_OUTPUT_TOKENS);
   assert.equal(explain.inferenceConfig.maxTokens, EXPLANATION_MAX_OUTPUT_TOKENS);
   assert.equal(suggest.inferenceConfig.maxTokens, SUGGESTION_MAX_OUTPUT_TOKENS);
-  assert.equal(BEDROCK_TIMEOUT_MS, 15_000);
+  assert.equal(AI_PROVIDER_TIMEOUT_MS, 15_000);
   assert.equal(CONVERSATION_MAX_INPUT_CHARS, 30_000);
   assert.equal(EXPLANATION_MAX_INPUT_CHARS, 20_000);
   assert.equal(SUGGESTION_MAX_INPUT_CHARS, 30_000);
@@ -92,6 +92,6 @@ test("emits only bounded operational dimensions and no request payload", () => {
 test('propagates a shorter server request budget to model cancellation', async () => {
   const { requestTimeout } = await import('../src/index.mjs');
   assert.equal(requestTimeout({ timeoutMs: 1800 }), 1800);
-  assert.equal(requestTimeout({ timeoutMs: 999999 }), 15000);
-  assert.equal(requestTimeout({ timeoutMs: -1 }), 15000);
+  assert.equal(requestTimeout({ timeoutMs: 999999 }), AI_PROVIDER_TIMEOUT_MS);
+  assert.equal(requestTimeout({ timeoutMs: -1 }), AI_PROVIDER_TIMEOUT_MS);
 });
